@@ -1,0 +1,241 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+
+import { AutoAssignTransferButton } from "@/features/operations/components/auto-assign-transfer-button";
+import { ManualTransferAssignmentForm } from "@/features/operations/components/manual-transfer-assignment-form";
+import { TransferStatusPill } from "@/features/operations/components/transfer-status-pill";
+import { getTransferDetailsContext } from "@/features/operations/queries";
+import { translate } from "@/i18n/dictionaries";
+import { priorityLabel } from "@/i18n/labels";
+import { getServerDictionary } from "@/i18n/server";
+
+type CoordinatorTransferDetailPageProps = {
+  params: Promise<{
+    transferId: string;
+  }>;
+};
+
+function formatDateTime(value: string | null, locale: string) {
+  return value
+    ? new Intl.DateTimeFormat(locale, {
+        dateStyle: "short",
+        timeStyle: "short"
+      }).format(new Date(value))
+    : "--";
+}
+
+export default async function CoordinatorTransferDetailPage({
+  params
+}: CoordinatorTransferDetailPageProps) {
+  const { transferId } = await params;
+  const { dictionary, locale } = await getServerDictionary();
+  const t = (key: string) => translate(dictionary, key);
+  const context = await getTransferDetailsContext(transferId);
+
+  if (!context.transfer) {
+    notFound();
+  }
+
+  const transfer = context.transfer;
+  const locationById = new Map(
+    context.locations.map((location) => [location.id, location])
+  );
+  const driver = transfer.assigned_driver_id
+    ? context.drivers.find((item) => item.id === transfer.assigned_driver_id)
+    : null;
+  const vehicle = transfer.assigned_vehicle_id
+    ? context.vehicles.find((item) => item.id === transfer.assigned_vehicle_id)
+    : null;
+
+  return (
+    <div className="grid gap-6">
+      <section className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <TransferStatusPill status={transfer.status} />
+          <h2 className="mt-3 text-2xl font-semibold text-ink">
+            Transfer {transfer.passenger_reference}
+          </h2>
+          <p className="mt-2 text-sm leading-6 text-muted">
+            {t("transfer.detailDescription")}
+          </p>
+        </div>
+        <Link
+          className="inline-flex h-11 items-center justify-center rounded-panel border border-line bg-panel/86 px-4 text-sm font-medium text-ink shadow-soft"
+          href={`/coordinator/transfers?eventId=${transfer.event_id}`}
+        >
+          {t("common.back")}
+        </Link>
+      </section>
+
+      <section className="grid gap-4 material-elevated rounded-panel p-4">
+        <h3 className="text-base font-semibold text-ink">
+          {t("transfer.request")}
+        </h3>
+        <dl className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <dt className="font-medium text-muted">{t("operations.origin")}</dt>
+            <dd className="mt-1 text-ink">
+              {locationById.get(transfer.origin_location_id)?.name ?? "--"}
+            </dd>
+          </div>
+          <div>
+            <dt className="font-medium text-muted">
+              {t("operations.destination")}
+            </dt>
+            <dd className="mt-1 text-ink">
+              {locationById.get(transfer.destination_location_id)?.name ?? "--"}
+            </dd>
+          </div>
+          <div>
+            <dt className="font-medium text-muted">
+              {t("transfer.requestedPickup")}
+            </dt>
+            <dd className="mt-1 text-ink">
+              {formatDateTime(transfer.requested_pickup_at, locale)}
+            </dd>
+          </div>
+          <div>
+            <dt className="font-medium text-muted">{t("transfer.priority")}</dt>
+            <dd className="mt-1 text-ink">
+              {priorityLabel(t, transfer.priority)}
+            </dd>
+          </div>
+          <div>
+            <dt className="font-medium text-muted">
+              {t("transfer.passengers")}
+            </dt>
+            <dd className="mt-1 text-ink">{transfer.passenger_count}</dd>
+          </div>
+          <div>
+            <dt className="font-medium text-muted">{t("transfer.luggage")}</dt>
+            <dd className="mt-1 text-ink">{transfer.luggage_count}</dd>
+          </div>
+          <div>
+            <dt className="font-medium text-muted">
+              {t("transfer.standardCapacity")}
+            </dt>
+            <dd className="mt-1 text-ink">{transfer.fits_standard_vehicle}</dd>
+          </div>
+          <div>
+            <dt className="font-medium text-muted">{t("transfer.review")}</dt>
+            <dd className="mt-1 text-ink">
+              {transfer.requires_capacity_review
+                ? t("transfer.capacityReviewRequired")
+                : t("transfer.capacityReviewNotRequired")}
+            </dd>
+          </div>
+          <div>
+            <dt className="font-medium text-muted">{t("transfer.client")}</dt>
+            <dd className="mt-1 text-ink">{transfer.client_id}</dd>
+          </div>
+          <div>
+            <dt className="font-medium text-muted">{t("roles.driver")}</dt>
+            <dd className="mt-1 text-ink">{driver?.user_id ?? "--"}</dd>
+          </div>
+          <div>
+            <dt className="font-medium text-muted">
+              {t("operations.vehicle")}
+            </dt>
+            <dd className="mt-1 text-ink">
+              {vehicle
+                ? `${vehicle.plate} · ${vehicle.make} ${vehicle.model}`
+                : "--"}
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      {transfer.is_flight_related ? (
+        <section className="grid gap-4 material-elevated rounded-panel p-4">
+          <h3 className="text-base font-semibold text-ink">
+            {t("transfer.flightInfo")}
+          </h3>
+          <dl className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-5">
+            <div>
+              <dt className="font-medium text-muted">{t("transfer.number")}</dt>
+              <dd className="mt-1 text-ink">
+                {transfer.flight_number ?? "--"}
+              </dd>
+            </div>
+            <div>
+              <dt className="font-medium text-muted">
+                {t("transfer.airline")}
+              </dt>
+              <dd className="mt-1 text-ink">{transfer.airline ?? "--"}</dd>
+            </div>
+            <div>
+              <dt className="font-medium text-muted">
+                {t("transfer.flightScheduledArrival")}
+              </dt>
+              <dd className="mt-1 text-ink">
+                {formatDateTime(transfer.flight_scheduled_arrival, locale)}
+              </dd>
+            </div>
+            <div>
+              <dt className="font-medium text-muted">
+                {t("transfer.terminal")}
+              </dt>
+              <dd className="mt-1 text-ink">
+                {transfer.flight_terminal ?? "--"}
+              </dd>
+            </div>
+            <div>
+              <dt className="font-medium text-muted">
+                {t("transfer.flightOrigin")}
+              </dt>
+              <dd className="mt-1 text-ink">
+                {transfer.flight_origin ?? "--"}
+              </dd>
+            </div>
+          </dl>
+        </section>
+      ) : null}
+
+      <section className="grid gap-3 material-elevated rounded-panel p-4">
+        <div>
+          <h3 className="text-base font-semibold text-ink">
+            {t("transfer.autoAssignment")}
+          </h3>
+          <p className="mt-1 text-sm text-muted">
+            {t("transfer.autoAssignmentBody")}
+          </p>
+        </div>
+        <AutoAssignTransferButton transfer={transfer} />
+        {transfer.reassignment_reason ? (
+          <p className="rounded-panel border border-amber-200 bg-amber-500/10 px-3 py-2 text-sm font-medium text-warning">
+            {t("transfer.lastFailure")}: {transfer.reassignment_reason}
+          </p>
+        ) : null}
+      </section>
+
+      <ManualTransferAssignmentForm
+        drivers={context.drivers}
+        transfer={transfer}
+        vehicles={context.vehicles}
+      />
+
+      <section className="grid gap-3 material-elevated rounded-panel p-4">
+        <h3 className="text-base font-semibold text-ink">
+          {t("transfer.history")}
+        </h3>
+        {context.history.length === 0 ? (
+          <p className="text-sm text-muted">{t("transfer.noHistory")}</p>
+        ) : (
+          <div className="grid gap-2">
+            {context.history.map((item) => (
+              <div
+                className="rounded-panel border border-line bg-surface px-3 py-2 text-sm"
+                key={item.id}
+              >
+                <p className="font-medium text-ink">{item.event_type}</p>
+                <p className="mt-1 text-muted">
+                  {formatDateTime(item.created_at, locale)}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

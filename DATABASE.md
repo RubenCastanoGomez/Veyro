@@ -1,0 +1,103 @@
+# DATABASE
+
+## Core Tables
+
+- `organizations`
+- `profiles`
+- `event_memberships`
+- `event_invitations`
+- `event_access_links`
+- `auth_audit_logs`
+- `events`
+- `event_locations`
+- `vehicles`
+- `drivers`
+- `driver_vehicle_assignments`
+- `driver_locations`
+- `transfers`
+- `transfer_events`
+- `transfer_assignment_attempts`
+- `incidents`
+
+## Role Rules
+
+- Clients can read and create their own transfers.
+- Drivers can read their own driver profile, assigned vehicle, assigned transfers, and their own location rows.
+- Coordinators can manage events where they have a coordinator membership.
+- Driver locations are not globally visible to clients.
+
+## Important Constraints
+
+- Transfer origin and destination must belong to the same event.
+- Vehicle capacity must be positive.
+- Transfers require at least one passenger.
+- Driver and vehicle status values are enforced with enums.
+- Critical lifecycle changes are logged in `transfer_events`.
+- `driver_locations` records tracking history and syncs the latest coordinates to `drivers`.
+- `incidents` stores driver or transfer exceptions and optional resolution metadata.
+- Active driver incidents are referenced from `drivers.active_incident_id`.
+- `transfers.luggage_count`, `fits_standard_vehicle`, and `requires_capacity_review` support conservative capacity handling.
+- `transfers.is_flight_related` and related flight fields store user-provided airport pickup context.
+- `drivers.standby_mode` separates general availability, scheduled pickup waiting, and shuttle rotation.
+- Invitation and join-link tokens are stored as SHA-256 hashes, never as raw tokens.
+- `event_invitations` prevents duplicate pending invitations for the same event, email, and role.
+- `event_access_links` forces the role to `client`.
+
+## Realtime Publication
+
+The initial schema publishes these tables through Supabase Realtime:
+
+- `transfers`
+- `transfer_events`
+- `driver_locations`
+- `incidents`
+
+## Map Data Privacy
+
+The database model keeps driver location data role-scoped:
+
+- coordinators can read driver locations for their events
+- drivers can insert their own locations
+- clients do not receive all driver locations
+
+The live map is a coordinator-only UI and does not require additional tables.
+
+## Migration
+
+The initial schema lives in:
+
+`supabase/migrations/20260629120000_initial_schema.sql`
+
+Additional transfer lifecycle SQL lives in:
+
+`supabase/migrations/20260629153000_driver_transfer_lifecycle.sql`
+
+Operational capacity, flight, and standby fields live in:
+
+`supabase/migrations/20260630110000_transfer_capacity_flight_standby.sql`
+
+This migration is additive, uses safe defaults, and keeps existing rows compatible.
+
+Event context and membership status fields live in:
+
+`supabase/migrations/20260702090000_event_context_memberships.sql`
+
+This migration adds `status`, `joined_at`, and `updated_at` to `event_memberships`, updates RLS helper functions to require active memberships, adds membership lookup indexes, allows users to read organizations through active event membership, and blocks operational event creation/update policies for normal authenticated users.
+
+Auth invitations, client join links, and auth audit logs live in:
+
+`supabase/migrations/20260702110000_auth_invitations_access_links.sql`
+
+This migration adds `event_invitations`, `event_access_links`, `auth_audit_logs`, token hash indexes, pending-invitation uniqueness, client-link role constraints, and RLS policies for coordinator-scoped management.
+
+Auth hardening lives in:
+
+`supabase/migrations/20260702130000_auth_phase_hardening.sql`
+
+This migration restricts coordinator-created invitations to the `driver` role and revokes direct `token_hash` column reads from anon/authenticated clients. Server-side flows continue to use the service role for token validation.
+
+## Latest Shift Flow Note
+
+The current driver shift and standby correction did not require a new migration. It uses the existing `drivers.shift_started_at`, `drivers.shift_ends_at`, `drivers.status`, `drivers.standby_location_id`, and `drivers.standby_mode` fields.
+
+Historical shift records remain a future enhancement.

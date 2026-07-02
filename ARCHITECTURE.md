@@ -1,0 +1,137 @@
+# ARCHITECTURE
+
+## Overview
+
+Veyro is a single Next.js application with multiple role-specific interfaces. The backend uses Supabase Auth, PostgreSQL, Row Level Security, and Realtime. Business rules are enforced server-side through Server Actions, Route Handlers, database constraints, and RLS policies.
+
+## Application Layers
+
+- `app/`: App Router pages, layouts, and route groups.
+- `src/components/`: Shared UI and layout components.
+- `src/features/`: Feature modules such as auth, transfers, drivers, and events.
+- `src/server/`: Server-only actions and queries.
+- `src/lib/`: Cross-cutting infrastructure such as Supabase, maps, realtime, and assignment engine.
+- `src/types/`: Shared TypeScript domain and database types.
+- `supabase/migrations/`: SQL migrations.
+- `tests/`: Unit tests for isolated logic.
+
+## Role Surfaces
+
+- Client: request transfers and inspect assigned driver, vehicle, status, and ETA.
+- Driver: manage shift, confirm services, update status, and report incidents.
+- Coordinator: configure operations, supervise live activity, resolve exceptions, and manually override assignments.
+
+## Security Model
+
+Security is layered:
+
+- Supabase Auth identifies the user.
+- `profiles` stores the global default role.
+- `event_memberships` grants event-scoped roles.
+- RLS protects table access.
+- Server-side guards protect routes and critical actions.
+- Frontend role checks are only UX hints, never the source of truth.
+
+## Realtime Model
+
+Supabase Realtime is used for:
+
+- Transfer lifecycle updates.
+- Transfer history events and assignment confirmations.
+- Driver location inserts.
+- Incidents and alerts.
+- Coordinator intervention state.
+
+The current UI uses a small role-aware refresh component in `src/components/realtime/realtime-refresh.tsx`. It subscribes to published tables and refreshes server-rendered data when an allowed row changes. RLS still controls which rows each role can receive.
+
+## Driver Tracking
+
+The MVP uses browser geolocation from the driver dashboard. While sharing is active, the app writes a `driver_locations` row roughly every 15 seconds. A database trigger keeps the latest coordinates on the `drivers` row so operational screens and assignment scoring can read one current location without scanning location history.
+
+Location visibility stays role-scoped: coordinators can supervise drivers for their events, drivers can write their own location, and clients should only receive information about their assigned driver.
+
+## Assignment Engine
+
+Automatic assignment will live in `src/lib/assignment-engine`. It will expose pure functions for filtering, scoring, candidate selection, chaining, and reassignment. This keeps tests fast and avoids coupling business logic to Supabase or Google Maps.
+
+The current heuristic also considers luggage, capacity review, and flight-related safety margin. Capacity review rules are kept in `src/features/operations/capacity.ts` so transfer creation and tests use the same decision.
+
+## Operations Board
+
+The coordinator operations board lives at `/coordinator/operations` and renders through `src/features/operations/components/operations-overview.tsx`. It is deliberately separated from the page route so the final spreadsheet-inspired layout can be adjusted later without changing data fetching or guards.
+
+## Operational Alerts
+
+Coordinator alerts are calculated by pure rules in `src/features/operations/alerts.ts`. Pages fetch event data through Supabase, map rows into alert inputs, and render the resulting prioritized list. This keeps exception detection testable and avoids hiding operational rules inside UI components.
+
+## Incidents
+
+Drivers report incidents through a Server Action that validates ownership of the driver row and optional assigned transfer. The action creates an `incidents` row, marks the driver as blocked by `active_incident_id`, and records coordinator-intervention history on the transfer when applicable.
+
+Coordinators manage incidents from `/coordinator/incidents`. Closing an incident clears the driver block and restores a driver status compatible with any active service.
+
+## Metrics
+
+Operational metrics are calculated in `src/features/operations/metrics.ts`. The first MVP metrics are derived from transfers, transfer history events, event locations, drivers, and vehicles. Distance-based empty mileage is intentionally an estimate until a production routing provider is connected.
+
+## Maps And Routing
+
+The app will use a provider interface rather than direct Google Maps calls. The MVP can run with a deterministic mock or haversine-based routing provider, then swap to Google Maps Platform later.
+
+The coordinator Live Map uses:
+
+- `src/features/operations/live-map.ts` for operational map modeling.
+- `src/features/operations/map-provider.ts` for tile provider configuration and projection math.
+- `src/features/operations/components/live-map-view.tsx` for interactive rendering.
+
+The current provider uses public web tiles and supports standard, satellite, hybrid and terrain layers. A future Google Maps implementation can replace the provider without changing assignment or database logic.
+
+Route overlays are straight-line MVP approximations. Road routing is intentionally deferred.
+
+## Standby, Capacity, And Flights
+
+Standby mode is stored on `drivers` as `general_availability`, `scheduled_pickup`, or `shuttle_rotation`. Transfer capacity and flight context are additive fields on `transfers`. These additions avoid destructive schema changes and stay compatible with existing rows.
+
+## Public Site
+
+`/` is a public landing page. `/about`, `/how-it-works`, and `/contact` are independent public pages. Authenticated product access remains under `/login` and protected role route groups.
+
+## Internationalization
+
+The app uses a lightweight internal i18n layer in `src/i18n`.
+
+- `messages/en.json` and `messages/es.json` contain translated copy.
+- `app/layout.tsx` resolves the locale from cookie or `Accept-Language`.
+- `I18nProvider` exposes `useT()` and `LanguageSwitcher` to client components.
+- Routes are not localized in this phase; auth and role redirects keep their existing paths.
+
+See [INTERNATIONALIZATION.md](./INTERNATIONALIZATION.md).
+
+## Event Context
+
+Authenticated operational routes now require an active event context. The context is persisted in the `veyro_active_event_id` cookie and validated server-side against active `event_memberships`.
+
+The post-login flow is:
+
+- zero active events: show `/select-event` empty state,
+- one active event: set context automatically,
+- multiple active events: show `/select-event` cards.
+
+Operational role access is resolved from the selected event membership, not only from `profiles.role`. See [EVENT_CONTEXT.md](./EVENT_CONTEXT.md), [EVENT_MEMBERSHIP_MODEL.md](./EVENT_MEMBERSHIP_MODEL.md), and [EVENT_SELECTION_FLOW.md](./EVENT_SELECTION_FLOW.md).
+
+## Authentication And Invitations
+
+Supabase Auth remains the identity provider. Veyro separates account creation from operational access:
+
+- `/register` creates a base account and requires email verification.
+- `/forgot-password` and `/reset-password` use Supabase recovery callbacks.
+- Driver onboarding uses `event_invitations` with one-time token hashes.
+- Client event entry uses revocable `event_access_links` that can only grant the `client` role.
+- `auth_audit_logs` records invitation acceptance, join-link use, and related auth-sensitive events.
+- Email sending is isolated in `src/features/email/service.ts` so the MVP can run in no-provider mode, Gmail SMTP pilot mode, or Resend without changing business flows.
+
+See [AUTHENTICATION.md](./AUTHENTICATION.md), [REGISTRATION_FLOW.md](./REGISTRATION_FLOW.md), [INVITATION_SYSTEM.md](./INVITATION_SYSTEM.md), and [EMAIL_DELIVERY.md](./EMAIL_DELIVERY.md).
+
+## Design System
+
+Theme tokens live in `app/globals.css` and `tailwind.config.ts`. Shared UI primitives live under `src/components/ui`. The shell and dashboard now use the Veyro glass-style design system with light/dark theme support.

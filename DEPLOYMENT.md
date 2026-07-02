@@ -1,0 +1,171 @@
+# DEPLOYMENT
+
+## Supabase
+
+1. Create a Supabase project.
+2. Copy the project URL without `/rest/v1`.
+3. Copy the anon public key.
+4. Copy the service role key only for local admin scripts or Vercel server env.
+5. Apply migrations in order:
+
+```txt
+supabase/migrations/20260629120000_initial_schema.sql
+supabase/migrations/20260629153000_driver_transfer_lifecycle.sql
+supabase/migrations/20260630110000_transfer_capacity_flight_standby.sql
+supabase/migrations/20260702090000_event_context_memberships.sql
+supabase/migrations/20260702110000_auth_invitations_access_links.sql
+supabase/migrations/20260702130000_auth_phase_hardening.sql
+```
+
+6. In Supabase Auth, enable email/password sign-in, email confirmation, and password recovery.
+7. Configure Auth redirect URLs for local and deployed environments:
+
+```txt
+http://localhost:3000/auth/callback
+http://localhost:3000/**
+https://your-domain.com/auth/callback
+https://your-domain.com/**
+```
+
+For local development, Supabase Auth should use:
+
+```txt
+Site URL: http://localhost:3000
+Redirect URLs:
+http://localhost:3000/auth/callback
+http://localhost:3000/**
+```
+
+For production, set the same values with the deployed domain. Do not hardcode a production domain in code; use `NEXT_PUBLIC_APP_URL` and `APP_BASE_URL`.
+
+8. Run the demo seed when needed:
+
+```bash
+pnpm seed:demo
+```
+
+## Local Env
+
+Create `.env.local`:
+
+```bash
+NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+APP_BASE_URL=http://localhost:3000
+NEXT_PUBLIC_MAP_TILE_PROVIDER=open
+NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=
+EMAIL_PROVIDER=none
+EMAIL_FROM=
+EMAIL_FROM_NAME=Veyro
+EMAIL_FROM_ADDRESS=
+EMAIL_REPLY_TO=
+GMAIL_SMTP_USER=
+GMAIL_SMTP_APP_PASSWORD=
+RESEND_API_KEY=
+```
+
+The service role key must never be exposed in client-side code.
+
+`EMAIL_PROVIDER=none` is valid for local/demo operation. Driver invitations and client access links are created, but the coordinator receives a copyable link instead of Veyro pretending an email was sent.
+
+For Resend:
+
+```bash
+EMAIL_PROVIDER=resend
+EMAIL_FROM="Veyro <noreply@example.com>"
+EMAIL_REPLY_TO=support@example.com
+RESEND_API_KEY=...
+```
+
+For Gmail SMTP pilots:
+
+```bash
+EMAIL_PROVIDER=gmail
+EMAIL_FROM_NAME=Veyro
+EMAIL_FROM_ADDRESS=your-account@gmail.com
+EMAIL_REPLY_TO=your-account@gmail.com
+GMAIL_SMTP_USER=your-account@gmail.com
+GMAIL_SMTP_APP_PASSWORD=...
+```
+
+Gmail uses `smtp.gmail.com:465` with TLS. Use a Google app password, not the normal mailbox password. Verify with `pnpm email:verify` and send one local test with `pnpm email:test --to you@example.com`.
+
+## Vercel
+
+1. Create a Vercel project from this repository.
+2. Add environment variables:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `SUPABASE_SERVICE_ROLE_KEY`
+   - `NEXT_PUBLIC_APP_URL`
+   - `APP_BASE_URL`
+   - `NEXT_PUBLIC_MAP_TILE_PROVIDER`
+   - `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`
+   - `EMAIL_PROVIDER`
+   - `EMAIL_FROM`
+   - `EMAIL_FROM_NAME`
+   - `EMAIL_FROM_ADDRESS`
+   - `EMAIL_REPLY_TO`
+   - `GMAIL_SMTP_USER`
+   - `GMAIL_SMTP_APP_PASSWORD`
+   - `RESEND_API_KEY`
+3. Build command:
+
+```bash
+pnpm build
+```
+
+In restricted sandbox environments where Turbopack cannot bind its internal
+worker port, use the official webpack build flag for verification without
+changing production configuration:
+
+```bash
+CI=true ./node_modules/.bin/next build --webpack
+```
+
+4. Install command:
+
+```bash
+pnpm install
+```
+
+5. Framework preset: Next.js.
+
+## Production Smoke Test
+
+1. Open the deployed URL.
+2. Log in as coordinator.
+3. Confirm coordinator pages load without RLS errors.
+4. Confirm `/select-event` resolves zero, one, and multiple active event memberships correctly.
+5. Create or seed demo data.
+6. Invite a driver from `/coordinator/drivers` and confirm the pending invitation appears.
+7. If `EMAIL_PROVIDER=none`, open the generated copyable link manually and accept it with the matching email.
+8. Regenerate the client access link from the coordinator dashboard and confirm `/join/[token]` grants client event access only after login/register.
+9. Open a driver session in another browser.
+10. Report an incident and confirm `/coordinator/incidents` refreshes.
+11. Create a client transfer and confirm `/coordinator/transfers` refreshes.
+12. Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build` before tagging a release.
+
+## Auth Phase Final Verification
+
+- Registration, login, email verification callback, forgot password, reset password, driver invitations, invitation resend/revoke/expiry, and client join links are implemented.
+- `/auth/callback` supports both Supabase PKCE `code` callbacks and `token_hash + type` email-template callbacks.
+- Token-bearing pages are `noindex`.
+- Open redirects are blocked by `safeRedirectPath`.
+- Driver invitations rotate token hashes on resend and revoke.
+- Client join-link regeneration revokes prior active links.
+- Webpack production build is the verified fallback in sandboxed environments where Turbopack cannot bind its internal worker port.
+
+## Map Provider
+
+The MVP uses open web tiles by default and does not require a private map key.
+
+If adding Google Maps later:
+
+```bash
+NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=
+```
+
+Restrict public keys by deployment domain and enabled APIs.

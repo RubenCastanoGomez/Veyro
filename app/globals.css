@@ -1,0 +1,405 @@
+@import "tailwindcss";
+@config "../tailwind.config.ts";
+
+:root {
+  color-scheme: light;
+  --color-action: 20 119 255;
+  --color-action-strong: 0 83 210;
+  --color-danger: 190 38 61;
+  --color-info: 54 104 214;
+  --color-ink: 15 23 33;
+  --color-line: 207 218 229;
+  --color-muted: 93 108 125;
+  --color-panel: 255 255 255;
+  --color-panel-solid: 250 252 255;
+  --color-success: 8 137 101;
+  --color-surface: 239 244 249;
+  --color-warning: 188 112 15;
+  --glass-bg: rgba(255, 255, 255, 0.62);
+  --glass-bg-muted: rgba(255, 255, 255, 0.46);
+  --glass-bg-strong: rgba(255, 255, 255, 0.82);
+  --glass-border: rgba(255, 255, 255, 0.68);
+  --glass-edge: rgba(255, 255, 255, 0.84);
+  --glass-reflection: rgba(255, 255, 255, 0.42);
+  --glass-blur: 24px;
+  --glass-saturation: 1.52;
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --radius-xl: 30px;
+  --radius-pill: 999px;
+  --radius-glass: var(--radius-xl);
+  --radius-panel: var(--radius-lg);
+  --shadow-soft: 0 1px 2px rgba(15, 23, 33, 0.08);
+  --shadow-elevated:
+    0 2px 3px rgba(15, 23, 33, 0.05), 0 18px 42px rgba(15, 23, 33, 0.08);
+  --shadow-floating:
+    0 18px 55px rgba(15, 23, 33, 0.14), 0 2px 8px rgba(15, 23, 33, 0.06);
+  --shadow-glass:
+    0 18px 55px rgba(15, 23, 33, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.74),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.22);
+  --shadow-glow: 0 18px 42px rgba(20, 119, 255, 0.2);
+  --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 140ms;
+  --duration-panel: 240ms;
+  background: rgb(var(--color-surface));
+  color: rgb(var(--color-ink));
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --color-action: 96 165 250;
+    --color-action-strong: 147 197 253;
+    --color-danger: 251 113 133;
+    --color-info: 125 165 255;
+    --color-ink: 238 245 249;
+    --color-line: 76 91 107;
+    --color-muted: 162 176 190;
+    --color-panel: 16 25 34;
+    --color-panel-solid: 17 26 36;
+    --color-success: 52 211 153;
+    --color-surface: 7 13 21;
+    --color-warning: 251 191 36;
+    --glass-bg: rgba(19, 29, 42, 0.66);
+    --glass-bg-muted: rgba(22, 32, 45, 0.42);
+    --glass-bg-strong: rgba(19, 29, 42, 0.84);
+    --glass-border: rgba(255, 255, 255, 0.14);
+    --glass-edge: rgba(255, 255, 255, 0.22);
+    --glass-reflection: rgba(255, 255, 255, 0.1);
+    --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.24);
+    --shadow-elevated:
+      0 2px 6px rgba(0, 0, 0, 0.28), 0 20px 50px rgba(0, 0, 0, 0.34);
+    --shadow-floating:
+      0 24px 70px rgba(0, 0, 0, 0.46), 0 2px 10px rgba(0, 0, 0, 0.28);
+    --shadow-glass:
+      0 22px 70px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.1),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+    --shadow-glow: 0 18px 46px rgba(96, 165, 250, 0.16);
+  }
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-action: 20 119 255;
+  --color-action-strong: 0 83 210;
+  --color-danger: 190 38 61;
+  --color-info: 54 104 214;
+  --color-ink: 15 23 33;
+  --color-line: 207 218 229;
+  --color-muted: 93 108 125;
+  --color-panel: 255 255 255;
+  --color-panel-solid: 250 252 255;
+  --color-success: 8 137 101;
+  --color-surface: 239 244 249;
+  --color-warning: 188 112 15;
+  --glass-bg: rgba(255, 255, 255, 0.62);
+  --glass-bg-muted: rgba(255, 255, 255, 0.46);
+  --glass-bg-strong: rgba(255, 255, 255, 0.82);
+  --glass-border: rgba(255, 255, 255, 0.68);
+  --glass-edge: rgba(255, 255, 255, 0.84);
+  --glass-reflection: rgba(255, 255, 255, 0.42);
+  --shadow-soft: 0 1px 2px rgba(15, 23, 33, 0.08);
+  --shadow-elevated:
+    0 2px 3px rgba(15, 23, 33, 0.05), 0 18px 42px rgba(15, 23, 33, 0.08);
+  --shadow-floating:
+    0 18px 55px rgba(15, 23, 33, 0.14), 0 2px 8px rgba(15, 23, 33, 0.06);
+  --shadow-glass:
+    0 18px 55px rgba(15, 23, 33, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.74),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.22);
+  --shadow-glow: 0 18px 42px rgba(20, 119, 255, 0.2);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-action: 96 165 250;
+  --color-action-strong: 147 197 253;
+  --color-danger: 251 113 133;
+  --color-info: 125 165 255;
+  --color-ink: 238 245 249;
+  --color-line: 76 91 107;
+  --color-muted: 162 176 190;
+  --color-panel: 16 25 34;
+  --color-panel-solid: 17 26 36;
+  --color-success: 52 211 153;
+  --color-surface: 7 13 21;
+  --color-warning: 251 191 36;
+  --glass-bg: rgba(19, 29, 42, 0.66);
+  --glass-bg-muted: rgba(22, 32, 45, 0.42);
+  --glass-bg-strong: rgba(19, 29, 42, 0.84);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-edge: rgba(255, 255, 255, 0.22);
+  --glass-reflection: rgba(255, 255, 255, 0.1);
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.24);
+  --shadow-elevated:
+    0 2px 6px rgba(0, 0, 0, 0.28), 0 20px 50px rgba(0, 0, 0, 0.34);
+  --shadow-floating:
+    0 24px 70px rgba(0, 0, 0, 0.46), 0 2px 10px rgba(0, 0, 0, 0.28);
+  --shadow-glass:
+    0 22px 70px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+  --shadow-glow: 0 18px 46px rgba(96, 165, 250, 0.16);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(
+      circle at 18% 8%,
+      rgba(20, 119, 255, 0.13),
+      transparent 30rem
+    ),
+    radial-gradient(
+      circle at 86% 14%,
+      rgba(8, 137, 101, 0.1),
+      transparent 28rem
+    ),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.58), transparent 40%),
+    rgb(var(--color-surface));
+  color: rgb(var(--color-ink));
+  font-family:
+    -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Inter,
+    system-ui, ui-sans-serif, "Segoe UI", sans-serif;
+  text-rendering: geometricPrecision;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+::selection {
+  background: rgba(20, 119, 255, 0.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.bg-white {
+  background-color: rgb(var(--color-panel-solid));
+}
+
+.text-white {
+  color: #ffffff;
+}
+
+.glass-surface {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-glass);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  -webkit-backdrop-filter: blur(var(--glass-blur))
+    saturate(var(--glass-saturation));
+}
+
+.glass-surface-strong {
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-glass);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  -webkit-backdrop-filter: blur(var(--glass-blur))
+    saturate(var(--glass-saturation));
+}
+
+.material-glass-subtle,
+.material-glass-regular,
+.material-glass-prominent,
+.material-glass-dark {
+  position: relative;
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-glass);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  -webkit-backdrop-filter: blur(var(--glass-blur))
+    saturate(var(--glass-saturation));
+}
+
+.material-glass-subtle {
+  background: var(--glass-bg-muted);
+}
+
+.material-glass-regular {
+  background: var(--glass-bg);
+}
+
+.material-glass-prominent {
+  background: var(--glass-bg-strong);
+  box-shadow: var(--shadow-floating);
+}
+
+.material-glass-readable {
+  background: rgb(var(--color-panel) / 0.86);
+  border-color: rgb(var(--color-line) / 0.58);
+}
+
+.material-glass-dark {
+  background: rgba(12, 18, 27, 0.72);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+.material-solid {
+  background: rgb(var(--color-panel-solid) / 0.94);
+  border: 1px solid rgb(var(--color-line) / 0.72);
+  box-shadow: var(--shadow-soft);
+}
+
+.material-elevated {
+  background: rgb(var(--color-panel-solid) / 0.9);
+  border: 1px solid rgb(var(--color-line) / 0.68);
+  box-shadow: var(--shadow-elevated);
+}
+
+.liquid-edge::before {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+  border-radius: inherit;
+  background:
+    linear-gradient(180deg, var(--glass-reflection), transparent 38%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.22), transparent 42%);
+  mask:
+    linear-gradient(#000, #000) content-box,
+    linear-gradient(#000, #000);
+  mask-composite: exclude;
+  padding: 1px;
+}
+
+.floating-layer {
+  transform: translateZ(0);
+  will-change: transform;
+}
+
+.table-surface {
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: rgb(var(--color-panel-solid) / 0.92);
+  border: 1px solid rgb(var(--color-line) / 0.7);
+  box-shadow: var(--shadow-elevated);
+}
+
+.table-surface table {
+  width: 100%;
+}
+
+.table-surface th {
+  background: rgb(var(--color-surface) / 0.62);
+  color: rgb(var(--color-muted));
+  font-size: 0.75rem;
+  letter-spacing: 0;
+}
+
+.table-surface tr {
+  transition:
+    background-color var(--duration-fast) var(--ease-fluid),
+    box-shadow var(--duration-fast) var(--ease-fluid);
+}
+
+.table-surface tbody tr:hover {
+  background: rgb(var(--color-action) / 0.045);
+}
+
+.app-shell-bg {
+  background:
+    radial-gradient(
+      circle at 10% 8%,
+      rgba(20, 119, 255, 0.11),
+      transparent 26rem
+    ),
+    radial-gradient(
+      circle at 94% 4%,
+      rgba(8, 137, 101, 0.08),
+      transparent 24rem
+    ),
+    radial-gradient(
+      circle at 55% 100%,
+      rgba(111, 97, 255, 0.06),
+      transparent 30rem
+    ),
+    rgb(var(--color-surface));
+}
+
+.focus-ring {
+  outline: none;
+}
+
+.focus-ring:focus-visible {
+  box-shadow:
+    0 0 0 3px rgb(var(--color-action) / 0.18),
+    var(--shadow-soft);
+}
+
+.tap-target {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.scrollbar-soft {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--color-line) / 0.9) transparent;
+}
+
+.scrollbar-soft::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+
+.scrollbar-soft::-webkit-scrollbar-thumb {
+  background: rgb(var(--color-line) / 0.8);
+  border-radius: 999px;
+}
+
+@supports not (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  .glass-surface,
+  .glass-surface-strong,
+  .material-glass-subtle,
+  .material-glass-regular,
+  .material-glass-readable,
+  .material-glass-prominent,
+  .material-glass-dark {
+    background: rgb(var(--color-panel-solid) / 0.96);
+  }
+}
+
+.interactive-lift {
+  transition:
+    transform var(--duration-fast) var(--ease-fluid),
+    border-color var(--duration-fast) var(--ease-fluid),
+    background-color var(--duration-fast) var(--ease-fluid),
+    color var(--duration-fast) var(--ease-fluid),
+    box-shadow var(--duration-fast) var(--ease-fluid);
+}
+
+.interactive-lift:hover {
+  transform: translateY(-1px);
+}
+
+.interactive-lift:active {
+  transform: translateY(0) scale(0.99);
+}

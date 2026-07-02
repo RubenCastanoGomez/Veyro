@@ -1,0 +1,13 @@
+.DS_Store
+.env
+.env*.local
+.next
+.turbo
+.pnpm-store
+*.tsbuildinfo
+coverage
+dist
+node_modules
+node_modules.broken-*
+supabase/.branches
+supabase/.temp
