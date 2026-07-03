@@ -34,7 +34,7 @@ Demo organization:
 The current workspace is open at:
 
 ```bash
-/Users/rubeengomez_/Documents/New project
+/Users/rubeengomez_/Documents/veyro
 ```
 
 Because the active Codex workspace points to that folder, renaming it while the project is open may break the running session and local paths.
@@ -43,8 +43,8 @@ To rename it safely, close or reopen the workspace from the parent folder and ru
 
 ```bash
 cd /Users/rubeengomez_/Documents
-mv "New project" Veyro
-cd Veyro
+mv "New project" veyro
+cd veyro
 ```
 
-After that, reopen the project in Codex from `/Users/rubeengomez_/Documents/Veyro`.
+After that, reopen the project in Codex from `/Users/rubeengomez_/Documents/veyro`.
