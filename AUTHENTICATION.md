@@ -46,3 +46,7 @@ Redirect URLs:
 https://your-domain.com/auth/callback
 https://your-domain.com/**
 ```
+
+## Email Branding
+
+Supabase remains the internal Auth provider, but every Auth email should be sent through Veyro-controlled SMTP and Veyro-branded templates. See [SUPABASE_AUTH_EMAIL_SETUP.md](./SUPABASE_AUTH_EMAIL_SETUP.md).

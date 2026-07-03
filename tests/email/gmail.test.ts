@@ -5,13 +5,23 @@ import { describe, expect, it } from "vitest";
 
 import {
   buildClientAccessEmail,
-  buildDriverInvitationEmail
+  buildDriverInvitationEmail,
+  getEmailSenderIdentity,
+  renderVeyroEmailLayout
 } from "@/features/email/service";
 
 const root = process.cwd();
 
 function readProjectFile(path: string) {
   return readFileSync(join(root, path), "utf8");
+}
+
+function restoreEnvValue(key: string, value: string | undefined) {
+  if (value === undefined) {
+    delete process.env[key];
+  } else {
+    process.env[key] = value;
+  }
 }
 
 describe("gmail email provider", () => {
@@ -29,6 +39,34 @@ describe("gmail email provider", () => {
     expect(actions).not.toContain("smtp.gmail.com");
     expect(env).toContain('"gmail"');
     expect(env).toContain("GMAIL_SMTP_APP_PASSWORD");
+  });
+
+  it("centralizes sender identity for Veyro-owned email", () => {
+    const previousFrom = process.env.EMAIL_FROM;
+    const previousFromName = process.env.EMAIL_FROM_NAME;
+    const previousFromAddress = process.env.EMAIL_FROM_ADDRESS;
+    const previousReplyTo = process.env.EMAIL_REPLY_TO;
+    const previousSupabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const previousSupabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+    process.env.NEXT_PUBLIC_SUPABASE_URL = "https://example.supabase.co";
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = "anon";
+    process.env.EMAIL_FROM = "";
+    process.env.EMAIL_FROM_NAME = "Veyro";
+    process.env.EMAIL_FROM_ADDRESS = "noreply@veyro.com";
+    process.env.EMAIL_REPLY_TO = "support@veyro.com";
+
+    expect(getEmailSenderIdentity()).toEqual({
+      from: '"Veyro" <noreply@veyro.com>',
+      replyTo: "support@veyro.com"
+    });
+
+    restoreEnvValue("EMAIL_FROM", previousFrom);
+    restoreEnvValue("EMAIL_FROM_NAME", previousFromName);
+    restoreEnvValue("EMAIL_FROM_ADDRESS", previousFromAddress);
+    restoreEnvValue("EMAIL_REPLY_TO", previousReplyTo);
+    restoreEnvValue("NEXT_PUBLIC_SUPABASE_URL", previousSupabaseUrl);
+    restoreEnvValue("NEXT_PUBLIC_SUPABASE_ANON_KEY", previousSupabaseAnonKey);
   });
 
   it("provides verify and test scripts without public Gmail variables", () => {
@@ -78,5 +116,19 @@ describe("gmail email provider", () => {
     expect(email.text).toContain("cliente");
     expect(email.text).toContain("http://localhost:3000/join/demo-token");
     expect(email.html).toContain("Abrir evento");
+  });
+
+  it("uses the shared Veyro email layout for operational email", () => {
+    const html = renderVeyroEmailLayout({
+      body: "Body",
+      buttonLabel: "Open",
+      footer: "Footer",
+      title: "Title",
+      url: "https://app.veyro.com"
+    });
+
+    expect(html).toContain("Veyro");
+    expect(html).toContain("https://app.veyro.com");
+    expect(html).not.toContain("Supabase");
   });
 });

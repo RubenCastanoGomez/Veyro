@@ -2,7 +2,9 @@
 
 Veyro has a small `EmailService` adapter in `src/features/email/service.ts`.
 
-Supabase Auth still owns verification and password recovery emails. Configure those templates and redirect URLs in Supabase Auth. The Veyro adapter owns operational emails such as driver invitations and future client-access messages.
+Supabase Auth still owns verification and password recovery emails. Configure Custom SMTP and Veyro-branded templates in Supabase Auth so no user-facing Auth email appears to come from Supabase. The Veyro adapter owns operational emails such as driver invitations and client-access messages.
+
+See [SUPABASE_AUTH_EMAIL_SETUP.md](./SUPABASE_AUTH_EMAIL_SETUP.md).
 
 ## Providers
 
@@ -63,6 +65,6 @@ Before a production pilot, configure a real sending domain, SPF/DKIM, and review
 - `EMAIL_PROVIDER=resend` sends through Resend and stores `sent` or `failed`.
 - Provider errors are stored without secrets.
 - Templates are locale-aware for English and Spanish.
-- Verification and recovery emails must use Supabase Auth redirect URLs pointing to `/auth/callback`.
+- Verification and recovery emails must use Veyro-branded Supabase Auth templates and redirect URLs pointing to `/auth/callback`.
 
 Gmail is suitable for development and low-volume pilots. For higher volume, keep the adapter and switch to Google Workspace SMTP Relay, Resend, Postmark, or SES.

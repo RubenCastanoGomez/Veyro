@@ -71,6 +71,23 @@ function formatFromAddress({
   return `"${safeName.replace(/"/g, "'")}" <${address}>`;
 }
 
+export function getEmailSenderIdentity() {
+  const env = getServerEnv();
+  const from =
+    env.EMAIL_FROM ||
+    (env.EMAIL_FROM_ADDRESS
+      ? formatFromAddress({
+          address: env.EMAIL_FROM_ADDRESS,
+          name: env.EMAIL_FROM_NAME ?? "Veyro"
+        })
+      : "");
+
+  return {
+    from,
+    replyTo: env.EMAIL_REPLY_TO?.trim() || env.EMAIL_FROM_ADDRESS || undefined
+  };
+}
+
 function getGmailConfig() {
   const env = getServerEnv();
   const missing = requiredMissingEntries([
@@ -89,12 +106,9 @@ function getGmailConfig() {
 
   return {
     config: {
-      from: formatFromAddress({
-        address: env.EMAIL_FROM_ADDRESS!,
-        name: env.EMAIL_FROM_NAME ?? "Veyro"
-      }),
+      from: getEmailSenderIdentity().from,
       pass: env.GMAIL_SMTP_APP_PASSWORD!,
-      replyTo: env.EMAIL_REPLY_TO?.trim() || env.EMAIL_FROM_ADDRESS!,
+      replyTo: getEmailSenderIdentity().replyTo ?? env.EMAIL_FROM_ADDRESS!,
       user: env.GMAIL_SMTP_USER!
     }
   };
@@ -214,8 +228,9 @@ async function sendWithResend({
   to
 }: TransactionalEmail): Promise<EmailDeliveryResult> {
   const env = getServerEnv();
+  const sender = getEmailSenderIdentity();
 
-  if (!env.RESEND_API_KEY || !env.EMAIL_FROM) {
+  if (!env.RESEND_API_KEY || !sender.from) {
     return {
       error: "Email provider is missing required configuration.",
       provider: "resend",
@@ -226,9 +241,9 @@ async function sendWithResend({
   try {
     const response = await fetch("https://api.resend.com/emails", {
       body: JSON.stringify({
-        from: env.EMAIL_FROM,
+        from: sender.from,
         html,
-        reply_to: env.EMAIL_REPLY_TO,
+        reply_to: sender.replyTo,
         subject: normalizeHeaderValue(subject),
         text,
         to: normalizeHeaderValue(to)
@@ -320,7 +335,7 @@ function formatDate(value: string, locale: Locale) {
   }).format(new Date(value));
 }
 
-function renderEmailLayout({
+export function renderVeyroEmailLayout({
   buttonLabel,
   body,
   footer,
@@ -416,7 +431,7 @@ export function buildDriverInvitationEmail({
   const buttonLabel = isSpanish ? "Aceptar invitación" : "Accept invitation";
 
   return {
-    html: renderEmailLayout({
+    html: renderVeyroEmailLayout({
       body,
       buttonLabel,
       footer: security,
@@ -453,7 +468,7 @@ export function buildClientAccessEmail({
   const buttonLabel = isSpanish ? "Abrir evento" : "Open event";
 
   return {
-    html: renderEmailLayout({
+    html: renderVeyroEmailLayout({
       body,
       buttonLabel,
       footer,
@@ -477,7 +492,7 @@ export function buildEmailTestTemplate({
   const body = `This is a Veyro transactional email test from ${environment}. Date: ${date}. Base URL: ${appBaseUrl}.`;
 
   return {
-    html: renderEmailLayout({
+    html: renderVeyroEmailLayout({
       body,
       buttonLabel: "Open Veyro",
       footer: "This email does not contain tokens or sensitive data.",

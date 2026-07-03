@@ -517,7 +517,7 @@
   },
   "system": {
     "operationFailed": "We could not complete the operation.",
-    "retrySupabase": "Check Supabase status or try again in a few seconds.",
+    "retrySupabase": "Check Veyro status or try again in a few seconds.",
     "goHome": "Go home"
   },
   "validation": {
@@ -528,7 +528,7 @@
     "plateRequired": "Plate is required.",
     "makeRequired": "Make is required.",
     "modelRequired": "Model is required.",
-    "userUidRequired": "Paste the Supabase Auth User UID.",
+    "userUidRequired": "Paste the Veyro user ID.",
     "emailRequired": "Enter a valid email.",
     "firstNameRequired": "First name is required.",
     "lastNameRequired": "Last name is required.",
@@ -760,7 +760,7 @@
     "openDetail": "Open detail",
     "assignment": "Assignment",
     "addDescription": "Send a secure invitation. The driver creates their own account and password.",
-    "userUid": "Supabase User UID",
+    "userUid": "Veyro user ID",
     "inviteDriver": "Invite driver",
     "firstName": "First name",
     "lastName": "Last name",

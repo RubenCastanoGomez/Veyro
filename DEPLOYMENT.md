@@ -18,7 +18,8 @@ supabase/migrations/20260702130000_auth_phase_hardening.sql
 ```
 
 6. In Supabase Auth, enable email/password sign-in, email confirmation, and password recovery.
-7. Configure Auth redirect URLs for local and deployed environments:
+7. In Supabase Auth, enable Custom SMTP and copy the Veyro email templates from `supabase/email-templates/`. See [SUPABASE_AUTH_EMAIL_SETUP.md](./SUPABASE_AUTH_EMAIL_SETUP.md).
+8. Configure Auth redirect URLs for local and deployed environments:
 
 ```txt
 http://localhost:3000/auth/callback

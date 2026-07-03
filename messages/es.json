@@ -517,7 +517,7 @@
   },
   "system": {
     "operationFailed": "No hemos podido completar la operación.",
-    "retrySupabase": "Revisa el estado de Supabase o vuelve a intentarlo en unos segundos.",
+    "retrySupabase": "Revisa el estado de Veyro o vuelve a intentarlo en unos segundos.",
     "goHome": "Ir al inicio"
   },
   "validation": {
@@ -528,7 +528,7 @@
     "plateRequired": "La matrícula es obligatoria.",
     "makeRequired": "La marca es obligatoria.",
     "modelRequired": "El modelo es obligatorio.",
-    "userUidRequired": "Pega el User UID de Supabase Auth.",
+    "userUidRequired": "Pega el ID de usuario de Veyro.",
     "emailRequired": "Introduce un email válido.",
     "firstNameRequired": "El nombre es obligatorio.",
     "lastNameRequired": "Los apellidos son obligatorios.",
@@ -760,7 +760,7 @@
     "openDetail": "Abrir detalle",
     "assignment": "Asignación",
     "addDescription": "Envía una invitación segura. El driver crea su propia cuenta y contraseña.",
-    "userUid": "User UID de Supabase",
+    "userUid": "ID de usuario de Veyro",
     "inviteDriver": "Invitar driver",
     "firstName": "Nombre",
     "lastName": "Apellidos",

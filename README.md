@@ -93,6 +93,7 @@ pnpm build
 - [REGISTRATION_FLOW.md](./REGISTRATION_FLOW.md) documents register, invite, and join flows.
 - [INVITATION_SYSTEM.md](./INVITATION_SYSTEM.md) documents driver invitations and client access links.
 - [EMAIL_DELIVERY.md](./EMAIL_DELIVERY.md) documents email provider configuration and no-provider behavior.
+- [SUPABASE_AUTH_EMAIL_SETUP.md](./SUPABASE_AUTH_EMAIL_SETUP.md) documents Veyro branding for Supabase Auth emails.
 - [ACCOUNT_ACTIVATION.md](./ACCOUNT_ACTIVATION.md) documents account and event access activation.
 - [AUTH_SECURITY.md](./AUTH_SECURITY.md) documents token handling, open redirect protection, and remaining production hardening.
 - [TRANSFER_CAPACITY.md](./TRANSFER_CAPACITY.md) documents luggage and capacity review rules.
