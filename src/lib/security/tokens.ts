@@ -38,8 +38,38 @@ export function safeRedirectPath(value: string | null | undefined) {
       return null;
     }
 
-    return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+    const path = `${parsed.pathname}${parsed.search}${parsed.hash}`;
+
+    if (!isAllowedRedirectPath(parsed.pathname)) {
+      return null;
+    }
+
+    return path;
   } catch {
     return null;
   }
+}
+
+function isAllowedRedirectPath(pathname: string) {
+  const exactPaths = new Set([
+    "/",
+    "/client/dashboard",
+    "/driver/dashboard",
+    "/forgot-password",
+    "/login",
+    "/no-events",
+    "/register",
+    "/reset-password",
+    "/select-event",
+    "/unauthorized",
+    "/verify-email"
+  ]);
+
+  if (exactPaths.has(pathname)) {
+    return true;
+  }
+
+  return ["/client/", "/coordinator/", "/driver/", "/invite/", "/join/"].some(
+    (prefix) => pathname.startsWith(prefix)
+  );
 }

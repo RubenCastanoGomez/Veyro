@@ -15,7 +15,17 @@ type LoginPageProps = {
   searchParams: Promise<{
     error?: string;
     next?: string;
+    status?: string;
   }>;
+};
+
+const authErrorMessageKeys: Record<string, string> = {
+  code_exchange_failed: "auth.callbackFailed",
+  invalid_redirect: "auth.callbackFailed",
+  missing_code_or_token_hash: "auth.callbackFailed",
+  missing_session: "auth.sessionMissing",
+  otp_verification_failed: "auth.linkExpired",
+  provider_error: "auth.callbackFailed"
 };
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
@@ -43,9 +53,14 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           </div>
           <LanguageSwitcher compact />
         </div>
-        {params.error === "callback" ? (
+        {params.error ? (
           <p className="mb-4 rounded-2xl border border-danger/35 bg-danger/10 p-3 text-sm font-medium text-danger">
-            {t("auth.callbackFailed")}
+            {t(authErrorMessageKeys[params.error] ?? "auth.callbackFailed")}
+          </p>
+        ) : null}
+        {params.status === "password_updated" ? (
+          <p className="mb-4 rounded-2xl border border-action/35 bg-action/10 p-3 text-sm font-medium text-action">
+            {t("auth.passwordUpdatedLogin")}
           </p>
         ) : null}
         <LoginForm next={params.next ?? ""} />

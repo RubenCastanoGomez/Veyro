@@ -34,15 +34,26 @@ describe("Supabase Auth email branding", () => {
     }
   });
 
-  it("uses Supabase-provided secure variables instead of custom token handling", () => {
-    const linkTemplates = templateFiles.filter(
-      (file) => !file.startsWith("reauthentication")
-    );
+  it("routes Supabase Auth links through the Veyro callback with token hashes", () => {
+    const expectedTypes: Record<string, string> = {
+      "change-email": "email_change",
+      "confirm-signup": "signup",
+      "invite-user": "invite",
+      "magic-link": "magiclink",
+      "reset-password": "recovery"
+    };
 
-    for (const file of linkTemplates) {
-      expect(readProjectFile(`${templateDir}/${file}`)).toContain(
-        "{{ .ConfirmationURL }}"
-      );
+    for (const [prefix, type] of Object.entries(expectedTypes)) {
+      for (const locale of ["en", "es"]) {
+        const template = readProjectFile(
+          `${templateDir}/${prefix}.${locale}.html`
+        );
+
+        expect(template).toContain("{{ .RedirectTo }}");
+        expect(template).toContain("{{ .TokenHash }}");
+        expect(template).toContain(`type=${type}`);
+        expect(template).not.toContain("{{ .ConfirmationURL }}");
+      }
     }
 
     expect(

@@ -269,6 +269,17 @@ export async function updatePasswordAction(
   }
 
   const supabase = await createSupabaseServerClient();
+  const {
+    data: { user }
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return {
+      message: t("auth.sessionMissing"),
+      status: "error"
+    };
+  }
+
   const { error } = await supabase.auth.updateUser({
     password: parsed.data.password
   });
@@ -280,8 +291,7 @@ export async function updatePasswordAction(
     };
   }
 
-  return {
-    message: t("auth.passwordUpdated"),
-    status: "success"
-  };
+  await supabase.auth.signOut();
+  revalidatePath("/", "layout");
+  redirect("/login?status=password_updated");
 }

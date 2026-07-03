@@ -3,9 +3,11 @@ import Link from "next/link";
 import { Wordmark } from "@/components/brand/wordmark";
 import { getServerDictionary } from "@/i18n/server";
 import { translate } from "@/i18n/dictionaries";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 import { NewPasswordForm } from "./new-password-form";
 
+export const dynamic = "force-dynamic";
 export const metadata = {
   robots: {
     follow: false,
@@ -14,7 +16,13 @@ export const metadata = {
 };
 
 export default async function ResetPasswordPage() {
-  const { dictionary } = await getServerDictionary();
+  const [{ dictionary }, supabase] = await Promise.all([
+    getServerDictionary(),
+    createSupabaseServerClient()
+  ]);
+  const {
+    data: { user }
+  } = await supabase.auth.getUser();
   const t = (key: string) => translate(dictionary, key);
 
   return (
@@ -29,7 +37,19 @@ export default async function ResetPasswordPage() {
             {t("auth.newPasswordDescription")}
           </p>
         </div>
-        <NewPasswordForm />
+        {user ? (
+          <NewPasswordForm />
+        ) : (
+          <div className="rounded-2xl border border-danger/35 bg-danger/10 p-4 text-sm leading-6 text-danger">
+            <p className="font-medium">{t("auth.sessionMissing")}</p>
+            <Link
+              className="mt-3 inline-block font-semibold"
+              href="/forgot-password"
+            >
+              {t("auth.requestNewResetLink")}
+            </Link>
+          </div>
+        )}
         <div className="mt-5 text-sm text-muted">
           <Link className="font-medium text-action" href="/login">
             {t("auth.backToLogin")}

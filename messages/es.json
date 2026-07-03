@@ -160,11 +160,15 @@
     "resetFailed": "No hemos podido enviar el email de recuperación.",
     "resetSent": "Te hemos enviado un enlace de recuperación si el email existe.",
     "callbackFailed": "No hemos podido completar el enlace de email. Solicita un enlace nuevo e inténtalo de nuevo.",
+    "linkExpired": "Este enlace ha caducado o ya se ha utilizado. Solicita un enlace nuevo e inténtalo de nuevo.",
+    "requestNewResetLink": "Solicitar un nuevo enlace de recuperación",
+    "sessionMissing": "Esta sesión de recuperación ya no es válida.",
     "registerSafeResponse": "Si este email puede registrarse, continuaremos la configuración de la cuenta.",
     "reviewRegistration": "Revisa los datos de registro.",
     "reviewPassword": "Revisa la contraseña.",
     "updatePasswordFailed": "No hemos podido actualizar la contraseña.",
     "passwordUpdated": "Contraseña actualizada. Puedes seguir usando Veyro.",
+    "passwordUpdatedLogin": "Contraseña actualizada. Vuelve a iniciar sesión con tu nueva contraseña.",
     "rateLimited": "Demasiados intentos. Inténtalo de nuevo en {seconds} segundos."
   },
   "legal": {

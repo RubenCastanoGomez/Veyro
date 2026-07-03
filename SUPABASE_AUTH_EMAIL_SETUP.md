@@ -10,7 +10,7 @@ This is preferred for the pilot because:
 
 - Supabase continues generating and verifying secure auth tokens.
 - Veyro does not implement custom password or token logic.
-- The existing `/auth/callback` route already handles Supabase `code` and `token_hash + type` callbacks.
+- The `/auth/callback` route handles both Supabase PKCE `code` callbacks and server-side `token_hash + type` callbacks. The prepared templates use `{{ .RedirectTo }}` plus `{{ .TokenHash }}` so Veyro can verify the token server-side, set the session cookies, and preserve `next`.
 - Gmail SMTP is already configured for Veyro operational email and can also be used by Supabase Auth.
 - A Send Email Hook is not necessary yet and would add webhook-signature and retry complexity.
 
@@ -86,11 +86,13 @@ http://localhost:3000/**
 Production:
 
 ```text
-Site URL: https://app.veyro.com
+Site URL: https://DOMINIO_REAL
 Redirect URLs:
-https://app.veyro.com/auth/callback
-https://app.veyro.com/**
+https://DOMINIO_REAL/auth/callback
+https://DOMINIO_REAL/**
 ```
+
+Replace `DOMINIO_REAL` with the final Veyro app domain. Do not hardcode a production domain until it is confirmed.
 
 ## Email Templates
 
@@ -120,6 +122,46 @@ Prepared templates:
 - `reauthentication.es.html`
 
 Subjects are listed in `supabase/email-templates/SUBJECTS.md`.
+
+The link templates intentionally do not use `{{ .ConfirmationURL }}`. They build links with:
+
+```text
+{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=<flow>
+```
+
+This follows Supabase's documented server-side callback pattern: `{{ .TokenHash }}` is the hashed token for `verifyOtp`, and `{{ .RedirectTo }}` is the URL passed by Veyro when calling `signUp`, `resetPasswordForEmail`, `signInWithOtp`, or invite APIs.
+
+Make sure every Veyro auth call uses a redirect URL that already contains a query string, for example:
+
+```text
+http://localhost:3000/auth/callback?next=/select-event
+http://localhost:3000/auth/callback?next=/reset-password
+http://localhost:3000/auth/callback?next=/invite/<token>
+http://localhost:3000/auth/callback?next=/join/<token>
+```
+
+That allows the template to append `&token_hash=...&type=...` safely.
+
+## Testing
+
+Confirm signup:
+
+```text
+register -> email -> /auth/callback -> /select-event or preserved next
+```
+
+Recovery:
+
+```text
+forgot-password -> email -> /auth/callback -> /reset-password -> update password -> /login?status=password_updated
+```
+
+Invite and join continuations must preserve their original `next` values:
+
+```text
+/invite/<token>
+/join/<token>
+```
 
 ## Locale Limitation
 

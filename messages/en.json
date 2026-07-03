@@ -160,11 +160,15 @@
     "resetFailed": "We could not send the recovery email.",
     "resetSent": "We sent a recovery link if the email exists.",
     "callbackFailed": "We could not complete the email link. Request a new link and try again.",
+    "linkExpired": "This link has expired or has already been used. Request a new link and try again.",
+    "requestNewResetLink": "Request a new recovery link",
+    "sessionMissing": "This recovery session is no longer valid.",
     "registerSafeResponse": "If this email can be registered, we will continue the account setup.",
     "reviewRegistration": "Review the registration details.",
     "reviewPassword": "Review the password.",
     "updatePasswordFailed": "We could not update the password.",
     "passwordUpdated": "Password updated. You can continue using Veyro.",
+    "passwordUpdatedLogin": "Password updated. Log in again with your new password.",
     "rateLimited": "Too many attempts. Try again in {seconds} seconds."
   },
   "legal": {
