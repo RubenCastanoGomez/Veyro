@@ -15,6 +15,7 @@ supabase/migrations/20260630110000_transfer_capacity_flight_standby.sql
 supabase/migrations/20260702090000_event_context_memberships.sql
 supabase/migrations/20260702110000_auth_invitations_access_links.sql
 supabase/migrations/20260702130000_auth_phase_hardening.sql
+supabase/migrations/20260703110000_location_geocoding_metadata.sql
 ```
 
 6. In Supabase Auth, enable email/password sign-in, email confirmation, and password recovery.
@@ -57,6 +58,8 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
 APP_BASE_URL=http://localhost:3000
 NEXT_PUBLIC_MAP_TILE_PROVIDER=open
 NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=
+GEOCODING_PROVIDER=disabled
+GEOCODING_API_KEY=
 EMAIL_PROVIDER=none
 EMAIL_FROM=
 EMAIL_FROM_NAME=Veyro
@@ -93,6 +96,17 @@ GMAIL_SMTP_APP_PASSWORD=...
 
 Gmail uses `smtp.gmail.com:465` with TLS. Use a Google app password, not the normal mailbox password. Verify with `pnpm email:verify` and send one local test with `pnpm email:test --to you@example.com`.
 
+For location address search and reverse geocoding:
+
+```bash
+GEOCODING_PROVIDER=google
+GEOCODING_API_KEY=...
+```
+
+The geocoding key is server-only. Do not expose it as `NEXT_PUBLIC_*`. For local
+manual testing without a provider, use `GEOCODING_PROVIDER=disabled`; the form
+will show a controlled search error and will not save invalid coordinates.
+
 ## Vercel
 
 1. Create a Vercel project from this repository.
@@ -104,6 +118,8 @@ Gmail uses `smtp.gmail.com:465` with TLS. Use a Google app password, not the nor
    - `APP_BASE_URL`
    - `NEXT_PUBLIC_MAP_TILE_PROVIDER`
    - `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`
+   - `GEOCODING_PROVIDER`
+   - `GEOCODING_API_KEY`
    - `EMAIL_PROVIDER`
    - `EMAIL_FROM`
    - `EMAIL_FROM_NAME`

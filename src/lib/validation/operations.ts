@@ -17,6 +17,26 @@ const optionalText = z
   .nullish()
   .transform((value) => (value ? value : null));
 
+function coordinateSchema({
+  max,
+  min,
+  rangeMessage
+}: {
+  max: number;
+  min: number;
+  rangeMessage: string;
+}) {
+  return z
+    .union([z.string(), z.number()])
+    .transform((value) =>
+      typeof value === "string" && value.trim() === ""
+        ? Number.NaN
+        : Number(value)
+    )
+    .refine((value) => Number.isFinite(value), "validation.coordinatesRequired")
+    .refine((value) => value >= min && value <= max, rangeMessage);
+}
+
 const optionalDateTime = z
   .string()
   .trim()
@@ -85,11 +105,33 @@ export const createLocationSchema = z.object({
   eventId: z.string().uuid(),
   name: z.string().trim().min(2, "validation.locationNameRequired"),
   address: z.string().trim().min(2, "validation.addressRequired"),
-  latitude: z.coerce.number().min(-90).max(90),
-  longitude: z.coerce.number().min(-180).max(180),
+  formattedAddress: optionalText,
+  latitude: coordinateSchema({
+    max: 90,
+    min: -90,
+    rangeMessage: "validation.invalidLatitude"
+  }),
+  longitude: coordinateSchema({
+    max: 180,
+    min: -180,
+    rangeMessage: "validation.invalidLongitude"
+  }),
+  city: optionalText,
+  region: optionalText,
+  postalCode: optionalText,
+  country: optionalText,
+  countryCode: optionalText,
+  placeId: optionalText,
+  geocodingProvider: optionalText,
+  markerAdjusted: z.coerce.boolean().default(false),
+  allowDuplicate: z.coerce.boolean().default(false),
   type: locationTypeSchema.default("other"),
   instructions: optionalText,
   isActive: z.coerce.boolean().default(true)
+});
+
+export const updateLocationSchema = createLocationSchema.extend({
+  locationId: z.string().uuid()
 });
 
 export const vehicleStatusSchema = z.enum([

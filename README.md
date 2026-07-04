@@ -41,6 +41,8 @@ NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 SUPABASE_SERVICE_ROLE_KEY=
 APP_BASE_URL=
+GEOCODING_PROVIDER=disabled
+GEOCODING_API_KEY=
 EMAIL_PROVIDER=none
 EMAIL_FROM=
 EMAIL_FROM_NAME=Veyro
@@ -82,6 +84,8 @@ pnpm build
 - [ACCESSIBILITY.md](./ACCESSIBILITY.md) documents accessibility requirements and current limits.
 - [LANDING_PAGE.md](./LANDING_PAGE.md) documents the public landing page.
 - [LIVE_MAP.md](./LIVE_MAP.md) documents the map provider, layers, privacy, and cost controls.
+- [GEOCODING.md](./GEOCODING.md) documents address search, reverse geocoding, provider configuration, and key safety.
+- [LOCATION_MANAGEMENT.md](./LOCATION_MANAGEMENT.md) documents creating/editing event locations by address and marker adjustment.
 - [MAP_UX_FIXES.md](./MAP_UX_FIXES.md) documents the current Live Map control and drag fixes.
 - [UI_REDESIGN_SUMMARY.md](./UI_REDESIGN_SUMMARY.md) summarizes the visual redesign.
 - [UX_CORRECTIONS.md](./UX_CORRECTIONS.md) documents this functional UX correction phase.

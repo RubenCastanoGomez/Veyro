@@ -778,18 +778,36 @@ async function main() {
     "event_locations",
     locationRows.map((location) => ({
       ...location,
+      city: "Palma",
+      country: "Spain",
+      country_code: "ES",
       event_id: eventId,
+      formatted_address: location.address,
+      geocoding_provider: "seed",
       instructions: `Demo ${location.type} instructions.`,
-      is_active: true
+      is_active: true,
+      marker_adjusted: false,
+      place_id: `seed:${location.id}`,
+      postal_code: null,
+      region: "Illes Balears"
     }))
   );
   await upsert(
     "event_locations",
     secondEventLocationRows.map((location) => ({
       ...location,
+      city: "Barcelona",
+      country: "Spain",
+      country_code: "ES",
       event_id: secondEventId,
+      formatted_address: location.address,
+      geocoding_provider: "seed",
       instructions: `Demo ${location.type} instructions.`,
-      is_active: true
+      is_active: true,
+      marker_adjusted: false,
+      place_id: `seed:${location.id}`,
+      postal_code: null,
+      region: "Catalonia"
     }))
   );
   await upsert(

@@ -25,7 +25,8 @@ import {
   driverShiftSchema,
   driverTransferStatusSchema,
   manualTransferAssignmentSchema,
-  updateIncidentStatusSchema
+  updateIncidentStatusSchema,
+  updateLocationSchema
 } from "@/lib/validation/operations";
 import {
   getRequiredVehicleCapacity,
@@ -178,6 +179,105 @@ async function revalidateClientTransfers() {
   revalidatePath("/client/active");
 }
 
+type LocationDuplicateCandidate = {
+  address: string;
+  id: string;
+  latitude: number;
+  longitude: number;
+  name: string;
+  place_id: string | null;
+};
+
+function normalizeDuplicateText(value: string | null | undefined) {
+  return (value ?? "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function distanceMeters(
+  first: { latitude: number; longitude: number },
+  second: { latitude: number; longitude: number }
+) {
+  const radius = 6371000;
+  const toRadians = (value: number) => (value * Math.PI) / 180;
+  const latitudeDelta = toRadians(second.latitude - first.latitude);
+  const longitudeDelta = toRadians(second.longitude - first.longitude);
+  const firstLatitude = toRadians(first.latitude);
+  const secondLatitude = toRadians(second.latitude);
+  const haversine =
+    Math.sin(latitudeDelta / 2) ** 2 +
+    Math.cos(firstLatitude) *
+      Math.cos(secondLatitude) *
+      Math.sin(longitudeDelta / 2) ** 2;
+
+  return (
+    2 * radius * Math.atan2(Math.sqrt(haversine), Math.sqrt(1 - haversine))
+  );
+}
+
+async function findSimilarLocation({
+  eventId,
+  excludeLocationId,
+  latitude,
+  longitude,
+  name,
+  placeId,
+  supabase,
+  t,
+  address
+}: {
+  address: string;
+  eventId: string;
+  excludeLocationId?: string;
+  latitude: number;
+  longitude: number;
+  name: string;
+  placeId: string | null;
+  supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>;
+  t: (key: string, params?: Record<string, string | number>) => string;
+}) {
+  const { data, error } = await supabase
+    .from("event_locations")
+    .select("id,name,address,latitude,longitude,place_id")
+    .eq("event_id", eventId);
+
+  if (error) {
+    return { error: parseError(error, t), location: null };
+  }
+
+  const normalizedName = normalizeDuplicateText(name);
+  const normalizedAddress = normalizeDuplicateText(address);
+
+  for (const location of (data ?? []) as LocationDuplicateCandidate[]) {
+    if (location.id === excludeLocationId) {
+      continue;
+    }
+
+    const samePlace =
+      placeId && location.place_id && location.place_id === placeId;
+    const sameText =
+      normalizedName === normalizeDuplicateText(location.name) &&
+      normalizedAddress === normalizeDuplicateText(location.address);
+    const veryClose =
+      distanceMeters(
+        { latitude, longitude },
+        {
+          latitude: Number(location.latitude),
+          longitude: Number(location.longitude)
+        }
+      ) <= 35;
+
+    if (samePlace || sameText || veryClose) {
+      return { error: null, location };
+    }
+  }
+
+  return { error: null, location: null };
+}
+
 export async function createEventAction(input: unknown): Promise<ActionResult> {
   const t = await getActionTranslator();
   const parsed = createEventSchema.safeParse(input);
@@ -233,12 +333,48 @@ export async function createLocationAction(
   }
 
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.from("event_locations").insert({
-    event_id: parsed.data.eventId,
-    name: parsed.data.name,
-    address: parsed.data.address,
+  const formattedAddress = parsed.data.formattedAddress ?? parsed.data.address;
+  const duplicate = await findSimilarLocation({
+    address: formattedAddress,
+    eventId: parsed.data.eventId,
     latitude: parsed.data.latitude,
     longitude: parsed.data.longitude,
+    name: parsed.data.name,
+    placeId: parsed.data.placeId,
+    supabase,
+    t
+  });
+
+  if (duplicate.error) {
+    return {
+      message: duplicate.error,
+      status: "error"
+    };
+  }
+
+  if (duplicate.location && !parsed.data.allowDuplicate) {
+    return {
+      detail: duplicate.location.name,
+      message: t("actions.similarLocationExists"),
+      status: "error"
+    };
+  }
+
+  const { error } = await supabase.from("event_locations").insert({
+    city: parsed.data.city,
+    country: parsed.data.country,
+    country_code: parsed.data.countryCode,
+    event_id: parsed.data.eventId,
+    formatted_address: formattedAddress,
+    geocoding_provider: parsed.data.geocodingProvider,
+    name: parsed.data.name,
+    address: formattedAddress,
+    latitude: parsed.data.latitude,
+    longitude: parsed.data.longitude,
+    marker_adjusted: parsed.data.markerAdjusted,
+    place_id: parsed.data.placeId,
+    postal_code: parsed.data.postalCode,
+    region: parsed.data.region,
     type: parsed.data.type,
     instructions: parsed.data.instructions,
     is_active: parsed.data.isActive
@@ -255,6 +391,107 @@ export async function createLocationAction(
 
   return {
     message: t("actions.locationCreated"),
+    status: "success"
+  };
+}
+
+export async function updateLocationAction(
+  input: unknown
+): Promise<ActionResult> {
+  const t = await getActionTranslator();
+  const parsed = updateLocationSchema.safeParse(input);
+
+  if (!parsed.success) {
+    return {
+      message: getValidationMessage(
+        parsed.error.issues[0]?.message,
+        t,
+        "actions.reviewLocation"
+      ),
+      status: "error"
+    };
+  }
+
+  if (!(await ensureCoordinatorForEvent(parsed.data.eventId))) {
+    return {
+      message: t("actions.coordinatorPermission"),
+      status: "error"
+    };
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const formattedAddress = parsed.data.formattedAddress ?? parsed.data.address;
+  const duplicate = await findSimilarLocation({
+    address: formattedAddress,
+    eventId: parsed.data.eventId,
+    excludeLocationId: parsed.data.locationId,
+    latitude: parsed.data.latitude,
+    longitude: parsed.data.longitude,
+    name: parsed.data.name,
+    placeId: parsed.data.placeId,
+    supabase,
+    t
+  });
+
+  if (duplicate.error) {
+    return {
+      message: duplicate.error,
+      status: "error"
+    };
+  }
+
+  if (duplicate.location && !parsed.data.allowDuplicate) {
+    return {
+      detail: duplicate.location.name,
+      message: t("actions.similarLocationExists"),
+      status: "error"
+    };
+  }
+
+  const { data: updatedLocation, error } = await supabase
+    .from("event_locations")
+    .update({
+      address: formattedAddress,
+      city: parsed.data.city,
+      country: parsed.data.country,
+      country_code: parsed.data.countryCode,
+      formatted_address: formattedAddress,
+      geocoding_provider: parsed.data.geocodingProvider,
+      instructions: parsed.data.instructions,
+      is_active: parsed.data.isActive,
+      latitude: parsed.data.latitude,
+      longitude: parsed.data.longitude,
+      marker_adjusted: parsed.data.markerAdjusted,
+      name: parsed.data.name,
+      place_id: parsed.data.placeId,
+      postal_code: parsed.data.postalCode,
+      region: parsed.data.region,
+      type: parsed.data.type
+    })
+    .eq("id", parsed.data.locationId)
+    .eq("event_id", parsed.data.eventId)
+    .select("id")
+    .maybeSingle();
+
+  if (error) {
+    return {
+      message: parseError(error, t),
+      status: "error"
+    };
+  }
+
+  if (!updatedLocation) {
+    return {
+      message: t("actions.locationNotFound"),
+      status: "error"
+    };
+  }
+
+  await revalidateCoordinator();
+  revalidatePath(`/coordinator/locations/${parsed.data.locationId}`);
+
+  return {
+    message: t("actions.locationUpdated"),
     status: "success"
   };
 }

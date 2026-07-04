@@ -64,17 +64,51 @@ describe("operations validation", () => {
   it("accepts nullable instructions for locations", () => {
     const parsed = createLocationSchema.parse({
       address: "Airport",
+      formattedAddress: "Palma de Mallorca Airport, Palma, Spain",
       eventId,
+      geocodingProvider: "google",
       instructions: null,
       isActive: true,
       latitude: 39.5517,
       longitude: 2.7388,
+      markerAdjusted: true,
       name: "Palma Airport",
+      placeId: "google-place",
       type: "airport"
     });
 
     expect(parsed.instructions).toBeNull();
+    expect(parsed.formattedAddress).toBe(
+      "Palma de Mallorca Airport, Palma, Spain"
+    );
+    expect(parsed.markerAdjusted).toBe(true);
     expect(() => createLocationSchema.parse(parsed)).not.toThrow();
+  });
+
+  it("requires selected address coordinates for locations", () => {
+    expect(() =>
+      createLocationSchema.parse({
+        address: "Typed but not selected",
+        eventId,
+        instructions: null,
+        isActive: true,
+        latitude: "",
+        longitude: "",
+        name: "Unconfirmed address",
+        type: "hotel"
+      })
+    ).toThrow();
+
+    expect(() =>
+      createLocationSchema.parse({
+        address: "Invalid latitude",
+        eventId,
+        latitude: 120,
+        longitude: 2.7388,
+        name: "Invalid point",
+        type: "hotel"
+      })
+    ).toThrow();
   });
 
   it("validates immediate and scheduled transfers", () => {

@@ -54,6 +54,11 @@ type PinchState = {
   zoom: number;
 };
 
+type MarkerDragState = {
+  markerId: string;
+  pointerId: number;
+};
+
 type Point = {
   id: string;
   latitude: number;
@@ -105,8 +110,10 @@ function getLocalizedMapTypeLabel(
 }
 
 type RealMapMarker = Point & {
+  draggable?: boolean;
   icon: React.ComponentType<{ className?: string }>;
   label: string;
+  onDrag?: (point: { latitude: number; longitude: number }) => void;
   onClick?: () => void;
   selected?: boolean;
   tone?: "action" | "driver" | "muted";
@@ -148,6 +155,7 @@ function RealMapSurface({
   const t = useT();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const dragRef = useRef<DragState | null>(null);
+  const markerDragRef = useRef<MarkerDragState | null>(null);
   const pinchRef = useRef<PinchState | null>(null);
   const pointersRef = useRef(new Map<number, { x: number; y: number }>());
   const [size, setSize] = useState({ height: 420, width: 760 });
@@ -233,6 +241,26 @@ function RealMapSurface({
     return {
       x: world.x - viewport.left,
       y: world.y - viewport.top
+    };
+  }
+
+  function toPointFromClient(clientX: number, clientY: number) {
+    const node = containerRef.current;
+
+    if (!node) {
+      return null;
+    }
+
+    const rect = node.getBoundingClientRect();
+    const point = worldPixelsToLatLng({
+      x: viewport.left + clientX - rect.left,
+      y: viewport.top + clientY - rect.top,
+      zoom
+    });
+
+    return {
+      latitude: Math.max(-85, Math.min(85, point.latitude)),
+      longitude: Math.max(-180, Math.min(180, point.longitude))
     };
   }
 
@@ -419,6 +447,58 @@ function RealMapSurface({
       {markers.map((marker) => {
         const position = toScreen(marker);
         const Icon = marker.icon;
+        const isDraggable = Boolean(marker.draggable && marker.onDrag);
+
+        function onMarkerPointerDown(
+          event: React.PointerEvent<HTMLButtonElement>
+        ) {
+          event.stopPropagation();
+
+          if (!isDraggable) {
+            return;
+          }
+
+          event.preventDefault();
+          event.currentTarget.setPointerCapture(event.pointerId);
+          markerDragRef.current = {
+            markerId: marker.id,
+            pointerId: event.pointerId
+          };
+        }
+
+        function onMarkerPointerMove(
+          event: React.PointerEvent<HTMLButtonElement>
+        ) {
+          const drag = markerDragRef.current;
+
+          if (
+            !drag ||
+            drag.markerId !== marker.id ||
+            drag.pointerId !== event.pointerId ||
+            !marker.onDrag
+          ) {
+            return;
+          }
+
+          const point = toPointFromClient(event.clientX, event.clientY);
+
+          if (point) {
+            marker.onDrag(point);
+          }
+        }
+
+        function onMarkerPointerUp(
+          event: React.PointerEvent<HTMLButtonElement>
+        ) {
+          const drag = markerDragRef.current;
+
+          if (
+            drag?.markerId === marker.id &&
+            drag.pointerId === event.pointerId
+          ) {
+            markerDragRef.current = null;
+          }
+        }
 
         return (
           <button
@@ -430,7 +510,10 @@ function RealMapSurface({
               top: `${position.y.toFixed(3)}px`
             }}
             type="button"
-            onPointerDown={(event) => event.stopPropagation()}
+            onPointerCancel={onMarkerPointerUp}
+            onPointerDown={onMarkerPointerDown}
+            onPointerMove={onMarkerPointerMove}
+            onPointerUp={onMarkerPointerUp}
             onClick={marker.onClick}
           >
             <span
@@ -439,6 +522,7 @@ function RealMapSurface({
                 marker.tone === "driver"
                   ? "rounded-full bg-action text-white"
                   : "rounded-2xl bg-panel text-action",
+                isDraggable && "cursor-grab active:cursor-grabbing",
                 marker.selected && "scale-110 ring-4 ring-action/25"
               )}
             >
@@ -534,6 +618,116 @@ export function LocationDetailMap({ location }: LocationDetailMapProps) {
         zoom={zoom}
         onFit={centerLocation}
         onRecenter={centerLocation}
+      />
+    </section>
+  );
+}
+
+type LocationPickerMapProps = {
+  focusKey: string;
+  markerAdjusted: boolean;
+  name: string;
+  point: { latitude: number; longitude: number } | null;
+  onPointChange: (point: { latitude: number; longitude: number }) => void;
+};
+
+export function LocationPickerMap({
+  focusKey,
+  markerAdjusted,
+  name,
+  point,
+  onPointChange
+}: LocationPickerMapProps) {
+  const t = useT();
+  const lastFocusKeyRef = useRef(focusKey);
+  const [mapType, setMapType] = useState<LiveMapType>("standard");
+  const [zoom, setZoom] = useState(point ? 16 : 10);
+  const [center, setCenter] = useState(() =>
+    point
+      ? {
+          latitude: point.latitude,
+          longitude: point.longitude
+        }
+      : { latitude: 39.57, longitude: 2.65 }
+  );
+
+  useEffect(() => {
+    if (lastFocusKeyRef.current === focusKey || !point) {
+      return;
+    }
+
+    lastFocusKeyRef.current = focusKey;
+    setCenter({
+      latitude: point.latitude,
+      longitude: point.longitude
+    });
+    setZoom(16);
+  }, [focusKey, point]);
+
+  function recenter() {
+    if (!point) {
+      setCenter({ latitude: 39.57, longitude: 2.65 });
+      setZoom(10);
+      return;
+    }
+
+    setCenter({
+      latitude: point.latitude,
+      longitude: point.longitude
+    });
+    setZoom(16);
+  }
+
+  return (
+    <section className="grid gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 className="text-sm font-semibold text-ink">
+            {t("locations.confirmLocation")}
+          </h3>
+          <p className="mt-1 text-sm text-muted">
+            {point
+              ? t("locations.dragMarkerHelp")
+              : t("locations.selectAddressToPlaceMarker")}
+          </p>
+        </div>
+        {markerAdjusted ? (
+          <StatusPill tone="warning">
+            {t("locations.pointAdjustedManually")}
+          </StatusPill>
+        ) : null}
+      </div>
+
+      <RealMapSurface
+        ariaLabel={t("locations.confirmLocation")}
+        center={center}
+        fitLabel={t("map.fitMarkers")}
+        heightClassName="h-[clamp(280px,38vh,420px)]"
+        mapType={mapType}
+        markers={
+          point
+            ? [
+                {
+                  id: "selected-location",
+                  icon: MapPin,
+                  label: name || t("locations.selectedAddress"),
+                  latitude: point.latitude,
+                  longitude: point.longitude,
+                  draggable: true,
+                  onDrag: onPointChange,
+                  selected: true,
+                  tone: "action" as const
+                }
+              ]
+            : []
+        }
+        recenterLabel={t("map.recenter")}
+        setCenter={setCenter}
+        setMapType={setMapType}
+        setZoom={setZoom}
+        zoom={zoom}
+        onFit={recenter}
+        onRecenter={recenter}
       />
     </section>
   );

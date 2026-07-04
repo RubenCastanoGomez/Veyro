@@ -42,6 +42,7 @@
 - Invitation and join-link tokens are stored as SHA-256 hashes, never as raw tokens.
 - `event_invitations` prevents duplicate pending invitations for the same event, email, and role.
 - `event_access_links` forces the role to `client`.
+- `event_locations` stores formatted address metadata, provider place ids, and `marker_adjusted` while keeping latitude/longitude for maps, ETA, assignment and future navigation.
 
 ## Realtime Publication
 
@@ -95,6 +96,12 @@ Auth hardening lives in:
 `supabase/migrations/20260702130000_auth_phase_hardening.sql`
 
 This migration restricts coordinator-created invitations to the `driver` role and revokes direct `token_hash` column reads from anon/authenticated clients. Server-side flows continue to use the service role for token validation.
+
+Location geocoding metadata lives in:
+
+`supabase/migrations/20260703110000_location_geocoding_metadata.sql`
+
+This migration adds nullable address-normalization fields to `event_locations`, backfills legacy rows with their existing `address`, marks them as `legacy`, and adds an event/place id index for duplicate detection.
 
 ## Latest Shift Flow Note
 

@@ -129,3 +129,12 @@ Status: implemented as the first structural step toward a real pilot. Organizati
 - Email delivery is adapter-based, with `none` for local copyable links, `gmail` for low-volume pilot SMTP, and `resend` for transactional mail.
 
 Status: implemented and hardened as the second structural pilot step. Production email domain setup, invitation analytics, organization admin UI, and full member management remain future phases.
+
+## Location Geocoding
+
+- Coordinator location creation now uses address search instead of manual latitude/longitude entry.
+- Geocoding is isolated behind a server-side provider abstraction.
+- The current implementation supports Google Geocoding API, normalized address metadata, reverse geocoding hints, duplicate warnings, and marker adjustment.
+- Existing legacy locations remain compatible.
+
+Status: implemented as the next pilot-readiness step for operational setup. Route optimization, ETA providers, mobile navigation, and CarPlay remain future phases.

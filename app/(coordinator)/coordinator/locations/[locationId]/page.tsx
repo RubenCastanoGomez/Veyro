@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { StatusPill } from "@/components/ui/status-pill";
+import { LocationForm } from "@/features/operations/components/location-form";
 import { LocationDetailMap } from "@/features/operations/components/location-map-panel";
 import { getCoordinatorLocationDetailsContext } from "@/features/operations/queries";
 import { translate } from "@/i18n/dictionaries";
@@ -127,6 +128,18 @@ export default async function CoordinatorLocationDetailPage({
           </Link>
         </aside>
       </section>
+
+      <details className="material-glass-subtle liquid-edge rounded-glass p-4">
+        <summary className="cursor-pointer text-base font-semibold text-ink">
+          {t("locations.edit")}
+        </summary>
+        <div className="mt-4">
+          <LocationForm
+            eventId={context.selectedEvent.id}
+            initialLocation={location}
+          />
+        </div>
+      </details>
 
       <section className="table-surface">
         <div className="border-b border-line px-4 py-3">

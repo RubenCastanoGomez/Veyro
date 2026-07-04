@@ -3,7 +3,7 @@
 ## Operational Flow
 
 - Coordinator can create and configure an event.
-- Coordinator can add locations, vehicles, drivers, standby zones, and vehicle assignments.
+- Coordinator can add locations by address search and marker confirmation, plus vehicles, drivers, standby zones, and vehicle assignments.
 - Client can request an immediate or scheduled transfer.
 - Coordinator can manually assign a transfer.
 - Coordinator can trigger automatic assignment.
@@ -79,18 +79,19 @@
 22. Confirm End shift is blocked while the driver has an active transfer.
 23. Open a driver detail page and confirm only that driver's map context is shown.
 24. Open Locations, click a location card, and confirm the map marker is highlighted.
-25. Log in as `multi@veyro-demo.local` and confirm `/select-event` appears.
-26. Select an event and confirm the dashboard matches that event role.
-27. Log in as `noevent@veyro-demo.local` and confirm the no-active-events state blocks dashboards.
-28. Confirm `Events` is not present in the coordinator sidebar.
-29. Open `/register`, create a base account, and confirm no dashboard loads without event membership.
-30. From `/coordinator/drivers`, invite a driver by email and confirm the pending invitation row appears.
-31. Open `/invite/demo-driver-pending-token` and confirm the page requires login or registration before accepting.
-32. Open `/join/demo-client-join-token` and confirm it grants only client access after authentication.
-33. Use `/forgot-password` and `/reset-password` to confirm recovery copy and form validation are translated.
-34. Resend a pending/expired driver invitation and confirm the previous link fails while the new link works.
-35. Revoke a driver invitation and confirm the link can no longer be accepted.
-36. Confirm `/auth/callback` handles Supabase `code` and `token_hash` links without redirecting to `/login?error=callback` for valid links.
+25. Create a location by searching an address, selecting a suggestion, dragging the marker, and saving.
+26. Log in as `multi@veyro-demo.local` and confirm `/select-event` appears.
+27. Select an event and confirm the dashboard matches that event role.
+28. Log in as `noevent@veyro-demo.local` and confirm the no-active-events state blocks dashboards.
+29. Confirm `Events` is not present in the coordinator sidebar.
+30. Open `/register`, create a base account, and confirm no dashboard loads without event membership.
+31. From `/coordinator/drivers`, invite a driver by email and confirm the pending invitation row appears.
+32. Open `/invite/demo-driver-pending-token` and confirm the page requires login or registration before accepting.
+33. Open `/join/demo-client-join-token` and confirm it grants only client access after authentication.
+34. Use `/forgot-password` and `/reset-password` to confirm recovery copy and form validation are translated.
+35. Resend a pending/expired driver invitation and confirm the previous link fails while the new link works.
+36. Revoke a driver invitation and confirm the link can no longer be accepted.
+37. Confirm `/auth/callback` handles Supabase `code` and `token_hash` links without redirecting to `/login?error=callback` for valid links.
 
 ## Known MVP Limits
 
@@ -102,3 +103,4 @@
 - No native mobile app, push notifications, WhatsApp, billing, or offline mode.
 - Event creation is not available to normal operational coordinators; organization/platform administration is a future surface.
 - `EMAIL_PROVIDER=none` is a local/demo mode that returns copyable links. Configure a real provider before a pilot that depends on email delivery.
+- `GEOCODING_PROVIDER=disabled` disables address search. Configure `GEOCODING_PROVIDER=google` and a server-side key before a pilot that requires coordinators to create new locations by address.

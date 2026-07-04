@@ -17,6 +17,8 @@ const serverEnvSchema = publicEnvSchema.extend({
     .enum(["disabled", "gmail", "none", "resend"])
     .default("none"),
   EMAIL_REPLY_TO: z.string().optional(),
+  GEOCODING_API_KEY: z.string().optional(),
+  GEOCODING_PROVIDER: z.enum(["disabled", "google", "none"]).default("none"),
   GMAIL_SMTP_APP_PASSWORD: z.string().optional(),
   GMAIL_SMTP_USER: z.string().email().optional().or(z.literal("")),
   RESEND_API_KEY: z.string().optional(),
@@ -62,6 +64,8 @@ export function getServerEnv() {
     EMAIL_FROM_NAME: process.env.EMAIL_FROM_NAME,
     EMAIL_PROVIDER: process.env.EMAIL_PROVIDER,
     EMAIL_REPLY_TO: process.env.EMAIL_REPLY_TO,
+    GEOCODING_API_KEY: process.env.GEOCODING_API_KEY,
+    GEOCODING_PROVIDER: process.env.GEOCODING_PROVIDER,
     GMAIL_SMTP_APP_PASSWORD: process.env.GMAIL_SMTP_APP_PASSWORD,
     GMAIL_SMTP_USER: process.env.GMAIL_SMTP_USER,
     RESEND_API_KEY: process.env.RESEND_API_KEY,

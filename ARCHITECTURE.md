@@ -88,6 +88,20 @@ The current provider uses public web tiles and supports standard, satellite, hyb
 
 Route overlays are straight-line MVP approximations. Road routing is intentionally deferred.
 
+## Location Geocoding
+
+Event location creation and editing use a server-side geocoding abstraction in
+`src/features/geocoding`. The current provider is Google Geocoding API, called
+only from protected route handlers under `/api/geocoding/*`. The UI receives a
+normalized `GeocodedLocation`, never the raw provider payload.
+
+The coordinator form stores formatted address metadata and operational
+coordinates in `event_locations`. The marker can be dragged to the exact pickup
+or drop-off point; this records `marker_adjusted=true` without changing the
+selected address silently.
+
+See [GEOCODING.md](./GEOCODING.md) and [LOCATION_MANAGEMENT.md](./LOCATION_MANAGEMENT.md).
+
 ## Standby, Capacity, And Flights
 
 Standby mode is stored on `drivers` as `general_availability`, `scheduled_pickup`, or `shuttle_rotation`. Transfer capacity and flight context are additive fields on `transfers`. These additions avoid destructive schema changes and stay compatible with existing rows.
