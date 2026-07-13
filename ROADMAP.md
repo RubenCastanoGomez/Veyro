@@ -134,7 +134,7 @@ Status: implemented and hardened as the second structural pilot step. Production
 
 - Coordinator location creation now uses address search instead of manual latitude/longitude entry.
 - Geocoding is isolated behind a server-side provider abstraction.
-- The current implementation supports Google Geocoding API, normalized address metadata, reverse geocoding hints, duplicate warnings, and marker adjustment.
+- The current implementation supports free Photon development geocoding, self-hosted Nominatim, paid Google Geocoding API for pilot/production, normalized address metadata, reverse geocoding hints, duplicate warnings, and marker adjustment.
 - Existing legacy locations remain compatible.
 
 Status: implemented as the next pilot-readiness step for operational setup. Route optimization, ETA providers, mobile navigation, and CarPlay remain future phases.

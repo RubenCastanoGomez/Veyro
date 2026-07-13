@@ -73,6 +73,14 @@ Additional transfer lifecycle SQL lives in:
 
 `supabase/migrations/20260629153000_driver_transfer_lifecycle.sql`
 
+Location geocoding metadata is added by:
+
+`supabase/migrations/20260703110000_location_geocoding_metadata.sql`
+
+The migration is additive, backfills `formatted_address` from the existing
+address, labels legacy rows as `geocoding_provider=legacy`, and leaves the
+existing coordinates intact.
+
 Operational capacity, flight, and standby fields live in:
 
 `supabase/migrations/20260630110000_transfer_capacity_flight_standby.sql`

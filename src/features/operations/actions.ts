@@ -333,7 +333,7 @@ export async function createLocationAction(
   }
 
   const supabase = await createSupabaseServerClient();
-  const formattedAddress = parsed.data.formattedAddress ?? parsed.data.address;
+  const formattedAddress = parsed.data.formattedAddress;
   const duplicate = await findSimilarLocation({
     address: formattedAddress,
     eventId: parsed.data.eventId,
@@ -420,7 +420,7 @@ export async function updateLocationAction(
   }
 
   const supabase = await createSupabaseServerClient();
-  const formattedAddress = parsed.data.formattedAddress ?? parsed.data.address;
+  const formattedAddress = parsed.data.formattedAddress;
   const duplicate = await findSimilarLocation({
     address: formattedAddress,
     eventId: parsed.data.eventId,

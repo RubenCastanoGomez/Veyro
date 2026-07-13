@@ -58,8 +58,11 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
 APP_BASE_URL=http://localhost:3000
 NEXT_PUBLIC_MAP_TILE_PROVIDER=open
 NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=
-GEOCODING_PROVIDER=disabled
+GEOCODING_PROVIDER=photon
 GEOCODING_API_KEY=
+GEOCODING_NOMINATIM_URL=
+GEOCODING_USER_AGENT=Veyro/0.1
+GEOCODING_CONTACT_EMAIL=
 EMAIL_PROVIDER=none
 EMAIL_FROM=
 EMAIL_FROM_NAME=Veyro
@@ -96,16 +99,44 @@ GMAIL_SMTP_APP_PASSWORD=...
 
 Gmail uses `smtp.gmail.com:465` with TLS. Use a Google app password, not the normal mailbox password. Verify with `pnpm email:verify` and send one local test with `pnpm email:test --to you@example.com`.
 
-For location address search and reverse geocoding:
+For free, low-volume local address search and reverse geocoding:
+
+```bash
+GEOCODING_PROVIDER=photon
+GEOCODING_API_KEY=
+```
+
+Photon is designed for search-as-you-type, requires no key, and is suitable for
+development. Its public instance is a best-effort demo service: keep Veyro's
+debounce, request limits and cache enabled, and do not depend on it for a paid
+pilot.
+
+For a paid pilot using Google:
 
 ```bash
 GEOCODING_PROVIDER=google
 GEOCODING_API_KEY=...
 ```
 
-The geocoding key is server-only. Do not expose it as `NEXT_PUBLIC_*`. For local
-manual testing without a provider, use `GEOCODING_PROVIDER=disabled`; the form
-will show a controlled search error and will not save invalid coordinates.
+The geocoding key is server-only. Do not expose it as `NEXT_PUBLIC_*`.
+
+For a private or self-hosted Nominatim deployment:
+
+```bash
+GEOCODING_PROVIDER=nominatim
+GEOCODING_NOMINATIM_URL=https://nominatim.example.com
+GEOCODING_USER_AGENT=Veyro/1.0
+GEOCODING_CONTACT_EMAIL=operations@example.com
+```
+
+Do not point Veyro's autocomplete at the public
+`nominatim.openstreetmap.org` service. Its usage policy forbids autocomplete and
+sets an absolute one-request-per-second limit for the whole application. A
+self-hosted endpoint can use the included Nominatim adapter, identifiable
+User-Agent, contact information, cache and normalized response contract.
+
+For local testing without any provider, use `GEOCODING_PROVIDER=disabled`; the
+form shows a controlled search error and does not save invalid coordinates.
 
 ## Vercel
 
@@ -120,6 +151,9 @@ will show a controlled search error and will not save invalid coordinates.
    - `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`
    - `GEOCODING_PROVIDER`
    - `GEOCODING_API_KEY`
+   - `GEOCODING_NOMINATIM_URL`
+   - `GEOCODING_USER_AGENT`
+   - `GEOCODING_CONTACT_EMAIL`
    - `EMAIL_PROVIDER`
    - `EMAIL_FROM`
    - `EMAIL_FROM_NAME`
@@ -163,7 +197,8 @@ pnpm install
 9. Open a driver session in another browser.
 10. Report an incident and confirm `/coordinator/incidents` refreshes.
 11. Create a client transfer and confirm `/coordinator/transfers` refreshes.
-12. Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build` before tagging a release.
+12. Create and edit a location by selecting an address, dragging the marker, and confirming the saved coordinates persist.
+13. Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build` before tagging a release.
 
 ## Auth Phase Final Verification
 

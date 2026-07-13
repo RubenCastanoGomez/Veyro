@@ -21,6 +21,7 @@ type AddressAutocompleteProps = {
 };
 
 type SearchResponse = {
+  code?: string;
   results?: GeocodedLocation[];
 };
 
@@ -41,6 +42,7 @@ export function AddressAutocomplete({
   const [isOpen, setIsOpen] = useState(false);
   const [results, setResults] = useState<GeocodedLocation[]>([]);
   const [state, setState] = useState<SearchState>("idle");
+  const [errorCode, setErrorCode] = useState<string | null>(null);
   const trimmedValue = value.trim();
   const hasSelectedAddress =
     selectedAddress?.formattedAddress &&
@@ -49,6 +51,7 @@ export function AddressAutocomplete({
   useEffect(() => {
     abortRef.current?.abort();
     setActiveIndex(-1);
+    setErrorCode(null);
 
     if (disabled || hasSelectedAddress) {
       setState("idle");
@@ -91,11 +94,12 @@ export function AddressAutocomplete({
           signal: controller.signal
         });
 
+        const payload = (await response.json()) as SearchResponse;
+
         if (!response.ok) {
-          throw new Error("search_failed");
+          throw new Error(payload.code ?? "geocoding_unavailable");
         }
 
-        const payload = (await response.json()) as SearchResponse;
         const nextResults = payload.results ?? [];
 
         if (requestIdRef.current !== requestId) {
@@ -105,7 +109,7 @@ export function AddressAutocomplete({
         setResults(nextResults);
         setState(nextResults.length > 0 ? "results" : "no_results");
         setIsOpen(true);
-      } catch {
+      } catch (error) {
         if (controller.signal.aborted) {
           return;
         }
@@ -115,6 +119,9 @@ export function AddressAutocomplete({
         }
 
         setResults([]);
+        setErrorCode(
+          error instanceof Error ? error.message : "geocoding_unavailable"
+        );
         setState("error");
         setIsOpen(true);
       }
@@ -130,6 +137,7 @@ export function AddressAutocomplete({
     onSelect(address);
     setResults([]);
     setState("idle");
+    setErrorCode(null);
     setIsOpen(false);
     setActiveIndex(-1);
   }
@@ -191,6 +199,7 @@ export function AddressAutocomplete({
           aria-autocomplete="list"
           aria-controls={listboxId}
           aria-expanded={isOpen}
+          aria-haspopup="listbox"
           className="focus-ring h-12 w-full rounded-2xl border border-line bg-panel py-2 pl-10 pr-12 text-sm text-ink shadow-soft outline-none placeholder:text-muted"
           disabled={disabled}
           id={inputId}
@@ -208,6 +217,7 @@ export function AddressAutocomplete({
               setIsOpen(true);
             }
           }}
+          onBlur={() => setIsOpen(false)}
           onKeyDown={onKeyDown}
         />
         {state === "loading" ? (
@@ -232,7 +242,10 @@ export function AddressAutocomplete({
         ) : null}
       </div>
 
-      <p className="mt-2 flex items-center gap-2 text-xs text-muted">
+      <p
+        aria-live="polite"
+        className="mt-2 flex items-center gap-2 text-xs text-muted"
+      >
         {hasSelectedAddress ? (
           <>
             <Check className="h-3.5 w-3.5 text-success" aria-hidden="true" />
@@ -301,7 +314,11 @@ export function AddressAutocomplete({
           ) : null}
           {state === "error" ? (
             <p className="px-3 py-2 text-sm text-danger">
-              {t("locations.addressSearchFailed")}
+              {errorCode === "geocoding_rate_limited"
+                ? t("locations.addressSearchRateLimited")
+                : errorCode === "geocoding_misconfigured"
+                  ? t("locations.addressSearchNotConfigured")
+                  : t("locations.addressSearchFailed")}
             </p>
           ) : null}
         </div>

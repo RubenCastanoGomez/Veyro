@@ -21,6 +21,10 @@ The location detail page includes the same address workflow. Legacy locations
 with only an address and coordinates still open normally. Editing them allows
 the coordinator to select a provider-backed address and refresh metadata.
 
+If no provider-backed address exists yet, the saved coordinates still place the
+marker. Moving it can request an approximate reverse-geocoded address, which is
+applied only after the coordinator chooses to use it.
+
 ## Marker Adjustment
 
 Dragging the marker updates coordinates and sets `marker_adjusted=true`.
@@ -56,6 +60,9 @@ The server checks for likely duplicates in the same event using:
 
 The warning does not block intentional cases such as different entrances,
 parking areas or pickup/drop-off points at the same venue.
+
+The coordinator must explicitly confirm the duplicate override before the
+server accepts the second location.
 
 ## Permissions
 

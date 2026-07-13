@@ -1,4 +1,4 @@
-export type GeocodingProviderName = "google";
+export type GeocodingProviderName = "google" | "nominatim" | "photon";
 
 export type GeocodedLocation = {
   city?: string;

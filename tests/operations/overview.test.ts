@@ -64,7 +64,9 @@ describe("operations overview", () => {
     expect(mapPanel).toContain("worldPixelsToLatLng");
     expect(mapPanel).toContain("h-[clamp(320px,45vh,520px)]");
     expect(mapPanel).toContain("overflow-visible lg:grid-cols");
-    expect(mapPanel).toContain("h-fit lg:sticky lg:top-24 lg:self-start");
+    expect(mapPanel).toContain(
+      "h-fit min-w-0 lg:sticky lg:top-24 lg:self-start"
+    );
     expect(mapPanel).toContain('data-location-browsing-section="true"');
     expect(mapPanel).toContain('data-location-sticky-map="true"');
     expect(mapPanel).toContain(

@@ -5,7 +5,7 @@ import {
   getGeocodingProvider,
   requireCoordinatorGeocodingAccess
 } from "@/features/geocoding/server";
-import { GeocodingError } from "@/features/geocoding/types";
+import { parseReverseGeocodingParams } from "@/features/geocoding/request";
 
 export const dynamic = "force-dynamic";
 
@@ -14,31 +14,9 @@ export async function GET(request: NextRequest) {
     await requireCoordinatorGeocodingAccess();
 
     const { searchParams } = new URL(request.url);
-    const latitude = Number(searchParams.get("latitude"));
-    const longitude = Number(searchParams.get("longitude"));
-    const locale = searchParams.get("locale")?.trim() || undefined;
-
-    if (
-      !Number.isFinite(latitude) ||
-      !Number.isFinite(longitude) ||
-      latitude < -90 ||
-      latitude > 90 ||
-      longitude < -180 ||
-      longitude > 180
-    ) {
-      throw new GeocodingError(
-        "invalid_coordinates",
-        "The coordinates are invalid.",
-        400
-      );
-    }
-
+    const input = parseReverseGeocodingParams(searchParams);
     const provider = getGeocodingProvider();
-    const result = await provider.reverseGeocode({
-      language: locale,
-      latitude,
-      longitude
-    });
+    const result = await provider.reverseGeocode(input);
 
     return Response.json({ result });
   } catch (error) {

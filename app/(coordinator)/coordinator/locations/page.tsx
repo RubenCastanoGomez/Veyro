@@ -21,8 +21,8 @@ export default async function CoordinatorLocationsPage({
   const t = (key: string) => translate(dictionary, key);
 
   return (
-    <div className="grid gap-6">
-      <section>
+    <div className="grid min-w-0 gap-6">
+      <section className="min-w-0">
         <h2 className="text-2xl font-semibold text-ink">
           {t("locations.title")}
         </h2>
@@ -39,7 +39,7 @@ export default async function CoordinatorLocationsPage({
 
       {context.selectedEvent ? (
         <>
-          <section className="grid gap-3">
+          <section className="grid min-w-0 gap-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h3 className="text-base font-semibold text-ink">
                 {t("locations.available")} · {context.selectedEvent.name}
@@ -74,13 +74,13 @@ export default async function CoordinatorLocationsPage({
           </section>
 
           <details
-            className="material-glass-subtle liquid-edge rounded-glass p-4"
+            className="material-glass-subtle liquid-edge min-w-0 rounded-glass p-4"
             id="create-location"
           >
             <summary className="cursor-pointer text-base font-semibold text-ink">
               {t("locations.create")}
             </summary>
-            <div className="mt-4">
+            <div className="mt-4 min-w-0">
               <LocationForm eventId={context.selectedEvent.id} />
             </div>
           </details>

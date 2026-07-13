@@ -17,6 +17,18 @@ const optionalText = z
   .nullish()
   .transform((value) => (value ? value : null));
 
+const geocodingProviderSchema = z.preprocess(
+  (value) => (typeof value === "string" ? value.trim() : value),
+  z.enum(["google", "legacy", "nominatim", "photon", "seed"], {
+    error: "validation.addressSelectionRequired"
+  })
+);
+
+const selectedAddressSchema = z.preprocess(
+  (value) => (typeof value === "string" ? value.trim() : value),
+  z.string().min(2, "validation.addressSelectionRequired")
+);
+
 function coordinateSchema({
   max,
   min,
@@ -105,7 +117,7 @@ export const createLocationSchema = z.object({
   eventId: z.string().uuid(),
   name: z.string().trim().min(2, "validation.locationNameRequired"),
   address: z.string().trim().min(2, "validation.addressRequired"),
-  formattedAddress: optionalText,
+  formattedAddress: selectedAddressSchema,
   latitude: coordinateSchema({
     max: 90,
     min: -90,
@@ -122,7 +134,7 @@ export const createLocationSchema = z.object({
   country: optionalText,
   countryCode: optionalText,
   placeId: optionalText,
-  geocodingProvider: optionalText,
+  geocodingProvider: geocodingProviderSchema,
   markerAdjusted: z.coerce.boolean().default(false),
   allowDuplicate: z.coerce.boolean().default(false),
   type: locationTypeSchema.default("other"),

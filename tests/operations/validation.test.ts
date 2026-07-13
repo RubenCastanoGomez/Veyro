@@ -63,7 +63,7 @@ describe("operations validation", () => {
 
   it("accepts nullable instructions for locations", () => {
     const parsed = createLocationSchema.parse({
-      address: "Airport",
+      address: "Palma de Mallorca Airport, Palma, Spain",
       formattedAddress: "Palma de Mallorca Airport, Palma, Spain",
       eventId,
       geocodingProvider: "google",
@@ -103,6 +103,8 @@ describe("operations validation", () => {
       createLocationSchema.parse({
         address: "Invalid latitude",
         eventId,
+        formattedAddress: "Invalid latitude",
+        geocodingProvider: "photon",
         latitude: 120,
         longitude: 2.7388,
         name: "Invalid point",

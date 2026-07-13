@@ -103,4 +103,4 @@
 - No native mobile app, push notifications, WhatsApp, billing, or offline mode.
 - Event creation is not available to normal operational coordinators; organization/platform administration is a future surface.
 - `EMAIL_PROVIDER=none` is a local/demo mode that returns copyable links. Configure a real provider before a pilot that depends on email delivery.
-- `GEOCODING_PROVIDER=disabled` disables address search. Configure `GEOCODING_PROVIDER=google` and a server-side key before a pilot that requires coordinators to create new locations by address.
+- `GEOCODING_PROVIDER=photon` enables free low-volume development address search. The public Photon service has no availability guarantee. Configure `GEOCODING_PROVIDER=google` and a server-side key, or a self-hosted provider, before a paid pilot or production deployment that depends on reliable geocoding.

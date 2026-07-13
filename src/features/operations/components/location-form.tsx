@@ -112,6 +112,17 @@ export function LocationForm({ eventId, initialLocation }: LocationFormProps) {
   const markerAdjusted = Boolean(useWatch({ control, name: "markerAdjusted" }));
   const locationName = String(useWatch({ control, name: "name" }) ?? "");
   const point = useMemo(() => {
+    if (
+      latitude === "" ||
+      latitude === null ||
+      latitude === undefined ||
+      longitude === "" ||
+      longitude === null ||
+      longitude === undefined
+    ) {
+      return null;
+    }
+
     const nextLatitude = Number(latitude);
     const nextLongitude = Number(longitude);
 
@@ -185,6 +196,7 @@ export function LocationForm({ eventId, initialLocation }: LocationFormProps) {
 
   function onAddressTextChange(value: string) {
     setAddressText(value);
+    setShowDuplicateOverride(false);
     setValue("address", value, {
       shouldDirty: true,
       shouldValidate: false
@@ -339,7 +351,7 @@ export function LocationForm({ eventId, initialLocation }: LocationFormProps) {
 
   return (
     <form
-      className="grid gap-4 material-elevated rounded-panel p-4"
+      className="grid min-w-0 gap-4 material-elevated rounded-panel p-4"
       onSubmit={handleSubmit(onSubmit)}
     >
       <div>
@@ -375,7 +387,7 @@ export function LocationForm({ eventId, initialLocation }: LocationFormProps) {
       <input type="hidden" {...register("markerAdjusted")} />
       <input type="hidden" {...register("allowDuplicate")} />
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid min-w-0 gap-4 md:grid-cols-2">
         <Input label={t("common.name")} required {...register("name")} />
         <SelectField label={t("locations.type")} {...register("type")}>
           <option value="hotel">{locationTypeLabel(t, "hotel")}</option>

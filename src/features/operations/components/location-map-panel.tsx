@@ -807,14 +807,17 @@ export function EventLocationsMap({
   }
 
   return (
-    <section className="grid gap-4" data-location-browsing-section="true">
+    <section
+      className="grid min-w-0 gap-4"
+      data-location-browsing-section="true"
+    >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="text-base font-semibold text-ink">
           {t("locations.available")}
         </h3>
       </div>
-      <div className="grid gap-4 overflow-visible lg:grid-cols-[minmax(260px,0.92fr)_minmax(360px,1.08fr)] lg:items-start xl:grid-cols-[minmax(0,0.92fr)_minmax(420px,1.08fr)]">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+      <div className="grid min-w-0 gap-4 overflow-visible lg:grid-cols-[minmax(260px,0.92fr)_minmax(360px,1.08fr)] lg:items-start xl:grid-cols-[minmax(0,0.92fr)_minmax(420px,1.08fr)]">
+        <div className="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-1">
           {locations.map((location) => {
             const Icon = locationIconByType[location.type];
             const isSelected = selectedLocation?.id === location.id;
@@ -822,7 +825,7 @@ export function EventLocationsMap({
             return (
               <article
                 className={cn(
-                  "material-elevated relative rounded-panel p-4 transition-shadow",
+                  "material-elevated relative min-w-0 rounded-panel p-4 transition-shadow",
                   isSelected && "border-action/40 ring-2 ring-action/30"
                 )}
                 key={location.id}
@@ -887,10 +890,10 @@ export function EventLocationsMap({
         </div>
 
         <aside
-          className="h-fit lg:sticky lg:top-24 lg:self-start"
+          className="h-fit min-w-0 lg:sticky lg:top-24 lg:self-start"
           data-location-sticky-map="true"
         >
-          <div className="material-elevated overflow-hidden rounded-[32px] p-4">
+          <div className="material-elevated min-w-0 overflow-hidden rounded-[32px] p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="font-semibold text-ink">

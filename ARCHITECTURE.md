@@ -91,9 +91,11 @@ Route overlays are straight-line MVP approximations. Road routing is intentional
 ## Location Geocoding
 
 Event location creation and editing use a server-side geocoding abstraction in
-`src/features/geocoding`. The current provider is Google Geocoding API, called
-only from protected route handlers under `/api/geocoding/*`. The UI receives a
-normalized `GeocodedLocation`, never the raw provider payload.
+`src/features/geocoding`. Development uses the free Photon demo service, which
+supports search-as-you-type. A self-hosted Nominatim instance or Google
+Geocoding API can be selected without changing the UI contract. Providers are
+called only from protected route handlers under `/api/geocoding/*`. The UI
+receives a normalized `GeocodedLocation`, never the raw provider payload.
 
 The coordinator form stores formatted address metadata and operational
 coordinates in `event_locations`. The marker can be dragged to the exact pickup
