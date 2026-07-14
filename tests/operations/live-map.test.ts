@@ -262,6 +262,11 @@ describe("live map model", () => {
     expect(component).toContain(
       "setZoom((current) => Math.max(3, current - 1))"
     );
+    expect(component).toContain("MAP_INTERACTION_SURFACE_CLASS");
+    expect(component).toContain("installMapGestureCapture");
+    expect(component).toContain("getWheelZoomStep");
+    expect(component).toContain('data-map-gesture-pass-through="true"');
+    expect(component).toContain("getPinchZoomLevel");
     expect(component).toContain("map.realtimeActive");
   });
 });

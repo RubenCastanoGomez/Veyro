@@ -39,6 +39,14 @@ import {
   worldPixelsToTile,
   type LiveMapType
 } from "../map-provider";
+import {
+  MAP_INTERACTION_SURFACE_CLASS,
+  clampMapZoom,
+  createMapWheelZoomState,
+  getPinchZoomLevel,
+  getWheelZoomStep,
+  installMapGestureCapture
+} from "../map-interactions";
 import type { DriverRow, LocationRow, TransferRow, VehicleRow } from "../types";
 
 type DragState = {
@@ -158,6 +166,9 @@ function RealMapSurface({
   const markerDragRef = useRef<MarkerDragState | null>(null);
   const pinchRef = useRef<PinchState | null>(null);
   const pointersRef = useRef(new Map<number, { x: number; y: number }>());
+  const wheelZoomRef = useRef(createMapWheelZoomState());
+  const gestureZoomRef = useRef(zoom);
+  const zoomRef = useRef(zoom);
   const [size, setSize] = useState({ height: 420, width: 760 });
   const centerWorld = projectToWorldPixels({
     latitude: center.latitude,
@@ -209,6 +220,10 @@ function RealMapSurface({
   }));
 
   useEffect(() => {
+    zoomRef.current = zoom;
+  }, [zoom]);
+
+  useEffect(() => {
     const node = containerRef.current;
 
     if (!node) {
@@ -230,6 +245,48 @@ function RealMapSurface({
 
     return () => observer.disconnect();
   }, []);
+
+  useEffect(() => {
+    const node = containerRef.current;
+
+    if (!node) {
+      return;
+    }
+
+    return installMapGestureCapture(node, {
+      onGestureChange(scale) {
+        if (pointersRef.current.size >= 2) {
+          return;
+        }
+
+        setZoom(
+          getPinchZoomLevel({
+            currentDistance: scale,
+            initialDistance: 1,
+            initialZoom: gestureZoomRef.current
+          })
+        );
+      },
+      onGestureEnd() {
+        gestureZoomRef.current = zoomRef.current;
+      },
+      onGestureStart() {
+        gestureZoomRef.current = zoomRef.current;
+      },
+      onWheel(event) {
+        const zoomStep = getWheelZoomStep(wheelZoomRef.current, {
+          ctrlKey: event.ctrlKey,
+          deltaMode: event.deltaMode,
+          deltaY: event.deltaY,
+          timeStamp: event.timeStamp
+        });
+
+        if (zoomStep !== 0) {
+          setZoom((current) => clampMapZoom(current + zoomStep));
+        }
+      }
+    });
+  }, [setZoom]);
 
   function toScreen(point: Point) {
     const world = projectToWorldPixels({
@@ -311,16 +368,11 @@ function RealMapSurface({
       const distance = pointerDistance();
 
       if (distance) {
-        const nextZoom = Math.max(
-          3,
-          Math.min(
-            18,
-            Math.round(
-              pinchRef.current.zoom +
-                Math.log2(distance / pinchRef.current.distance)
-            )
-          )
-        );
+        const nextZoom = getPinchZoomLevel({
+          currentDistance: distance,
+          initialDistance: pinchRef.current.distance,
+          initialZoom: pinchRef.current.zoom
+        });
 
         setZoom(nextZoom);
       }
@@ -355,20 +407,13 @@ function RealMapSurface({
     }
   }
 
-  function onWheel(event: React.WheelEvent<HTMLDivElement>) {
-    event.preventDefault();
-
-    setZoom((current) =>
-      Math.max(3, Math.min(18, current + (event.deltaY < 0 ? 1 : -1)))
-    );
-  }
-
   return (
     <div
       ref={containerRef}
       aria-label={ariaLabel}
       className={cn(
-        "relative touch-none select-none overflow-hidden rounded-[28px] border border-line/70 bg-surface",
+        MAP_INTERACTION_SURFACE_CLASS,
+        "relative select-none overflow-hidden rounded-[28px] border border-line/70 bg-surface",
         heightClassName
       )}
       data-map-interactive-surface="true"
@@ -378,7 +423,6 @@ function RealMapSurface({
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
-      onWheel={onWheel}
     >
       {layers.map((layer) =>
         tileRange.map((tile) => (

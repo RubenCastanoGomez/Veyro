@@ -46,6 +46,10 @@ describe("operations overview", () => {
     const mapPanel = readProjectFile(
       "src/features/operations/components/location-map-panel.tsx"
     );
+    const mapInteractions = readProjectFile(
+      "src/features/operations/map-interactions.ts"
+    );
+    const globalStyles = readProjectFile("app/globals.css");
 
     expect(
       readProjectFile(
@@ -60,7 +64,27 @@ describe("operations overview", () => {
     expect(mapPanel).toContain('data-map-interactive-surface="true"');
     expect(mapPanel).toContain("onPointerDown={onPointerDown}");
     expect(mapPanel).toContain("onPointerMove={onPointerMove}");
-    expect(mapPanel).toContain("onWheel={onWheel}");
+    expect(mapPanel).toContain("MAP_INTERACTION_SURFACE_CLASS");
+    expect(mapPanel).toContain("installMapGestureCapture");
+    expect(mapPanel).toContain("getWheelZoomStep");
+    expect(mapPanel).toContain("getPinchZoomLevel");
+    expect(globalStyles).toContain(".veyro-map-interaction-surface");
+    expect(globalStyles).toContain("overscroll-behavior: contain");
+    expect(globalStyles).toContain("touch-action: none");
+    expect(globalStyles.match(/overscroll-behavior/g)).toHaveLength(1);
+    expect(globalStyles.match(/touch-action/g)).toHaveLength(1);
+    expect(mapInteractions).toContain(
+      'node.addEventListener("wheel", handleWheel, listenerOptions)'
+    );
+    expect(mapInteractions).toContain("passive: false");
+    expect(mapInteractions).not.toContain('window.addEventListener("wheel"');
+    expect(mapInteractions).not.toContain('document.addEventListener("wheel"');
+    expect(mapPanel).toContain(
+      "setZoom((current) => Math.min(18, current + 1))"
+    );
+    expect(mapPanel).toContain(
+      "setZoom((current) => Math.max(3, current - 1))"
+    );
     expect(mapPanel).toContain("worldPixelsToLatLng");
     expect(mapPanel).toContain("h-[clamp(320px,45vh,520px)]");
     expect(mapPanel).toContain("overflow-visible lg:grid-cols");

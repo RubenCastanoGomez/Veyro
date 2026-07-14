@@ -188,6 +188,11 @@ a {
   background: rgba(20, 119, 255, 0.2);
 }
 
+.veyro-map-interaction-surface {
+  overscroll-behavior: contain;
+  touch-action: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

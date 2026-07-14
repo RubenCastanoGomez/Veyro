@@ -33,7 +33,7 @@
 - Transfers require at least one passenger.
 - Driver and vehicle status values are enforced with enums.
 - Critical lifecycle changes are logged in `transfer_events`.
-- `driver_locations` records tracking history and syncs the latest coordinates to `drivers`.
+- `driver_locations` stores one current location per `(event_id, driver_id)` and syncs it to `drivers`.
 - `incidents` stores driver or transfer exceptions and optional resolution metadata.
 - Active driver incidents are referenced from `drivers.active_incident_id`.
 - `transfers.luggage_count`, `fits_standard_vehicle`, and `requires_capacity_review` support conservative capacity handling.
@@ -63,6 +63,28 @@ The database model keeps driver location data role-scoped:
 
 The live map is a coordinator-only UI and does not require additional tables.
 
+## Current Driver Locations
+
+`driver_locations` intentionally stores only the latest known position for each
+driver in each event. The application writes with an upsert on
+`event_id,driver_id`; a unique constraint guarantees that repeated updates
+cannot create history rows. `recorded_at` represents when the device measured
+the position, while `updated_at` represents when Veyro last accepted an update.
+
+Historical tracking is intentionally not stored in the MVP. If it is needed
+later, it should use a separate `driver_location_history` table with explicit
+retention and privacy policies.
+
+After applying the current-location migration, this verification query must
+return no rows:
+
+```sql
+select event_id, driver_id, count(*)
+from public.driver_locations
+group by event_id, driver_id
+having count(*) > 1;
+```
+
 ## Migration
 
 The initial schema lives in:
@@ -80,6 +102,15 @@ Location geocoding metadata is added by:
 The migration is additive, backfills `formatted_address` from the existing
 address, labels legacy rows as `geocoding_provider=legacy`, and leaves the
 existing coordinates intact.
+
+Current driver-location storage is enforced by:
+
+`supabase/migrations/20260714150000_driver_current_locations.sql`
+
+The migration keeps the newest valid position per event and driver, removes
+older duplicates, adds coordinate checks and a unique constraint, enables
+driver-owned updates under RLS, and updates the latest-location trigger for
+both inserts and updates.
 
 Operational capacity, flight, and standby fields live in:
 

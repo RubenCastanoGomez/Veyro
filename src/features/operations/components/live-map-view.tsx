@@ -44,6 +44,14 @@ import {
   type LiveMapType,
   type MapProviderStatus
 } from "../map-provider";
+import {
+  MAP_INTERACTION_SURFACE_CLASS,
+  clampMapZoom,
+  createMapWheelZoomState,
+  getPinchZoomLevel,
+  getWheelZoomStep,
+  installMapGestureCapture
+} from "../map-interactions";
 
 type LiveMapViewProps = {
   model: LiveMapModel;
@@ -56,6 +64,11 @@ type DragState = {
   pointerId: number;
   startX: number;
   startY: number;
+};
+
+type PinchState = {
+  distance: number;
+  zoom: number;
 };
 
 const markerClassName: Record<MapTone, string> = {
@@ -161,6 +174,15 @@ export function LiveMapView({ model, providerStatus }: LiveMapViewProps) {
   const [size, setSize] = useState({ height: 520, width: 900 });
   const containerRef = useRef<HTMLDivElement | null>(null);
   const dragRef = useRef<DragState | null>(null);
+  const pinchRef = useRef<PinchState | null>(null);
+  const pointersRef = useRef(new Map<number, { x: number; y: number }>());
+  const wheelZoomRef = useRef(createMapWheelZoomState());
+  const gestureZoomRef = useRef(zoom);
+  const zoomRef = useRef(zoom);
+
+  useEffect(() => {
+    zoomRef.current = zoom;
+  }, [zoom]);
 
   useEffect(() => {
     const node = containerRef.current;
@@ -183,6 +205,48 @@ export function LiveMapView({ model, providerStatus }: LiveMapViewProps) {
     observer.observe(node);
 
     return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const node = containerRef.current;
+
+    if (!node) {
+      return;
+    }
+
+    return installMapGestureCapture(node, {
+      onGestureChange(scale) {
+        if (pointersRef.current.size >= 2) {
+          return;
+        }
+
+        setZoom(
+          getPinchZoomLevel({
+            currentDistance: scale,
+            initialDistance: 1,
+            initialZoom: gestureZoomRef.current
+          })
+        );
+      },
+      onGestureEnd() {
+        gestureZoomRef.current = zoomRef.current;
+      },
+      onGestureStart() {
+        gestureZoomRef.current = zoomRef.current;
+      },
+      onWheel(event) {
+        const zoomStep = getWheelZoomStep(wheelZoomRef.current, {
+          ctrlKey: event.ctrlKey,
+          deltaMode: event.deltaMode,
+          deltaY: event.deltaY,
+          timeStamp: event.timeStamp
+        });
+
+        if (zoomStep !== 0) {
+          setZoom((current) => clampMapZoom(current + zoomStep));
+        }
+      }
+    });
   }, []);
 
   useEffect(() => {
@@ -418,6 +482,19 @@ export function LiveMapView({ model, providerStatus }: LiveMapViewProps) {
   function onPointerDown(event: React.PointerEvent<HTMLDivElement>) {
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
+    pointersRef.current.set(event.pointerId, {
+      x: event.clientX,
+      y: event.clientY
+    });
+
+    if (pointersRef.current.size === 2) {
+      const distance = pointerDistance();
+
+      pinchRef.current = distance ? { distance, zoom } : null;
+      dragRef.current = null;
+      return;
+    }
+
     dragRef.current = {
       centerWorldX: centerWorld.x,
       centerWorldY: centerWorld.y,
@@ -428,6 +505,29 @@ export function LiveMapView({ model, providerStatus }: LiveMapViewProps) {
   }
 
   function onPointerMove(event: React.PointerEvent<HTMLDivElement>) {
+    if (pointersRef.current.has(event.pointerId)) {
+      pointersRef.current.set(event.pointerId, {
+        x: event.clientX,
+        y: event.clientY
+      });
+    }
+
+    if (pointersRef.current.size >= 2 && pinchRef.current) {
+      const distance = pointerDistance();
+
+      if (distance) {
+        setZoom(
+          getPinchZoomLevel({
+            currentDistance: distance,
+            initialDistance: pinchRef.current.distance,
+            initialZoom: pinchRef.current.zoom
+          })
+        );
+      }
+
+      return;
+    }
+
     const drag = dragRef.current;
 
     if (!drag || drag.pointerId !== event.pointerId) {
@@ -444,9 +544,25 @@ export function LiveMapView({ model, providerStatus }: LiveMapViewProps) {
   }
 
   function onPointerUp(event: React.PointerEvent<HTMLDivElement>) {
+    pointersRef.current.delete(event.pointerId);
+
     if (dragRef.current?.pointerId === event.pointerId) {
       dragRef.current = null;
     }
+
+    if (pointersRef.current.size < 2) {
+      pinchRef.current = null;
+    }
+  }
+
+  function pointerDistance() {
+    const points = Array.from(pointersRef.current.values());
+
+    if (points.length < 2 || !points[0] || !points[1]) {
+      return null;
+    }
+
+    return Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
   }
 
   if (providerStatus.status === "missing_provider") {
@@ -463,9 +579,10 @@ export function LiveMapView({ model, providerStatus }: LiveMapViewProps) {
         <div
           ref={containerRef}
           aria-label="Coordinator live map"
-          className="relative h-[620px] touch-none select-none overflow-hidden bg-surface"
+          className={`${MAP_INTERACTION_SURFACE_CLASS} relative h-[620px] select-none overflow-hidden bg-surface`}
           role="application"
           tabIndex={0}
+          onPointerCancel={onPointerUp}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
@@ -673,6 +790,7 @@ export function LiveMapView({ model, providerStatus }: LiveMapViewProps) {
                 aria-label={t("map.controlsPanel")}
                 aria-modal="false"
                 className="material-glass-prominent liquid-edge pointer-events-auto flex max-h-full min-h-0 w-full max-w-[390px] flex-col overflow-hidden rounded-glass p-4 shadow-floating"
+                data-map-gesture-pass-through="true"
                 role="dialog"
                 onPointerDown={(event) => event.stopPropagation()}
               >

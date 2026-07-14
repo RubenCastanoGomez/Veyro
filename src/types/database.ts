@@ -265,6 +265,8 @@ export type Database = {
           longitude: number;
           accuracy_meters: number | null;
           recorded_at: string;
+          created_at: string;
+          updated_at: string;
         },
         {
           id?: string;
@@ -274,6 +276,8 @@ export type Database = {
           longitude: number;
           accuracy_meters?: number | null;
           recorded_at?: string;
+          created_at?: string;
+          updated_at?: string;
         }
       >;
       transfers: TableDefinition<

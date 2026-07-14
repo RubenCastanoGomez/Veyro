@@ -1013,33 +1013,57 @@ export async function updateDriverLocationAction(
     };
   }
 
-  const { data: driver } = await supabase
-    .from("drivers")
-    .select("id, event_id")
-    .eq("id", parsed.data.driverId)
-    .eq("event_id", parsed.data.eventId)
-    .eq("user_id", userId)
-    .maybeSingle();
+  const activeEventId = await getActiveEventIdFromCookie();
 
-  if (!driver) {
+  if (!activeEventId || activeEventId !== parsed.data.eventId) {
     return {
       message: t("actions.updateDriverLocationDenied"),
       status: "error"
     };
   }
 
-  const { error } = await supabase.from("driver_locations").insert({
-    accuracy_meters: parsed.data.accuracyMeters ?? null,
-    driver_id: parsed.data.driverId,
-    event_id: parsed.data.eventId,
-    latitude: parsed.data.latitude,
-    longitude: parsed.data.longitude,
-    recorded_at: parsed.data.recordedAt ?? new Date().toISOString()
-  });
+  const eventAccess = await getEventAccessForUser(userId, activeEventId);
+
+  if (!eventAccess || eventAccess.role !== "driver") {
+    return {
+      message: t("actions.updateDriverLocationDenied"),
+      status: "error"
+    };
+  }
+
+  const { data: driver, error: driverError } = await supabase
+    .from("drivers")
+    .select("id, event_id")
+    .eq("event_id", activeEventId)
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  if (driverError || !driver || driver.id !== parsed.data.driverId) {
+    return {
+      message: t("actions.updateDriverLocationDenied"),
+      status: "error"
+    };
+  }
+
+  const now = new Date().toISOString();
+  const { error } = await supabase.from("driver_locations").upsert(
+    {
+      accuracy_meters: parsed.data.accuracyMeters ?? null,
+      driver_id: driver.id,
+      event_id: activeEventId,
+      latitude: parsed.data.latitude,
+      longitude: parsed.data.longitude,
+      recorded_at: parsed.data.recordedAt ?? now,
+      updated_at: now
+    },
+    {
+      onConflict: "event_id,driver_id"
+    }
+  );
 
   if (error) {
     return {
-      message: parseError(error, t),
+      message: t("actions.reviewLocation"),
       status: "error"
     };
   }

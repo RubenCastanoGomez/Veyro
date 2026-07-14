@@ -228,6 +228,17 @@ describe("operations validation", () => {
     expect(parsed.recordedAt).toBe("2026-06-29T12:00:00.000Z");
   });
 
+  it("rejects driver locations outside valid coordinate ranges", () => {
+    expect(() =>
+      driverLocationSchema.parse({
+        driverId: "66666666-6666-4666-8666-666666666666",
+        eventId,
+        latitude: 91,
+        longitude: -181
+      })
+    ).toThrow();
+  });
+
   it("validates driver standby selection", () => {
     const parsed = driverStandbySelectionSchema.parse({
       driverId: "66666666-6666-4666-8666-666666666666",

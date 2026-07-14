@@ -69,20 +69,24 @@ export function DriverShiftControls({
   const [selectedLocationId, setSelectedLocationId] = useState(
     driver.standby_location_id ?? standbyLocations[0]?.id ?? ""
   );
-  const [duration, setDuration] = useState(
-    formatDuration(driver.shift_started_at)
-  );
+  const [duration, setDuration] = useState("00:00:00");
 
   useEffect(() => {
     if (!isShiftActive) {
       return;
     }
 
-    const interval = window.setInterval(() => {
+    function updateDuration() {
       setDuration(formatDuration(driver.shift_started_at));
-    }, 1000);
+    }
 
-    return () => window.clearInterval(interval);
+    const initialUpdate = window.setTimeout(updateDuration, 0);
+    const interval = window.setInterval(updateDuration, 1000);
+
+    return () => {
+      window.clearTimeout(initialUpdate);
+      window.clearInterval(interval);
+    };
   }, [driver.shift_started_at, isShiftActive]);
 
   function runAction(

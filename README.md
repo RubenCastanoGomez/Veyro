@@ -271,7 +271,7 @@ Seed contents:
 7. Confirm the driver shows an active location.
 8. Retry automatic assignment from the transfer detail page.
 
-No extra SQL migration is needed for basic location tracking. The initial schema already includes `driver_locations` and syncs the latest driver coordinates.
+Apply `supabase/migrations/20260714150000_driver_current_locations.sql` before testing location sharing. `driver_locations` then contains one current row per event and driver; each later browser update replaces that row through an upsert while the Live Map continues to receive Realtime updates.
 
 ## Verification
 

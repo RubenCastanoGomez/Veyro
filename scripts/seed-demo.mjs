@@ -939,12 +939,6 @@ async function main() {
     "driver_id",
     driverRows.map((driver) => driver.id)
   );
-  await deleteWhereIn(
-    "driver_locations",
-    "driver_id",
-    driverRows.map((driver) => driver.id)
-  );
-
   await upsert("transfers", transferRows);
   await upsert(
     "driver_vehicle_assignments",
@@ -972,7 +966,8 @@ async function main() {
         latitude: driver.last_known_latitude,
         longitude: driver.last_known_longitude,
         recorded_at: driver.last_location_updated_at
-      }))
+      })),
+    "event_id,driver_id"
   );
   await upsert(
     "transfer_events",

@@ -36,6 +36,10 @@ Status: implemented as the first client request flow.
 
 Status: implemented as the first driver operations flow, including manual assignment, driver confirmation, service status actions, and browser-based location sharing.
 
+Current-location storage is optimized to one upserted row per driver and event.
+Historical routes remain intentionally deferred to a separate retention-managed
+model.
+
 ## Phase 5
 
 - Assignment engine.

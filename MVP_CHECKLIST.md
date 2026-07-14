@@ -18,6 +18,7 @@
 - Coordinator can mark incidents as under review, resolved, or dismissed.
 - Closed incidents clear the active driver incident and restore an operational driver status.
 - Supabase Realtime refreshes role surfaces for transfers, transfer events, driver locations, and incidents.
+- Driver location sharing keeps one current row per event and driver instead of accumulating tracking history.
 - Client transfer requests capture luggage, standard vehicle fit confidence, and optional flight context.
 - Assignment engine applies conservative capacity review and extra safety margin for flight-related pickups.
 - Driver can view assigned transfers from `/driver/transfers`.
@@ -88,10 +89,12 @@
 31. From `/coordinator/drivers`, invite a driver by email and confirm the pending invitation row appears.
 32. Open `/invite/demo-driver-pending-token` and confirm the page requires login or registration before accepting.
 33. Open `/join/demo-client-join-token` and confirm it grants only client access after authentication.
-34. Use `/forgot-password` and `/reset-password` to confirm recovery copy and form validation are translated.
-35. Resend a pending/expired driver invitation and confirm the previous link fails while the new link works.
-36. Revoke a driver invitation and confirm the link can no longer be accepted.
-37. Confirm `/auth/callback` handles Supabase `code` and `token_hash` links without redirecting to `/login?error=callback` for valid links.
+34. Share a driver's location through several updates and confirm Supabase still contains one `driver_locations` row for that event and driver.
+35. Confirm the coordinator Live Map moves the existing marker after an update without creating a duplicate marker.
+36. Use `/forgot-password` and `/reset-password` to confirm recovery copy and form validation are translated.
+37. Resend a pending/expired driver invitation and confirm the previous link fails while the new link works.
+38. Revoke a driver invitation and confirm the link can no longer be accepted.
+39. Confirm `/auth/callback` handles Supabase `code` and `token_hash` links without redirecting to `/login?error=callback` for valid links.
 
 ## Known MVP Limits
 

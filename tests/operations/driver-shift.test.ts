@@ -27,6 +27,12 @@ describe("driver shift flow", () => {
     const actions = readProjectFile("src/features/operations/actions.ts");
 
     expect(component).toContain("formatDuration(driver.shift_started_at)");
+    expect(component).toContain(
+      'const [duration, setDuration] = useState("00:00:00")'
+    );
+    expect(component).toContain(
+      "const initialUpdate = window.setTimeout(updateDuration, 0)"
+    );
     expect(component).toContain("selectDriverStandbyAction");
     expect(component).toContain("activeTransferCount === 0");
     expect(actions).toContain("getAuthorizedDriver");

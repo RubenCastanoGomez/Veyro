@@ -16,6 +16,7 @@ supabase/migrations/20260702090000_event_context_memberships.sql
 supabase/migrations/20260702110000_auth_invitations_access_links.sql
 supabase/migrations/20260702130000_auth_phase_hardening.sql
 supabase/migrations/20260703110000_location_geocoding_metadata.sql
+supabase/migrations/20260714150000_driver_current_locations.sql
 ```
 
 6. In Supabase Auth, enable email/password sign-in, email confirmation, and password recovery.
@@ -74,6 +75,20 @@ RESEND_API_KEY=
 ```
 
 The service role key must never be exposed in client-side code.
+
+After applying migrations, verify that current driver locations contain no
+duplicates:
+
+```sql
+select event_id, driver_id, count(*)
+from public.driver_locations
+group by event_id, driver_id
+having count(*) > 1;
+```
+
+The query must return zero rows. Location sharing then upserts on
+`event_id,driver_id`; Realtime must be enabled for `driver_locations` so the
+initial `INSERT` and later `UPDATE` events refresh coordinator screens.
 
 `EMAIL_PROVIDER=none` is valid for local/demo operation. Driver invitations and client access links are created, but the coordinator receives a copyable link instead of Veyro pretending an email was sent.
 
