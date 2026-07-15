@@ -31,7 +31,7 @@ where assigned_driver_id is not null
     'passenger_on_board',
     'in_progress'
   );
-
+ 
 create or replace function public.claim_automatic_transfer_assignment(
   target_transfer_id uuid,
   target_event_id uuid,
