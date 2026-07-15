@@ -17,6 +17,7 @@ supabase/migrations/20260702110000_auth_invitations_access_links.sql
 supabase/migrations/20260702130000_auth_phase_hardening.sql
 supabase/migrations/20260703110000_location_geocoding_metadata.sql
 supabase/migrations/20260714150000_driver_current_locations.sql
+supabase/migrations/20260714170000_intelligent_transfer_assignment.sql
 ```
 
 6. In Supabase Auth, enable email/password sign-in, email confirmation, and password recovery.
@@ -169,6 +170,9 @@ form shows a controlled search error and does not save invalid coordinates.
    - `GEOCODING_NOMINATIM_URL`
    - `GEOCODING_USER_AGENT`
    - `GEOCODING_CONTACT_EMAIL`
+   - `ROUTING_PROVIDER`
+   - `ROUTING_AVERAGE_SPEED_KMH`
+   - `ROUTING_URBAN_FACTOR`
    - `EMAIL_PROVIDER`
    - `EMAIL_FROM`
    - `EMAIL_FROM_NAME`
@@ -211,7 +215,7 @@ pnpm install
 8. Regenerate the client access link from the coordinator dashboard and confirm `/join/[token]` grants client event access only after login/register.
 9. Open a driver session in another browser.
 10. Report an incident and confirm `/coordinator/incidents` refreshes.
-11. Create a client transfer and confirm `/coordinator/transfers` refreshes.
+11. Create a client transfer and confirm it is automatically assigned or marked `needs_attention` with an explanation.
 12. Create and edit a location by selecting an address, dragging the marker, and confirming the saved coordinates persist.
 13. Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build` before tagging a release.
 

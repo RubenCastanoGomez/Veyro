@@ -5,6 +5,7 @@
 - Coordinator can create and configure an event.
 - Coordinator can add locations by address search and marker confirmation, plus vehicles, drivers, standby zones, and vehicle assignments.
 - Client can request an immediate or scheduled transfer.
+- Client transfer creation immediately runs automatic assignment and ends in `assigned` or `needs_attention`.
 - Coordinator can manually assign a transfer.
 - Coordinator can trigger automatic assignment.
 - Assignment engine filters drivers, vehicles, capacity, incidents, location freshness, and schedule conflicts.
@@ -21,6 +22,8 @@
 - Driver location sharing keeps one current row per event and driver instead of accumulating tracking history.
 - Client transfer requests capture luggage, standard vehicle fit confidence, and optional flight context.
 - Assignment engine applies conservative capacity review and extra safety margin for flight-related pickups.
+- Assignment decisions persist score components, routing estimates, margins and explanation codes.
+- Concurrent automatic requests use an atomic event/driver claim and cannot silently double-book an overlapping driver.
 - Driver can view assigned transfers from `/driver/transfers`.
 - Coordinator can use `/coordinator/operations` as the first operational board.
 
@@ -61,7 +64,7 @@
 3. Open `/coordinator/live-map` and confirm driver/location markers render.
 4. Open `/coordinator/metrics` and confirm metrics are calculated.
 5. Log in as client and create a transfer from `/client/transfers/new`.
-6. Log in as coordinator, open the transfer detail, and run automatic assignment.
+6. Log in as coordinator, confirm the transfer was automatically evaluated, inspect the decision, and retry or assign manually when attention is required.
 7. Log in as driver and confirm the assigned service from `/driver/dashboard`.
 8. Advance the driver service through pickup, passenger onboard, and completed.
 9. Report an incident from the driver dashboard.

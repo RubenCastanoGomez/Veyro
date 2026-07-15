@@ -52,19 +52,46 @@ export type PlannedTransfer = {
   destination: AssignmentLocation;
   estimatedArrivalAt: Date;
   id: string;
+  isFlightRelated?: boolean;
   origin: AssignmentLocation;
+  requestedPickupAt: Date;
   status: TransferStatus;
 };
 
 export type AssignmentConfig = {
+  activeTransferPenalty: number;
+  airportPickupBufferMinutes: number;
+  airportRiskPenalty: number;
   averageKph: number;
   confirmationTimeoutSeconds: number;
   immediatePickupWindowMinutes: number;
   locationFreshnessMinutes: number;
+  locationStalePenaltyMinutes: number;
+  locationWarningMinutes: number;
+  locationWarningPenalty: number;
   maxWaitMinutes: number;
-  normalSafetyMarginMinutes: number;
-  vipSafetyMarginMinutes: number;
+  minimumTravelMinutes: number;
+  pickupBufferMinutes: number;
+  postDropoffBufferMinutes: number;
+  tightFuturePenalty: number;
+  tightPickupPenalty: number;
+  tightScheduleThresholdMinutes: number;
+  urbanFactor: number;
 };
+
+export type RoutingConfidence = "low" | "medium" | "high";
+
+export type TravelEstimate = {
+  confidence: RoutingConfidence;
+  distanceMeters: number;
+  durationSeconds: number;
+  provider: string;
+};
+
+export interface RoutingProvider {
+  estimateTravelTime(from: GeoPoint, to: GeoPoint): TravelEstimate;
+  readonly name: string;
+}
 
 export type RejectionReason =
   | "driver_off_shift"
@@ -80,13 +107,42 @@ export type RejectionReason =
   | "schedule_conflict"
   | "arrival_too_late";
 
+export type AssignmentScore = {
+  risk: number;
+  time: number;
+  total: number;
+  viability: number;
+  workload: number;
+};
+
+export type AssignmentExplanationCode =
+  | "closest_viable_driver"
+  | "current_transfer_considered"
+  | "future_transfer_considered"
+  | "location_recent"
+  | "location_warning"
+  | "location_stale_accepted"
+  | "airport_buffer_applied"
+  | "capacity_confirmed"
+  | "schedule_margin_confirmed";
+
 export type AssignmentCandidate = {
   arrivalAtPickup: Date;
   cost: number;
   driver: AssignmentDriver;
   emptyTravelMinutes: number;
+  estimatedDropoffAt: Date;
+  explanation: AssignmentExplanationCode[];
   isChained: boolean;
+  locationAgeMinutes: number;
+  marginBeforeNextMinutes: number | null;
+  marginBeforePickupMinutes: number;
+  nextTransfer: PlannedTransfer | null;
   previousTransfer: PlannedTransfer | null;
+  routeToNext: TravelEstimate | null;
+  routeToPickup: TravelEstimate;
+  score: AssignmentScore;
+  serviceRoute: TravelEstimate;
   vehicle: AssignmentVehicle;
   waitingMinutes: number;
 };

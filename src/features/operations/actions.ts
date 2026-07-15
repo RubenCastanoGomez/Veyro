@@ -28,21 +28,11 @@ import {
   updateIncidentStatusSchema,
   updateLocationSchema
 } from "@/lib/validation/operations";
-import {
-  getRequiredVehicleCapacity,
-  selectBestAssignment
-} from "@/lib/assignment-engine";
+import { getRequiredVehicleCapacity } from "@/lib/assignment-engine";
 import { getServerDictionary } from "@/i18n/server";
 import { translate } from "@/i18n/dictionaries";
-import type {
-  AssignmentDriver,
-  AssignmentLocation,
-  AssignmentTransfer,
-  AssignmentVehicle,
-  PlannedTransfer
-} from "@/lib/assignment-engine";
-
 import type { ActionResult } from "./types";
+import { assignTransferAutomatically } from "./automatic-assignment";
 import { requiresTransferCapacityReview } from "./capacity";
 
 const activeDriverTransferStatuses = [
@@ -1385,6 +1375,22 @@ export async function createTransferAction(
     };
   }
 
+  const { data: transferLocations } = await supabase
+    .from("event_locations")
+    .select("id")
+    .eq("event_id", parsed.data.eventId)
+    .in("id", [
+      parsed.data.originLocationId,
+      parsed.data.destinationLocationId
+    ]);
+
+  if ((transferLocations ?? []).length !== 2) {
+    return {
+      message: t("actions.transferInvalidLocations"),
+      status: "error"
+    };
+  }
+
   const transferId = randomUUID();
   const requiresCapacityReview = requiresTransferCapacityReview({
     fitsStandardVehicle: parsed.data.fitsStandardVehicle,
@@ -1434,12 +1440,41 @@ export async function createTransferAction(
     transfer_id: transferId
   });
 
+  let assignmentStatus: "assigned" | "needs_attention" = "needs_attention";
+
+  try {
+    const assignment = await assignTransferAutomatically({
+      actorUserId: userId,
+      eventId: parsed.data.eventId,
+      source: "transfer_created",
+      transferId
+    });
+    assignmentStatus =
+      assignment.status === "assigned" ? "assigned" : "needs_attention";
+  } catch (error) {
+    console.error("[assignment] transfer creation assignment failed", {
+      errorName: error instanceof Error ? error.name : "unknown",
+      transferId
+    });
+    await supabase
+      .from("transfers")
+      .update({
+        reassignment_reason: "assignment_service_unavailable",
+        status: "needs_attention"
+      })
+      .eq("id", transferId)
+      .eq("client_id", userId);
+  }
+
   await revalidateClientTransfers();
   await revalidateCoordinator();
 
   return {
     id: transferId,
-    message: t("actions.transferRequested"),
+    message:
+      assignmentStatus === "assigned"
+        ? t("actions.transferRequestedAndAssigned")
+        : t("actions.transferRequestedNeedsAttention"),
     status: "success"
   };
 }
@@ -1693,10 +1728,6 @@ export async function manualAssignTransferAction(
   };
 }
 
-function toDate(value: string | null): Date | null {
-  return value ? new Date(value) : null;
-}
-
 export async function autoAssignTransferAction(
   input: unknown
 ): Promise<ActionResult> {
@@ -1717,7 +1748,7 @@ export async function autoAssignTransferAction(
     };
   }
 
-  const { error: authError, supabase, userId } = await getSignedInUserId();
+  const { error: authError, userId } = await getSignedInUserId();
 
   if (authError || !userId) {
     return {
@@ -1726,279 +1757,36 @@ export async function autoAssignTransferAction(
     };
   }
 
-  const [
-    transferResult,
-    locationsResult,
-    driversResult,
-    vehiclesResult,
-    plannedResult
-  ] = await Promise.all([
-    supabase
-      .from("transfers")
-      .select("*")
-      .eq("id", parsed.data.transferId)
-      .eq("event_id", parsed.data.eventId)
-      .maybeSingle(),
-    supabase
-      .from("event_locations")
-      .select("*")
-      .eq("event_id", parsed.data.eventId),
-    supabase.from("drivers").select("*").eq("event_id", parsed.data.eventId),
-    supabase.from("vehicles").select("*").eq("event_id", parsed.data.eventId),
-    supabase
-      .from("transfers")
-      .select("*")
-      .eq("event_id", parsed.data.eventId)
-      .in("status", [
-        "assigned",
-        "confirmed",
-        "driver_en_route",
-        "driver_arrived",
-        "passenger_on_board",
-        "in_progress"
-      ])
-  ]);
+  const outcome = await assignTransferAutomatically({
+    actorUserId: userId,
+    eventId: parsed.data.eventId,
+    source: "coordinator",
+    transferId: parsed.data.transferId
+  });
 
-  const transferRow = transferResult.data;
+  await revalidateCoordinator();
+  revalidatePath(`/coordinator/transfers/${parsed.data.transferId}`);
+  revalidatePath(`/client/transfers/${parsed.data.transferId}`);
+  revalidatePath("/driver/dashboard");
 
-  if (!transferRow) {
-    return {
-      message: t("actions.transferNotFound"),
-      status: "error"
-    };
-  }
-
-  if (
-    !["requested", "needs_attention", "assigning"].includes(transferRow.status)
-  ) {
+  if (outcome.status === "not_eligible") {
     return {
       message: t("actions.transferNotPendingAssignment"),
       status: "error"
     };
   }
 
-  const locationById = new Map(
-    (locationsResult.data ?? []).map((location) => [
-      location.id,
-      {
-        id: location.id,
-        latitude: Number(location.latitude),
-        longitude: Number(location.longitude),
-        name: location.name
-      } satisfies AssignmentLocation
-    ])
-  );
-  const origin = locationById.get(transferRow.origin_location_id);
-  const destination = locationById.get(transferRow.destination_location_id);
-
-  if (!origin || !destination) {
-    return {
-      message: t("actions.transferInvalidLocations"),
-      status: "error"
-    };
-  }
-
-  const assignmentTransfer: AssignmentTransfer = {
-    destination,
-    fitsStandardVehicle: transferRow.fits_standard_vehicle,
-    id: transferRow.id,
-    isFlightRelated: transferRow.is_flight_related,
-    luggageCount: transferRow.luggage_count,
-    origin,
-    passengerCount: transferRow.passenger_count,
-    priority: transferRow.priority,
-    requiresCapacityReview: transferRow.requires_capacity_review,
-    requestedPickupAt: new Date(transferRow.requested_pickup_at)
-  };
-  const vehicles: AssignmentVehicle[] = (vehiclesResult.data ?? []).map(
-    (vehicle) => ({
-      capacity: vehicle.capacity,
-      category: vehicle.category,
-      id: vehicle.id,
-      status: vehicle.status
-    })
-  );
-  const drivers: AssignmentDriver[] = (driversResult.data ?? []).map(
-    (driver) => ({
-      activeIncidentId: driver.active_incident_id,
-      assignedVehicleId: driver.assigned_vehicle_id,
-      id: driver.id,
-      lastLocation:
-        driver.last_known_latitude !== null &&
-        driver.last_known_longitude !== null
-          ? {
-              latitude: Number(driver.last_known_latitude),
-              longitude: Number(driver.last_known_longitude)
-            }
-          : null,
-      lastLocationUpdatedAt: toDate(driver.last_location_updated_at),
-      shiftEndsAt: toDate(driver.shift_ends_at),
-      shiftStartedAt: toDate(driver.shift_started_at),
-      status: driver.status
-    })
-  );
-  const plannedTransfers: PlannedTransfer[] = (plannedResult.data ?? [])
-    .filter(
-      (item) =>
-        item.id !== transferRow.id &&
-        item.assigned_driver_id &&
-        item.estimated_arrival_at &&
-        locationById.has(item.origin_location_id) &&
-        locationById.has(item.destination_location_id)
-    )
-    .map((item) => ({
-      assignedDriverId: item.assigned_driver_id ?? "",
-      destination: locationById.get(
-        item.destination_location_id
-      ) as AssignmentLocation,
-      estimatedArrivalAt: new Date(
-        item.estimated_arrival_at ?? item.requested_pickup_at
-      ),
-      id: item.id,
-      origin: locationById.get(item.origin_location_id) as AssignmentLocation,
-      status: item.status
-    }));
-
-  await supabase
-    .from("transfers")
-    .update({ status: "assigning" })
-    .eq("id", transferRow.id);
-
-  await supabase.from("transfer_events").insert({
-    actor_user_id: userId,
-    event_type: "assignment_started",
-    metadata: { source: "automatic" },
-    transfer_id: transferRow.id
-  });
-
-  const result = selectBestAssignment({
-    drivers,
-    plannedTransfers,
-    transfer: assignmentTransfer,
-    vehicles
-  });
-
-  if (result.status === "needs_attention") {
-    await supabase
-      .from("transfers")
-      .update({
-        reassignment_reason: result.failureReason,
-        status: "needs_attention"
-      })
-      .eq("id", transferRow.id);
-
-    await supabase.from("transfer_assignment_attempts").insert({
-      failure_reason: result.failureReason,
-      metadata: {
-        rejected: result.rejected
-      },
-      status: "failed",
-      transfer_id: transferRow.id
-    });
-
-    await supabase.from("transfer_events").insert({
-      actor_user_id: userId,
-      event_type: "assignment_failed",
-      metadata: {
-        failureReason: result.failureReason,
-        rejected: result.rejected
-      },
-      transfer_id: transferRow.id
-    });
-
-    await revalidateCoordinator();
-    revalidatePath(`/coordinator/transfers/${transferRow.id}`);
-
+  if (outcome.status === "needs_attention") {
     return {
       message: t("actions.autoAssignmentFailed", {
-        reason: getAssignmentFailureReasonLabel(result.failureReason, t)
+        reason: getAssignmentFailureReasonLabel(outcome.reason, t)
       }),
       status: "error"
     };
   }
 
-  const best = result.bestCandidate;
-  const { error: transferError } = await supabase
-    .from("transfers")
-    .update({
-      assigned_driver_id: best.driver.id,
-      assigned_vehicle_id: best.vehicle.id,
-      assignment_type: best.isChained ? "chained" : "automatic",
-      estimated_pickup_at: best.arrivalAtPickup.toISOString(),
-      estimated_arrival_at: new Date(
-        assignmentTransfer.requestedPickupAt.getTime() + 30 * 60 * 1000
-      ).toISOString(),
-      reassignment_reason: null,
-      status: "assigned"
-    })
-    .eq("id", transferRow.id);
-
-  if (transferError) {
-    return {
-      message: parseError(transferError, t),
-      status: "error"
-    };
-  }
-
-  await Promise.all([
-    supabase
-      .from("drivers")
-      .update({
-        assigned_vehicle_id: best.vehicle.id,
-        status: "reserved"
-      })
-      .eq("id", best.driver.id)
-      .eq("event_id", parsed.data.eventId),
-    supabase
-      .from("vehicles")
-      .update({
-        current_driver_id: best.driver.id,
-        status: "assigned"
-      })
-      .eq("id", best.vehicle.id)
-      .eq("event_id", parsed.data.eventId),
-    supabase.from("transfer_assignment_attempts").insert({
-      candidate_driver_id: best.driver.id,
-      candidate_vehicle_id: best.vehicle.id,
-      metadata: {
-        cost: best.cost,
-        isChained: best.isChained,
-        rejected: result.rejected
-      },
-      score: best.cost,
-      status: "confirmed",
-      transfer_id: transferRow.id
-    }),
-    supabase.from("transfer_events").insert({
-      actor_user_id: userId,
-      event_type: "driver_assigned",
-      metadata: {
-        assignment_type: best.isChained ? "chained" : "automatic",
-        cost: best.cost,
-        driver_id: best.driver.id,
-        vehicle_id: best.vehicle.id
-      },
-      transfer_id: transferRow.id
-    }),
-    supabase.from("transfer_events").insert({
-      actor_user_id: userId,
-      event_type: "vehicle_assigned",
-      metadata: {
-        assignment_type: best.isChained ? "chained" : "automatic",
-        driver_id: best.driver.id,
-        vehicle_id: best.vehicle.id
-      },
-      transfer_id: transferRow.id
-    })
-  ]);
-
-  await revalidateCoordinator();
-  revalidatePath(`/coordinator/transfers/${transferRow.id}`);
-  revalidatePath(`/client/transfers/${transferRow.id}`);
-  revalidatePath("/driver/dashboard");
-
   return {
-    message: best.isChained
+    message: outcome.candidate.isChained
       ? t("actions.transferChainedAssigned")
       : t("actions.transferAutomaticallyAssigned"),
     status: "success"

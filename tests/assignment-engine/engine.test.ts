@@ -47,31 +47,76 @@ function vehicle(overrides: Partial<AssignmentVehicle>): AssignmentVehicle {
   };
 }
 
+function planned(overrides: Partial<PlannedTransfer>): PlannedTransfer {
+  return {
+    assignedDriverId: "driver-1",
+    destination: airport,
+    estimatedArrivalAt: new Date("2026-06-29T12:10:00.000Z"),
+    id: "planned-1",
+    origin: hotel,
+    requestedPickupAt: new Date("2026-06-29T11:50:00.000Z"),
+    status: "in_progress",
+    ...overrides
+  };
+}
+
 const transfer: AssignmentTransfer = {
   destination: airport,
   id: "transfer-1",
   origin: hotel,
   passengerCount: 2,
   priority: "normal",
-  requestedPickupAt: new Date("2026-06-29T12:20:00.000Z")
+  requestedPickupAt: new Date("2026-06-29T12:30:00.000Z")
 };
 
 describe("assignment engine", () => {
-  it("assigns the lowest cost compatible driver", () => {
+  it("assigns the closest viable driver with traceable routing", () => {
     const result = selectBestAssignment({
       drivers: [
-        driver({ id: "far", lastLocation: airport }),
-        driver({ id: "near", lastLocation: hotel })
+        driver({
+          assignedVehicleId: "vehicle-far",
+          id: "far",
+          lastLocation: airport
+        }),
+        driver({
+          assignedVehicleId: "vehicle-near",
+          id: "near",
+          lastLocation: hotel
+        })
       ],
       now,
       transfer,
-      vehicles: [vehicle({ id: "vehicle-1" }), vehicle({ id: "vehicle-2" })]
+      vehicles: [
+        vehicle({ id: "vehicle-far" }),
+        vehicle({ id: "vehicle-near" })
+      ]
     });
 
     expect(result.status).toBe("assigned");
-    expect(
-      result.status === "assigned" ? result.bestCandidate.driver.id : null
-    ).toBe("near");
+    if (result.status === "assigned") {
+      expect(result.bestCandidate.driver.id).toBe("near");
+      expect(result.bestCandidate.routeToPickup.provider).toBe("haversine");
+      expect(result.bestCandidate.serviceRoute.distanceMeters).toBeGreaterThan(
+        0
+      );
+      expect(result.bestCandidate.explanation).toContain(
+        "closest_viable_driver"
+      );
+    }
+  });
+
+  it("moves the transfer to attention when no candidates exist", () => {
+    const result = selectBestAssignment({
+      drivers: [],
+      now,
+      transfer,
+      vehicles: []
+    });
+
+    expect(result).toMatchObject({
+      failureReason: "no_drivers_available",
+      status: "needs_attention"
+    });
   });
 
   it("rejects drivers without enough vehicle capacity", () => {
@@ -86,11 +131,11 @@ describe("assignment engine", () => {
     expect(result.rejected[0]?.reason).toBe("vehicle_capacity");
   });
 
-  it("requires a larger vehicle when luggage or fit review is needed", () => {
+  it("requires a larger vehicle when luggage needs capacity review", () => {
     const result = selectBestAssignment({
       drivers: [
         driver({ assignedVehicleId: "standard", id: "standard-driver" }),
-        driver({ assignedVehicleId: "premium-van", id: "van-driver" })
+        driver({ assignedVehicleId: "van", id: "van-driver" })
       ],
       now,
       transfer: {
@@ -101,7 +146,7 @@ describe("assignment engine", () => {
       },
       vehicles: [
         vehicle({ capacity: 4, id: "standard" }),
-        vehicle({ capacity: 8, id: "premium-van" })
+        vehicle({ capacity: 8, id: "van" })
       ]
     });
 
@@ -115,40 +160,105 @@ describe("assignment engine", () => {
     });
   });
 
-  it("rejects drivers with blocked vehicles", () => {
+  it("rejects incidents, blocked vehicles and inactive shifts", () => {
     const result = selectBestAssignment({
-      drivers: [driver({})],
+      drivers: [
+        driver({ activeIncidentId: "incident", id: "incident-driver" }),
+        driver({
+          assignedVehicleId: "blocked",
+          id: "blocked-driver"
+        }),
+        driver({ id: "off-shift", shiftStartedAt: null })
+      ],
       now,
       transfer,
-      vehicles: [vehicle({ status: "maintenance" })]
+      vehicles: [
+        vehicle({ id: "vehicle-1" }),
+        vehicle({ id: "blocked", status: "maintenance" })
+      ]
     });
 
     expect(result.status).toBe("needs_attention");
-    expect(result.rejected[0]?.reason).toBe("vehicle_unavailable");
+    expect(result.rejected).toEqual(
+      expect.arrayContaining([
+        { driverId: "incident-driver", reason: "driver_incident" },
+        { driverId: "blocked-driver", reason: "vehicle_unavailable" },
+        { driverId: "off-shift", reason: "driver_off_shift" }
+      ])
+    );
   });
 
-  it("rejects non-operational drivers", () => {
+  it("penalizes ageing locations and rejects locations older than ten minutes", () => {
+    const result = selectBestAssignment({
+      drivers: [
+        driver({
+          assignedVehicleId: "fresh-vehicle",
+          id: "fresh",
+          lastLocationUpdatedAt: new Date("2026-06-29T11:59:00.000Z")
+        }),
+        driver({
+          assignedVehicleId: "warning-vehicle",
+          id: "warning",
+          lastLocationUpdatedAt: new Date("2026-06-29T11:56:00.000Z")
+        }),
+        driver({
+          assignedVehicleId: "stale-vehicle",
+          id: "stale",
+          lastLocationUpdatedAt: new Date("2026-06-29T11:49:00.000Z")
+        })
+      ],
+      now,
+      transfer,
+      vehicles: [
+        vehicle({ id: "fresh-vehicle" }),
+        vehicle({ id: "warning-vehicle" }),
+        vehicle({ id: "stale-vehicle" })
+      ]
+    });
+
+    expect(result.status).toBe("assigned");
+    if (result.status === "assigned") {
+      expect(result.bestCandidate.driver.id).toBe("fresh");
+      expect(
+        result.candidates.find((item) => item.driver.id === "warning")?.score
+          .risk
+      ).toBeGreaterThan(result.bestCandidate.score.risk);
+    }
+    expect(result.rejected).toContainEqual({
+      driverId: "stale",
+      reason: "driver_location_stale"
+    });
+  });
+
+  it("chains an active transfer when post-dropoff travel remains viable", () => {
     const result = selectBestAssignment({
       drivers: [driver({ status: "transporting" })],
       now,
-      transfer,
+      plannedTransfers: [planned({})],
+      transfer: { ...transfer, destination: hotel, origin: airport },
       vehicles: [vehicle({})]
     });
 
-    expect(result.status).toBe("needs_attention");
-    expect(result.rejected[0]?.reason).toBe("driver_unavailable");
+    expect(result.status).toBe("assigned");
+    if (result.status === "assigned") {
+      expect(result.bestCandidate.isChained).toBe(true);
+      expect(result.bestCandidate.previousTransfer?.id).toBe("planned-1");
+      expect(result.bestCandidate.explanation).toContain(
+        "current_transfer_considered"
+      );
+    }
   });
 
-  it("adds extra safety margin for flight-related scheduled transfers", () => {
+  it("rejects an active transfer that cannot reach the new pickup safely", () => {
     const result = selectBestAssignment({
-      drivers: [driver({ lastLocation: airport })],
+      drivers: [driver({ status: "transporting" })],
       now,
-      plannedTransfers: [],
-      transfer: {
-        ...transfer,
-        isFlightRelated: true,
-        requestedPickupAt: new Date("2026-06-29T12:30:00.000Z")
-      },
+      plannedTransfers: [
+        planned({
+          estimatedArrivalAt: new Date("2026-06-29T12:25:00.000Z")
+        })
+      ],
+      transfer,
       vehicles: [vehicle({})]
     });
 
@@ -156,73 +266,70 @@ describe("assignment engine", () => {
     expect(result.rejected[0]?.reason).toBe("arrival_too_late");
   });
 
-  it("prioritizes chained services when timing is compatible", () => {
-    const previousTransfer: PlannedTransfer = {
-      assignedDriverId: "chain-driver",
-      destination: airport,
-      estimatedArrivalAt: new Date("2026-06-29T13:00:00.000Z"),
-      id: "previous",
-      origin: hotel,
-      status: "completed"
-    };
-    const scheduledTransfer: AssignmentTransfer = {
-      ...transfer,
-      id: "return",
+  it("keeps a compatible future transfer in the driver agenda", () => {
+    const next = planned({
+      id: "next",
       origin: airport,
-      destination: hotel,
-      requestedPickupAt: new Date("2026-06-29T13:25:00.000Z")
-    };
+      requestedPickupAt: new Date("2026-06-29T13:20:00.000Z"),
+      estimatedArrivalAt: new Date("2026-06-29T13:45:00.000Z"),
+      status: "assigned"
+    });
     const result = selectBestAssignment({
-      drivers: [
-        driver({
-          assignedVehicleId: "vehicle-chain",
-          id: "chain-driver",
-          lastLocation: hotel
-        }),
-        driver({
-          assignedVehicleId: "vehicle-other",
-          id: "other-driver",
-          lastLocation: hotel
-        })
-      ],
+      drivers: [driver({})],
       now,
-      plannedTransfers: [previousTransfer],
-      transfer: scheduledTransfer,
-      vehicles: [
-        vehicle({ id: "vehicle-chain" }),
-        vehicle({ id: "vehicle-other" })
-      ]
+      plannedTransfers: [next],
+      transfer,
+      vehicles: [vehicle({})]
     });
 
     expect(result.status).toBe("assigned");
     if (result.status === "assigned") {
-      expect(result.bestCandidate.driver.id).toBe("chain-driver");
-      expect(result.bestCandidate.isChained).toBe(true);
+      expect(result.bestCandidate.nextTransfer?.id).toBe("next");
+      expect(result.bestCandidate.marginBeforeNextMinutes).toBeGreaterThan(0);
     }
   });
 
-  it("rejects incompatible overlapping planned services", () => {
-    const plannedTransfer: PlannedTransfer = {
-      assignedDriverId: "driver-1",
-      destination: airport,
-      estimatedArrivalAt: new Date("2026-06-29T12:28:00.000Z"),
-      id: "overlap",
-      origin: hotel,
-      status: "confirmed"
-    };
-
+  it("rejects a new transfer that would compromise the next service", () => {
     const result = selectBestAssignment({
       drivers: [driver({})],
       now,
-      plannedTransfers: [plannedTransfer],
-      transfer: {
-        ...transfer,
-        requestedPickupAt: new Date("2026-06-29T12:35:00.000Z")
-      },
+      plannedTransfers: [
+        planned({
+          id: "next",
+          origin: airport,
+          requestedPickupAt: new Date("2026-06-29T13:00:00.000Z"),
+          estimatedArrivalAt: new Date("2026-06-29T13:25:00.000Z"),
+          status: "assigned"
+        })
+      ],
+      transfer,
       vehicles: [vehicle({})]
     });
 
     expect(result.status).toBe("needs_attention");
     expect(result.rejected[0]?.reason).toBe("schedule_conflict");
+  });
+
+  it("applies the ten-minute airport pickup buffer", () => {
+    const constrainedTransfer = {
+      ...transfer,
+      requestedPickupAt: new Date("2026-06-29T12:25:00.000Z")
+    };
+    const standard = selectBestAssignment({
+      drivers: [driver({ lastLocation: airport })],
+      now,
+      transfer: constrainedTransfer,
+      vehicles: [vehicle({})]
+    });
+    const airportPickup = selectBestAssignment({
+      drivers: [driver({ lastLocation: airport })],
+      now,
+      transfer: { ...constrainedTransfer, isFlightRelated: true },
+      vehicles: [vehicle({})]
+    });
+
+    expect(standard.status).toBe("assigned");
+    expect(airportPickup.status).toBe("needs_attention");
+    expect(airportPickup.rejected[0]?.reason).toBe("arrival_too_late");
   });
 });

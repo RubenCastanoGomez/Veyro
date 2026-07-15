@@ -6,6 +6,7 @@ import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { autoAssignTransferAction } from "@/features/operations/actions";
 import type { ActionResult, TransferRow } from "@/features/operations/types";
+import { useT } from "@/i18n/client";
 
 import { ActionMessage } from "./action-message";
 
@@ -16,6 +17,7 @@ type AutoAssignTransferButtonProps = {
 export function AutoAssignTransferButton({
   transfer
 }: AutoAssignTransferButtonProps) {
+  const t = useT();
   const [result, setResult] = useState<ActionResult | null>(null);
   const [isPending, startTransition] = useTransition();
   const canAutoAssign = ["requested", "assigning", "needs_attention"].includes(
@@ -41,7 +43,7 @@ export function AutoAssignTransferButton({
         onClick={onClick}
       >
         <Wand2 className="h-4 w-4" aria-hidden="true" />
-        {isPending ? "Buscando candidato..." : "Autoasignar"}
+        {isPending ? t("assignment.searching") : t("assignment.runAutomatic")}
       </Button>
       <ActionMessage result={result} />
     </div>

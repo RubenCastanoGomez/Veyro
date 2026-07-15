@@ -307,7 +307,12 @@ export type Database = {
           estimated_arrival_at: string | null;
           notes: string | null;
           assignment_type: AssignmentType | null;
+          assignment_score: number | null;
+          assignment_metadata: Json;
           reassignment_reason: string | null;
+          routing_provider: string | null;
+          routing_distance_meters: number | null;
+          routing_duration_seconds: number | null;
           created_at: string;
           updated_at: string;
         },
@@ -337,7 +342,12 @@ export type Database = {
           estimated_arrival_at?: string | null;
           notes?: string | null;
           assignment_type?: AssignmentType | null;
+          assignment_score?: number | null;
+          assignment_metadata?: Json;
           reassignment_reason?: string | null;
+          routing_provider?: string | null;
+          routing_distance_meters?: number | null;
+          routing_duration_seconds?: number | null;
           created_at?: string;
           updated_at?: string;
         }
@@ -532,6 +542,24 @@ export type Database = {
       driver_update_transfer_status: {
         Args: { target_transfer_id: string; next_status: TransferStatus };
         Returns: Database["public"]["Tables"]["transfers"]["Row"];
+      };
+      claim_automatic_transfer_assignment: {
+        Args: {
+          target_transfer_id: string;
+          target_event_id: string;
+          target_driver_id: string;
+          target_vehicle_id: string;
+          target_assignment_type: AssignmentType;
+          target_estimated_pickup_at: string;
+          target_estimated_arrival_at: string;
+          target_assignment_score: number;
+          target_assignment_metadata: Json;
+          target_routing_provider: string;
+          target_routing_distance_meters: number;
+          target_routing_duration_seconds: number;
+          target_required_capacity: number;
+        };
+        Returns: boolean;
       };
     };
     Enums: {

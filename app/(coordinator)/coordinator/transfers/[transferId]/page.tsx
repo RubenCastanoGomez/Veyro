@@ -29,7 +29,8 @@ export default async function CoordinatorTransferDetailPage({
 }: CoordinatorTransferDetailPageProps) {
   const { transferId } = await params;
   const { dictionary, locale } = await getServerDictionary();
-  const t = (key: string) => translate(dictionary, key);
+  const t = (key: string, params?: Record<string, string | number>) =>
+    translate(dictionary, key, params);
   const context = await getTransferDetailsContext(transferId);
 
   if (!context.transfer) {
@@ -46,6 +47,40 @@ export default async function CoordinatorTransferDetailPage({
   const vehicle = transfer.assigned_vehicle_id
     ? context.vehicles.find((item) => item.id === transfer.assigned_vehicle_id)
     : null;
+  const assignmentMetadata =
+    transfer.assignment_metadata &&
+    typeof transfer.assignment_metadata === "object" &&
+    !Array.isArray(transfer.assignment_metadata)
+      ? transfer.assignment_metadata
+      : null;
+  const assignmentExplanation = Array.isArray(assignmentMetadata?.explanation)
+    ? assignmentMetadata.explanation.filter(
+        (item): item is string => typeof item === "string"
+      )
+    : [];
+  const locationAgeMinutes =
+    typeof assignmentMetadata?.locationAgeMinutes === "number"
+      ? assignmentMetadata.locationAgeMinutes
+      : null;
+  const pickupMarginMinutes =
+    typeof assignmentMetadata?.marginBeforePickupMinutes === "number"
+      ? assignmentMetadata.marginBeforePickupMinutes
+      : null;
+  const assignmentScore =
+    typeof transfer.assignment_score === "number" &&
+    Number.isFinite(transfer.assignment_score)
+      ? transfer.assignment_score
+      : null;
+  const routingDistanceMeters =
+    typeof transfer.routing_distance_meters === "number" &&
+    Number.isFinite(transfer.routing_distance_meters)
+      ? transfer.routing_distance_meters
+      : null;
+  const routingDurationSeconds =
+    typeof transfer.routing_duration_seconds === "number" &&
+    Number.isFinite(transfer.routing_duration_seconds)
+      ? transfer.routing_duration_seconds
+      : null;
 
   return (
     <div className="grid gap-6">
@@ -201,6 +236,96 @@ export default async function CoordinatorTransferDetailPage({
           </p>
         </div>
         <AutoAssignTransferButton transfer={transfer} />
+        {transfer.assignment_type !== "manual" && assignmentScore !== null ? (
+          <div className="grid gap-3 border-t border-line pt-3">
+            <h4 className="text-sm font-semibold text-ink">
+              {t("assignment.decision")}
+            </h4>
+            <dl className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
+              <div>
+                <dt className="font-medium text-muted">
+                  {t("assignment.score")}
+                </dt>
+                <dd className="mt-1 text-ink">
+                  {new Intl.NumberFormat(locale, {
+                    maximumFractionDigits: 2
+                  }).format(assignmentScore)}
+                </dd>
+              </div>
+              <div>
+                <dt className="font-medium text-muted">
+                  {t("transfer.etaPickup")}
+                </dt>
+                <dd className="mt-1 text-ink">
+                  {formatDateTime(transfer.estimated_pickup_at, locale)}
+                </dd>
+              </div>
+              <div>
+                <dt className="font-medium text-muted">
+                  {t("transfer.etaArrival")}
+                </dt>
+                <dd className="mt-1 text-ink">
+                  {formatDateTime(transfer.estimated_arrival_at, locale)}
+                </dd>
+              </div>
+              <div>
+                <dt className="font-medium text-muted">
+                  {t("assignment.routeEstimate")}
+                </dt>
+                <dd className="mt-1 text-ink">
+                  {routingDistanceMeters !== null
+                    ? t("assignment.kilometres", {
+                        value: new Intl.NumberFormat(locale, {
+                          maximumFractionDigits: 1
+                        }).format(routingDistanceMeters / 1000)
+                      })
+                    : "--"}
+                  {routingDurationSeconds !== null
+                    ? ` · ${t("assignment.minutes", {
+                        value: Math.ceil(routingDurationSeconds / 60)
+                      })}`
+                    : ""}
+                </dd>
+              </div>
+              <div>
+                <dt className="font-medium text-muted">
+                  {t("assignment.locationAge")}
+                </dt>
+                <dd className="mt-1 text-ink">
+                  {locationAgeMinutes === null
+                    ? "--"
+                    : t("assignment.minutes", {
+                        value: Math.ceil(locationAgeMinutes)
+                      })}
+                </dd>
+              </div>
+              <div>
+                <dt className="font-medium text-muted">
+                  {t("assignment.pickupMargin")}
+                </dt>
+                <dd className="mt-1 text-ink">
+                  {pickupMarginMinutes === null
+                    ? "--"
+                    : t("assignment.minutes", {
+                        value: Math.floor(pickupMarginMinutes)
+                      })}
+                </dd>
+              </div>
+            </dl>
+            {assignmentExplanation.length > 0 ? (
+              <div>
+                <p className="text-sm font-medium text-muted">
+                  {t("assignment.decisionReasons")}
+                </p>
+                <ul className="mt-2 grid gap-1 text-sm text-ink sm:grid-cols-2">
+                  {assignmentExplanation.map((reason) => (
+                    <li key={reason}>{t(`assignmentExplanation.${reason}`)}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
         {transfer.reassignment_reason ? (
           <p className="rounded-panel border border-amber-200 bg-amber-500/10 px-3 py-2 text-sm font-medium text-warning">
             {t("transfer.lastFailure")}: {transfer.reassignment_reason}

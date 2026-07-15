@@ -1,24 +1,45 @@
 import { defaultAssignmentConfig } from "./config";
-import { estimateTravelMinutes } from "./distance";
-import { calculateCandidateCost, getSafetyMarginMinutes } from "./scoring";
+import { createHaversineRoutingProvider, travelMinutes } from "./routing";
+import { calculateCandidateScore, getPickupBufferMinutes } from "./scoring";
 import type {
   AssignmentCandidate,
   AssignmentConfig,
   AssignmentDriver,
+  AssignmentExplanationCode,
   AssignmentResult,
   AssignmentTransfer,
   AssignmentVehicle,
   PlannedTransfer,
-  RejectedCandidate
+  RejectedCandidate,
+  RoutingProvider
 } from "./types";
 
-function isImmediateTransfer(transfer: AssignmentTransfer, now: Date): boolean {
-  return transfer.requestedPickupAt.getTime() - now.getTime() <= 15 * 60 * 1000;
+const finishedTransferStatuses = new Set(["completed", "cancelled", "no_show"]);
+
+function addMinutes(date: Date, minutes: number): Date {
+  return new Date(date.getTime() + minutes * 60 * 1000);
+}
+
+function minutesBetween(later: Date, earlier: Date): number {
+  return (later.getTime() - earlier.getTime()) / 60000;
+}
+
+function isImmediateTransfer(
+  transfer: AssignmentTransfer,
+  now: Date,
+  config: AssignmentConfig
+): boolean {
+  return (
+    minutesBetween(transfer.requestedPickupAt, now) <=
+    config.pickupBufferMinutes
+  );
 }
 
 function isDriverInShift(driver: AssignmentDriver, at: Date): boolean {
   const started =
-    !driver.shiftStartedAt || driver.shiftStartedAt.getTime() <= at.getTime();
+    Boolean(driver.shiftStartedAt) &&
+    (driver.shiftStartedAt?.getTime() ?? Number.POSITIVE_INFINITY) <=
+      at.getTime();
   const notEnded =
     !driver.shiftEndsAt || driver.shiftEndsAt.getTime() >= at.getTime();
 
@@ -26,22 +47,30 @@ function isDriverInShift(driver: AssignmentDriver, at: Date): boolean {
 }
 
 function isDriverOperational(driver: AssignmentDriver): boolean {
-  return ["available", "standby", "reserved"].includes(driver.status);
+  return !["off_shift", "break", "incident", "offline"].includes(driver.status);
 }
 
-function hasRecentLocation(
-  driver: AssignmentDriver,
-  now: Date,
-  config: AssignmentConfig
-): boolean {
+function getLocationAgeMinutes(driver: AssignmentDriver, now: Date): number {
   if (!driver.lastLocation || !driver.lastLocationUpdatedAt) {
-    return false;
+    return Number.POSITIVE_INFINITY;
   }
 
-  const ageMinutes =
-    (now.getTime() - driver.lastLocationUpdatedAt.getTime()) / 60000;
+  return Math.max(0, minutesBetween(now, driver.lastLocationUpdatedAt));
+}
 
-  return ageMinutes <= config.locationFreshnessMinutes;
+function getLocationPenalty(
+  ageMinutes: number,
+  config: AssignmentConfig
+): number {
+  if (ageMinutes <= 2) {
+    return 0;
+  }
+
+  if (ageMinutes <= config.locationWarningMinutes) {
+    return config.locationWarningPenalty;
+  }
+
+  return config.locationStalePenaltyMinutes;
 }
 
 function findVehicle(
@@ -89,64 +118,40 @@ function getCapacityRejectionReason(
     : "vehicle_capacity";
 }
 
-function findPreviousTransfer(
+function getDriverSchedule(
   driver: AssignmentDriver,
   transfer: AssignmentTransfer,
-  plannedTransfers: PlannedTransfer[],
-  config: AssignmentConfig
-): PlannedTransfer | null {
-  const safetyMarginMinutes = getSafetyMarginMinutes(transfer, config);
-
-  return (
-    plannedTransfers
+  plannedTransfers: PlannedTransfer[]
+): {
+  next: PlannedTransfer | null;
+  previous: PlannedTransfer | null;
+} {
+  const relevant = plannedTransfers
+    .filter(
+      (planned) =>
+        planned.assignedDriverId === driver.id &&
+        !finishedTransferStatuses.has(planned.status)
+    )
+    .sort(
+      (left, right) =>
+        left.requestedPickupAt.getTime() - right.requestedPickupAt.getTime()
+    );
+  const previous =
+    relevant
       .filter(
-        (plannedTransfer) =>
-          plannedTransfer.assignedDriverId === driver.id &&
-          plannedTransfer.estimatedArrivalAt.getTime() <=
-            transfer.requestedPickupAt.getTime()
+        (planned) =>
+          planned.requestedPickupAt.getTime() <=
+          transfer.requestedPickupAt.getTime()
       )
-      .sort(
-        (left, right) =>
-          right.estimatedArrivalAt.getTime() - left.estimatedArrivalAt.getTime()
-      )
-      .find((plannedTransfer) => {
-        const travelMinutes = estimateTravelMinutes(
-          plannedTransfer.destination,
-          transfer.origin,
-          config.averageKph
-        );
-        const readyAt = new Date(
-          plannedTransfer.estimatedArrivalAt.getTime() +
-            (travelMinutes + safetyMarginMinutes) * 60 * 1000
-        );
-        const waitMinutes =
-          (transfer.requestedPickupAt.getTime() - readyAt.getTime()) / 60000;
+      .at(-1) ?? null;
+  const next =
+    relevant.find(
+      (planned) =>
+        planned.requestedPickupAt.getTime() >
+        transfer.requestedPickupAt.getTime()
+    ) ?? null;
 
-        return waitMinutes >= 0 && waitMinutes <= config.maxWaitMinutes;
-      }) ?? null
-  );
-}
-
-function hasScheduleConflict(
-  driver: AssignmentDriver,
-  transfer: AssignmentTransfer,
-  plannedTransfers: PlannedTransfer[],
-  config: AssignmentConfig
-): boolean {
-  const safetyMarginMs = getSafetyMarginMinutes(transfer, config) * 60 * 1000;
-  const pickupTime = transfer.requestedPickupAt.getTime();
-
-  return plannedTransfers.some((plannedTransfer) => {
-    if (plannedTransfer.assignedDriverId !== driver.id) {
-      return false;
-    }
-
-    const blockedUntil =
-      plannedTransfer.estimatedArrivalAt.getTime() + safetyMarginMs;
-    const alreadyFinishedWithMargin = blockedUntil <= pickupTime;
-
-    return !alreadyFinishedWithMargin;
-  });
+  return { next, previous };
 }
 
 function reject(
@@ -157,11 +162,20 @@ function reject(
   rejected.push({ driverId: driver.id, reason });
 }
 
+function getLocationExplanation(ageMinutes: number): AssignmentExplanationCode {
+  if (ageMinutes <= 2) {
+    return "location_recent";
+  }
+
+  return ageMinutes <= 5 ? "location_warning" : "location_stale_accepted";
+}
+
 export function selectBestAssignment({
   config = defaultAssignmentConfig,
   drivers,
   now = new Date(),
   plannedTransfers = [],
+  routingProvider,
   transfer,
   vehicles
 }: {
@@ -169,12 +183,23 @@ export function selectBestAssignment({
   drivers: AssignmentDriver[];
   now?: Date;
   plannedTransfers?: PlannedTransfer[];
+  routingProvider?: RoutingProvider;
   transfer: AssignmentTransfer;
   vehicles: AssignmentVehicle[];
 }): AssignmentResult {
+  const provider = routingProvider ?? createHaversineRoutingProvider(config);
   const rejected: RejectedCandidate[] = [];
   const candidates: AssignmentCandidate[] = [];
-  const immediate = isImmediateTransfer(transfer, now);
+  const immediate = isImmediateTransfer(transfer, now, config);
+  const pickupBufferMinutes = getPickupBufferMinutes(transfer, config);
+  const latestSafePickupArrival = addMinutes(
+    transfer.requestedPickupAt,
+    -pickupBufferMinutes
+  );
+  const serviceRoute = provider.estimateTravelTime(
+    transfer.origin,
+    transfer.destination
+  );
 
   for (const driver of drivers) {
     if (!isDriverInShift(driver, transfer.requestedPickupAt)) {
@@ -217,81 +242,172 @@ export function selectBestAssignment({
       continue;
     }
 
-    if (!driver.lastLocation) {
+    if (!driver.lastLocation || !driver.lastLocationUpdatedAt) {
       reject(rejected, driver, "driver_location_missing");
       continue;
     }
 
-    if (!hasRecentLocation(driver, now, config)) {
+    const locationAgeMinutes = getLocationAgeMinutes(driver, now);
+
+    if (locationAgeMinutes > config.locationFreshnessMinutes) {
       reject(rejected, driver, "driver_location_stale");
       continue;
     }
 
-    const previousTransfer = immediate
-      ? null
-      : findPreviousTransfer(driver, transfer, plannedTransfers, config);
-    const originPoint = previousTransfer?.destination ?? driver.lastLocation;
-    const emptyTravelMinutes = estimateTravelMinutes(
-      originPoint,
-      transfer.origin,
-      config.averageKph
+    const { next, previous } = getDriverSchedule(
+      driver,
+      transfer,
+      plannedTransfers
     );
-    const arrivalAtPickup = new Date(
-      (previousTransfer?.estimatedArrivalAt.getTime() ?? now.getTime()) +
-        emptyTravelMinutes * 60 * 1000
+    const previousIsActive = Boolean(
+      previous && previous.estimatedArrivalAt.getTime() > now.getTime()
     );
-    const waitingMinutes = Math.max(
-      0,
-      Math.ceil(
-        (transfer.requestedPickupAt.getTime() - arrivalAtPickup.getTime()) /
-          60000
-      )
-    );
-
-    if (immediate && emptyTravelMinutes > config.immediatePickupWindowMinutes) {
-      reject(rejected, driver, "arrival_too_late");
-      continue;
-    }
 
     if (
-      !previousTransfer &&
-      hasScheduleConflict(driver, transfer, plannedTransfers, config)
+      ["en_route_to_pickup", "waiting", "transporting"].includes(
+        driver.status
+      ) &&
+      !previousIsActive
     ) {
       reject(rejected, driver, "schedule_conflict");
       continue;
     }
-
-    const safetyMarginMinutes = getSafetyMarginMinutes(transfer, config);
-    const latestSafeArrival = new Date(
-      transfer.requestedPickupAt.getTime() - safetyMarginMinutes * 60 * 1000
+    const availableAt = previousIsActive
+      ? addMinutes(
+          previous?.estimatedArrivalAt ?? now,
+          config.postDropoffBufferMinutes
+        )
+      : now;
+    const startingPoint = previousIsActive
+      ? (previous?.destination ?? driver.lastLocation)
+      : driver.lastLocation;
+    const routeToPickup = provider.estimateTravelTime(
+      startingPoint,
+      transfer.origin
     );
+    const emptyTravelMinutes = travelMinutes(routeToPickup);
+    const arrivalAtPickup = addMinutes(availableAt, emptyTravelMinutes);
+    const waitingMinutes = Math.max(
+      0,
+      Math.ceil(minutesBetween(transfer.requestedPickupAt, arrivalAtPickup))
+    );
+    const marginBeforePickupMinutes = immediate
+      ? config.immediatePickupWindowMinutes - emptyTravelMinutes
+      : minutesBetween(latestSafePickupArrival, arrivalAtPickup);
 
-    if (!immediate && arrivalAtPickup.getTime() > latestSafeArrival.getTime()) {
+    if (
+      (immediate && emptyTravelMinutes > config.immediatePickupWindowMinutes) ||
+      (!immediate && marginBeforePickupMinutes < 0)
+    ) {
       reject(rejected, driver, "arrival_too_late");
       continue;
     }
 
-    candidates.push({
-      arrivalAtPickup,
-      cost: calculateCandidateCost({
-        arrivalAtPickup,
-        config,
-        driver,
-        emptyTravelMinutes,
-        plannedTransfers,
-        transfer,
-        waitingMinutes
-      }),
+    const serviceStartsAt = new Date(
+      Math.max(transfer.requestedPickupAt.getTime(), arrivalAtPickup.getTime())
+    );
+    const estimatedDropoffAt = addMinutes(
+      serviceStartsAt,
+      travelMinutes(serviceRoute)
+    );
+
+    if (
+      driver.shiftEndsAt &&
+      driver.shiftEndsAt.getTime() < estimatedDropoffAt.getTime()
+    ) {
+      reject(rejected, driver, "driver_off_shift");
+      continue;
+    }
+    let routeToNext = null;
+    let marginBeforeNextMinutes: number | null = null;
+
+    if (next) {
+      routeToNext = provider.estimateTravelTime(
+        transfer.destination,
+        next.origin
+      );
+      const readyForNextAt = addMinutes(
+        estimatedDropoffAt,
+        config.postDropoffBufferMinutes
+      );
+      const arrivalAtNextPickup = addMinutes(
+        readyForNextAt,
+        travelMinutes(routeToNext)
+      );
+      const nextSafeArrival = addMinutes(
+        next.requestedPickupAt,
+        -getPickupBufferMinutes(next, config)
+      );
+      marginBeforeNextMinutes = minutesBetween(
+        nextSafeArrival,
+        arrivalAtNextPickup
+      );
+
+      if (marginBeforeNextMinutes < 0) {
+        reject(rejected, driver, "schedule_conflict");
+        continue;
+      }
+    }
+
+    const locationPenalty = getLocationPenalty(locationAgeMinutes, config);
+    const score = calculateCandidateScore({
+      config,
       driver,
       emptyTravelMinutes,
-      isChained: Boolean(previousTransfer),
-      previousTransfer,
+      hasActiveTransfer: previousIsActive,
+      hasFutureTransfer: Boolean(next),
+      isFlightRelated: Boolean(transfer.isFlightRelated),
+      locationPenalty,
+      marginBeforeNextMinutes,
+      marginBeforePickupMinutes,
+      plannedTransfers,
+      waitingMinutes
+    });
+    const explanation: AssignmentExplanationCode[] = [
+      "closest_viable_driver",
+      "capacity_confirmed",
+      "schedule_margin_confirmed",
+      getLocationExplanation(locationAgeMinutes)
+    ];
+
+    if (previousIsActive) {
+      explanation.push("current_transfer_considered");
+    }
+    if (next) {
+      explanation.push("future_transfer_considered");
+    }
+    if (transfer.isFlightRelated) {
+      explanation.push("airport_buffer_applied");
+    }
+
+    candidates.push({
+      arrivalAtPickup,
+      cost: score.total,
+      driver,
+      emptyTravelMinutes,
+      estimatedDropoffAt,
+      explanation,
+      isChained: previousIsActive,
+      locationAgeMinutes,
+      marginBeforeNextMinutes,
+      marginBeforePickupMinutes,
+      nextTransfer: next,
+      previousTransfer: previousIsActive ? previous : null,
+      routeToNext,
+      routeToPickup,
+      score,
+      serviceRoute,
       vehicle,
       waitingMinutes
     });
   }
 
-  candidates.sort((left, right) => left.cost - right.cost);
+  candidates.sort(
+    (left, right) =>
+      left.score.total - right.score.total ||
+      left.emptyTravelMinutes - right.emptyTravelMinutes ||
+      left.driver.id.localeCompare(right.driver.id)
+  );
 
   const bestCandidate = candidates[0];
 
@@ -309,8 +425,8 @@ export function selectBestAssignment({
     candidates,
     failureReason:
       rejected.length > 0
-        ? (rejected[0]?.reason ?? "No compatible candidate")
-        : "No drivers available",
+        ? (rejected[0]?.reason ?? "no_compatible_candidate")
+        : "no_drivers_available",
     rejected,
     status: "needs_attention"
   };

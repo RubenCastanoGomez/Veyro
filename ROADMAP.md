@@ -47,7 +47,7 @@ model.
 - Chained transfer logic.
 - Assignment tests.
 
-Status: initial automatic assignment and chained-service preference implemented.
+Status: MVP automatic assignment complete. Transfer creation now evaluates active event membership, shifts, current location freshness, incidents, vehicle capacity, active and future services, airport/standard buffers, and Haversine ETA. Decisions are persisted and claimed atomically; manual assignment remains the fallback.
 
 ## Phase 6
 

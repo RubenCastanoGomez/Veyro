@@ -20,7 +20,6 @@
 
 ## Production Follow-Up
 
-
 - Replace in-memory rate limiting with a durable shared store.
 - Add provider webhook handling for email delivery events.
 - Review legal pages before enabling real pilots.

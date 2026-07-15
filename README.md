@@ -157,12 +157,16 @@ Apply this additional migration in Supabase before testing driver status actions
 supabase/migrations/20260629153000_driver_transfer_lifecycle.sql
 ```
 
-Initial assignment engine is implemented:
+Automatic assignment engine is implemented:
 
 - `src/lib/assignment-engine`
-- Coordinator can autoassign from a transfer detail page.
-- Drivers need assigned vehicles and recent known location to be eligible.
-- Failed assignment reasons are stored in assignment attempts metadata and on the transfer.
+- A new client transfer is evaluated immediately; it becomes `assigned` or `needs_attention`.
+- Coordinator can rerun automatic assignment or use the existing manual override.
+- Active event membership, shift, incidents, vehicle capacity, current location, previous service and next service are validated.
+- Haversine routing persists low-confidence ETA, distance, score components and explanation metadata.
+- The final driver/vehicle claim is atomic and protected against concurrent double booking.
+
+See [ASSIGNMENT_ENGINE.md](./ASSIGNMENT_ENGINE.md).
 
 Initial coordinator alerts are implemented:
 

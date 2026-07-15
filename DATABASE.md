@@ -43,6 +43,8 @@
 - `event_invitations` prevents duplicate pending invitations for the same event, email, and role.
 - `event_access_links` forces the role to `client`.
 - `event_locations` stores formatted address metadata, provider place ids, and `marker_adjusted` while keeping latitude/longitude for maps, ETA, assignment and future navigation.
+- `transfers.assignment_score`, routing fields, and `assignment_metadata` preserve the automatic decision without exposing provider payloads.
+- Automatic assignment is claimed through a service-role-only transaction lock so concurrent requests cannot reserve the same driver for overlapping services.
 
 ## Realtime Publication
 
@@ -111,6 +113,15 @@ The migration keeps the newest valid position per event and driver, removes
 older duplicates, adds coordinate checks and a unique constraint, enables
 driver-owned updates under RLS, and updates the latest-location trigger for
 both inserts and updates.
+
+Intelligent automatic assignment storage and concurrency are enforced by:
+
+`supabase/migrations/20260714170000_intelligent_transfer_assignment.sql`
+
+This migration adds assignment explanation/routing fields and the
+`claim_automatic_transfer_assignment` RPC. The RPC is executable only by the
+service role and atomically revalidates the transfer, driver membership, shift,
+incident, vehicle capacity, and overlapping schedule.
 
 Operational capacity, flight, and standby fields live in:
 

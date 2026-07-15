@@ -54,9 +54,11 @@ Location visibility stays role-scoped: coordinators can supervise drivers for th
 
 ## Assignment Engine
 
-Automatic assignment will live in `src/lib/assignment-engine`. It will expose pure functions for filtering, scoring, candidate selection, chaining, and reassignment. This keeps tests fast and avoids coupling business logic to Supabase or Google Maps.
+Automatic assignment lives in `src/lib/assignment-engine`. It exposes pure functions for filtering, routing estimates, agenda validation, risk scoring, candidate selection, and chaining. This keeps tests fast and avoids coupling business logic to Supabase or a specific road-routing provider.
 
-The current heuristic also considers luggage, capacity review, and flight-related safety margin. Capacity review rules are kept in `src/features/operations/capacity.ts` so transfer creation and tests use the same decision.
+`src/features/operations/automatic-assignment.ts` loads only active event memberships, current driver locations, vehicles and planned transfers. Client transfer creation invokes it immediately; coordinator retry uses the same service. A service-role-only PostgreSQL function serializes event/driver claims and revalidates schedule and resource constraints before writing the assignment.
+
+The current heuristic also considers luggage, capacity review, flight-related pickup buffers, post-drop-off buffers, location age, active services and future services. Capacity review rules are kept in `src/features/operations/capacity.ts` so transfer creation and tests use the same decision. See [ASSIGNMENT_ENGINE.md](./ASSIGNMENT_ENGINE.md).
 
 ## Operations Board
 
