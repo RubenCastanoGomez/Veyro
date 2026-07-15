@@ -710,6 +710,10 @@
     "centerLocation": "Centrar ubicación",
     "openCurrentTransfer": "Abrir transfer actual",
     "approxRoute": "Ruta aproximada",
+    "activeDriverRoute": "Ruta activa",
+    "routeLoading": "Calculando ruta por carretera…",
+    "routeUnavailable": "Ruta por carretera no disponible",
+    "roadRoute": "Ruta actual por carretera",
     "type": {
       "standard": "Mapa",
       "satellite": "Satélite",

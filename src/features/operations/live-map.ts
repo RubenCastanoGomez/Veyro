@@ -10,6 +10,12 @@ import {
   haversineDistanceKm
 } from "@/lib/assignment-engine/distance";
 
+import {
+  getLiveRouteTarget,
+  liveRouteTransferStatuses,
+  selectCurrentLiveRouteTransfer
+} from "./live-route-shared";
+
 export type MapTone = "danger" | "info" | "neutral" | "ok" | "warning";
 
 export type LiveMapDriverInput = {
@@ -398,10 +404,26 @@ export function buildLiveMapModel({
         vehicleLabel: vehicle?.label ?? "--"
       };
     });
+  const activeTransfersByDriverId = activeTransfers.reduce<
+    Map<string, LiveMapTransfer[]>
+  >((byDriver, transfer) => {
+    if (
+      !transfer.assignedDriverId ||
+      !liveRouteTransferStatuses.includes(transfer.status)
+    ) {
+      return byDriver;
+    }
+
+    const driverTransfers = byDriver.get(transfer.assignedDriverId) ?? [];
+    driverTransfers.push(transfer);
+    byDriver.set(transfer.assignedDriverId, driverTransfers);
+    return byDriver;
+  }, new Map());
   const activeTransferByDriverId = new Map(
-    activeTransfers
-      .filter((transfer) => transfer.assignedDriverId)
-      .map((transfer) => [transfer.assignedDriverId ?? "", transfer])
+    Array.from(activeTransfersByDriverId, ([driverId, driverTransfers]) => [
+      driverId,
+      selectCurrentLiveRouteTransfer(driverTransfers)
+    ])
   );
 
   return {
@@ -426,12 +448,20 @@ export function buildLiveMapModel({
               longitude: driver.lastKnownLongitude
             }
           : null;
-      const nextTarget =
-        activeTransfer?.status === "assigned" ||
-        activeTransfer?.status === "confirmed" ||
-        activeTransfer?.status === "driver_en_route"
-          ? activeTransfer.originPoint
-          : activeTransfer?.destinationPoint;
+      const nextTarget = activeTransfer
+        ? getLiveRouteTarget(
+            activeTransfer.status,
+            activeTransfer.originPoint,
+            activeTransfer.destinationPoint
+          )
+        : null;
+      const nextDestinationName = activeTransfer
+        ? getLiveRouteTarget(
+            activeTransfer.status,
+            activeTransfer.originName,
+            activeTransfer.destinationName
+          )
+        : null;
       const etaMinutes =
         driverPoint && nextTarget
           ? estimateTravelMinutes(driverPoint, nextTarget, 38)
@@ -449,12 +479,7 @@ export function buildLiveMapModel({
           driver.lastLocationUpdatedAt,
           now
         ),
-        nextDestinationName:
-          activeTransfer?.status === "assigned" ||
-          activeTransfer?.status === "confirmed" ||
-          activeTransfer?.status === "driver_en_route"
-            ? (activeTransfer?.originName ?? "--")
-            : (activeTransfer?.destinationName ?? "--"),
+        nextDestinationName: nextDestinationName ?? "--",
         status: driver.status,
         tone: driverTone(driver.status, stale),
         transferStatus: activeTransfer?.status ?? "none",

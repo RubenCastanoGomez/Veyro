@@ -46,6 +46,15 @@ describe("TomTom routing provider", () => {
         JSON.stringify({
           routes: [
             {
+              legs: [
+                {
+                  points: [
+                    { latitude: 39.57, longitude: 2.65 },
+                    { latitude: 39.56, longitude: 2.69 },
+                    { latitude: 39.5517, longitude: 2.7388 }
+                  ]
+                }
+              ],
               summary: {
                 lengthInMeters: 12_400,
                 noTrafficTravelTimeInSeconds: 900,
@@ -71,6 +80,9 @@ describe("TomTom routing provider", () => {
     const cached = await provider.estimateTravelTime(from, to, {
       departureAt
     });
+    const geometry = await provider.getRouteGeometry(from, to, {
+      departureAt
+    });
     const requestedUrl = new URL(String(requestedInput));
 
     expect(estimate).toEqual({
@@ -82,10 +94,17 @@ describe("TomTom routing provider", () => {
       trafficDelaySeconds: 240
     });
     expect(cached).toEqual(estimate);
+    expect(geometry).toEqual({
+      ...estimate,
+      points: [from, { latitude: 39.56, longitude: 2.69 }, to]
+    });
     expect(fetchImpl).toHaveBeenCalledTimes(1);
     expect(requestedUrl.searchParams.get("traffic")).toBe("true");
     expect(requestedUrl.searchParams.get("routeType")).toBe("fastest");
     expect(requestedUrl.searchParams.get("computeTravelTimeFor")).toBe("all");
+    expect(requestedUrl.searchParams.get("routeRepresentation")).toBe(
+      "polyline"
+    );
     expect(requestedUrl.searchParams.get("departAt")).toBe(
       "2030-07-15T12:00:00Z"
     );
@@ -144,6 +163,35 @@ describe("TomTom routing provider", () => {
     ).rejects.toMatchObject({
       code: "routing_invalid_response"
     });
+  });
+
+  it("rejects route geometry when the provider omits road points", async () => {
+    const provider = createTomTomRoutingProvider({
+      apiKey: "test-key",
+      fetchImpl: vi.fn(
+        async () =>
+          new Response(
+            JSON.stringify({
+              routes: [
+                {
+                  summary: {
+                    lengthInMeters: 1_200,
+                    travelTimeInSeconds: 300
+                  }
+                }
+              ]
+            }),
+            { status: 200 }
+          )
+      )
+    });
+
+    await expect(
+      provider.getRouteGeometry(
+        { latitude: 39.57, longitude: 2.65 },
+        { latitude: 39.5517, longitude: 2.7388 }
+      )
+    ).rejects.toMatchObject({ code: "routing_invalid_response" });
   });
 
   it("sanitizes provider timeouts", async () => {

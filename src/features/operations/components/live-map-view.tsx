@@ -32,6 +32,7 @@ import {
   type LiveMapModel,
   type MapTone
 } from "../live-map";
+import type { LiveDriverRoute } from "../live-route-shared";
 import {
   buildTileUrl,
   estimateBoundsZoom,
@@ -114,6 +115,12 @@ const filterableTransferStatuses: (TransferStatus | "none")[] = [
 
 type MapPanel = "details" | "drivers" | "filters" | null;
 
+type LiveRouteViewState = {
+  cacheKey: string | null;
+  route: LiveDriverRoute | null;
+  status: "idle" | "loading" | "ready" | "unavailable";
+};
+
 function uniquePoints(model: LiveMapModel) {
   return [
     ...model.drivers
@@ -168,9 +175,12 @@ export function LiveMapView({ model, providerStatus }: LiveMapViewProps) {
     Set<TransferStatus | "none">
   >(() => new Set(filterableTransferStatuses));
   const [activePanel, setActivePanel] = useState<MapPanel>(null);
-  const [selectedDriverId, setSelectedDriverId] = useState<string | null>(
-    model.drivers[0]?.id ?? null
-  );
+  const [selectedDriverId, setSelectedDriverId] = useState<string | null>(null);
+  const [liveRouteState, setLiveRouteState] = useState<LiveRouteViewState>({
+    cacheKey: null,
+    route: null,
+    status: "idle"
+  });
   const [size, setSize] = useState({ height: 520, width: 900 });
   const containerRef = useRef<HTMLDivElement | null>(null);
   const dragRef = useRef<DragState | null>(null);
@@ -178,6 +188,8 @@ export function LiveMapView({ model, providerStatus }: LiveMapViewProps) {
   const pointersRef = useRef(new Map<number, { x: number; y: number }>());
   const wheelZoomRef = useRef(createMapWheelZoomState());
   const gestureZoomRef = useRef(zoom);
+  const liveRouteCacheRef = useRef(new Map<string, LiveDriverRoute>());
+  const lastFittedRouteRef = useRef<string | null>(null);
   const zoomRef = useRef(zoom);
 
   useEffect(() => {
@@ -297,9 +309,7 @@ export function LiveMapView({ model, providerStatus }: LiveMapViewProps) {
     [visibleDrivers]
   );
   const selectedDriver =
-    visibleDrivers.find((driver) => driver.id === selectedDriverId) ??
-    visibleDrivers[0] ??
-    null;
+    visibleDrivers.find((driver) => driver.id === selectedDriverId) ?? null;
   const selectedTransfer = selectedDriver?.activeTransferId
     ? (model.activeTransfers.find(
         (transfer) => transfer.id === selectedDriver.activeTransferId
@@ -368,36 +378,136 @@ export function LiveMapView({ model, providerStatus }: LiveMapViewProps) {
 
     return tiles;
   }, [size.height, size.width, viewport.left, viewport.top, zoom]);
+  const selectedRouteCacheKey =
+    selectedDriver &&
+    selectedTransfer &&
+    selectedDriver.lastKnownLatitude !== null &&
+    selectedDriver.lastKnownLongitude !== null
+      ? [
+          selectedDriver.id,
+          selectedTransfer.id,
+          selectedTransfer.status,
+          selectedDriver.lastKnownLatitude.toFixed(4),
+          selectedDriver.lastKnownLongitude.toFixed(4)
+        ].join(":")
+      : null;
+  const activeRoute =
+    selectedRouteCacheKey && liveRouteState.cacheKey === selectedRouteCacheKey
+      ? liveRouteState.route
+      : null;
+  const visibleRouteStatus = !selectedTransfer
+    ? "idle"
+    : !selectedRouteCacheKey
+      ? "unavailable"
+      : liveRouteState.cacheKey === selectedRouteCacheKey
+        ? liveRouteState.status
+        : "loading";
+  const routePolyline = activeRoute?.points
+    .map((point) => {
+      const position = toScreen(point);
+      return `${position.x.toFixed(2)},${position.y.toFixed(2)}`;
+    })
+    .join(" ");
 
-  const routeLine = (() => {
-    if (
-      !selectedDriver ||
-      selectedDriver.lastKnownLatitude === null ||
-      selectedDriver.lastKnownLongitude === null ||
-      !selectedTransfer
-    ) {
-      return null;
+  useEffect(() => {
+    if (!selectedRouteCacheKey || !selectedDriverId || !selectedTransfer) {
+      return;
     }
 
-    const target =
-      selectedTransfer.status === "assigned" ||
-      selectedTransfer.status === "confirmed" ||
-      selectedTransfer.status === "driver_en_route"
-        ? selectedTransfer.originPoint
-        : selectedTransfer.destinationPoint;
+    const cached = liveRouteCacheRef.current.get(selectedRouteCacheKey);
+    let cancelled = false;
 
-    if (!target) {
-      return null;
+    if (cached) {
+      queueMicrotask(() => {
+        if (!cancelled) {
+          setLiveRouteState({
+            cacheKey: selectedRouteCacheKey,
+            route: cached,
+            status: "ready"
+          });
+        }
+      });
+      return () => {
+        cancelled = true;
+      };
     }
 
-    return {
-      from: toScreen({
-        latitude: selectedDriver.lastKnownLatitude,
-        longitude: selectedDriver.lastKnownLongitude
-      }),
-      to: toScreen(target)
+    const controller = new AbortController();
+    const searchParams = new URLSearchParams({
+      driverId: selectedDriverId,
+      transferId: selectedTransfer.id
+    });
+
+    void fetch(`/api/routing/driver-route?${searchParams}`, {
+      cache: "no-store",
+      signal: controller.signal
+    })
+      .then(async (response) => {
+        const payload = (await response.json()) as {
+          route?: LiveDriverRoute;
+        };
+
+        if (
+          !response.ok ||
+          !payload.route ||
+          payload.route.driverId !== selectedDriverId ||
+          payload.route.transferId !== selectedTransfer.id
+        ) {
+          throw new Error("live_route_unavailable");
+        }
+
+        if (!cancelled) {
+          if (liveRouteCacheRef.current.size >= 50) {
+            const oldestKey = liveRouteCacheRef.current.keys().next().value;
+
+            if (oldestKey) {
+              liveRouteCacheRef.current.delete(oldestKey);
+            }
+          }
+
+          liveRouteCacheRef.current.set(selectedRouteCacheKey, payload.route);
+          setLiveRouteState({
+            cacheKey: selectedRouteCacheKey,
+            route: payload.route,
+            status: "ready"
+          });
+        }
+      })
+      .catch((error: unknown) => {
+        if (error instanceof DOMException && error.name === "AbortError") {
+          return;
+        }
+
+        if (!cancelled) {
+          setLiveRouteState({
+            cacheKey: selectedRouteCacheKey,
+            route: null,
+            status: "unavailable"
+          });
+        }
+      });
+
+    return () => {
+      cancelled = true;
+      controller.abort();
     };
-  })();
+  }, [selectedDriverId, selectedRouteCacheKey, selectedTransfer]);
+
+  useEffect(() => {
+    if (!activeRoute || !selectedDriverId || !selectedTransfer) {
+      return;
+    }
+
+    const routeIdentity = `${selectedDriverId}:${selectedTransfer.id}`;
+
+    if (lastFittedRouteRef.current === routeIdentity) {
+      return;
+    }
+
+    lastFittedRouteRef.current = routeIdentity;
+    setCenter(getBoundsCenter(activeRoute.points));
+    setZoom(estimateBoundsZoom(activeRoute.points));
+  }, [activeRoute, selectedDriverId, selectedTransfer]);
 
   function recenterAll() {
     const nextPoints = uniquePoints(model);
@@ -421,20 +531,34 @@ export function LiveMapView({ model, providerStatus }: LiveMapViewProps) {
     setZoom(estimateBoundsZoom(driverPoints));
   }
 
-  function centerDriver(driverId: string) {
+  function selectDriver(driverId: string) {
+    if (selectedDriverId === driverId) {
+      setSelectedDriverId(null);
+      setActivePanel(null);
+      lastFittedRouteRef.current = null;
+      return;
+    }
+
     const driver = model.drivers.find((item) => item.id === driverId);
 
-    if (!driver?.lastKnownLatitude || !driver.lastKnownLongitude) {
+    if (!driver) {
       return;
     }
 
     setSelectedDriverId(driver.id);
     setActivePanel("details");
-    setCenter({
-      latitude: driver.lastKnownLatitude,
-      longitude: driver.lastKnownLongitude
-    });
-    setZoom(14);
+    lastFittedRouteRef.current = null;
+
+    if (
+      driver.lastKnownLatitude !== null &&
+      driver.lastKnownLongitude !== null
+    ) {
+      setCenter({
+        latitude: driver.lastKnownLatitude,
+        longitude: driver.lastKnownLongitude
+      });
+      setZoom(14);
+    }
   }
 
   function toggleStatus(status: DriverStatus) {
@@ -671,17 +795,26 @@ export function LiveMapView({ model, providerStatus }: LiveMapViewProps) {
           )}
 
           <svg className="pointer-events-none absolute inset-0 h-full w-full">
-            {routeLine ? (
-              <line
-                stroke="rgb(var(--color-action))"
-                strokeDasharray="8 7"
-                strokeLinecap="round"
-                strokeWidth="4"
-                x1={routeLine.from.x}
-                x2={routeLine.to.x}
-                y1={routeLine.from.y}
-                y2={routeLine.to.y}
-              />
+            {routePolyline ? (
+              <>
+                <polyline
+                  fill="none"
+                  points={routePolyline}
+                  stroke="rgb(var(--color-panel))"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeOpacity="0.9"
+                  strokeWidth="9"
+                />
+                <polyline
+                  fill="none"
+                  points={routePolyline}
+                  stroke="rgb(var(--color-action))"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="5"
+                />
+              </>
             ) : null}
           </svg>
 
@@ -724,7 +857,7 @@ export function LiveMapView({ model, providerStatus }: LiveMapViewProps) {
                 }}
                 type="button"
                 onPointerDown={(event) => event.stopPropagation()}
-                onClick={() => centerDriver(driverId)}
+                onClick={() => selectDriver(driverId)}
               >
                 <span
                   className={cn(
@@ -914,7 +1047,7 @@ export function LiveMapView({ model, providerStatus }: LiveMapViewProps) {
                         )}
                         key={driver.id}
                         type="button"
-                        onClick={() => centerDriver(driver.id)}
+                        onClick={() => selectDriver(driver.id)}
                       >
                         <div className="flex items-center justify-between gap-3">
                           <p className="font-semibold text-ink">
@@ -971,7 +1104,19 @@ export function LiveMapView({ model, providerStatus }: LiveMapViewProps) {
                         [t("operations.eta"), selectedDriver.etaLabel],
                         [
                           t("map.distance"),
-                          selectedTransfer?.distanceLabel ?? "--"
+                          activeRoute
+                            ? `${(activeRoute.distanceMeters / 1000).toFixed(1)} km`
+                            : (selectedTransfer?.distanceLabel ?? "--")
+                        ],
+                        [
+                          t("map.activeDriverRoute"),
+                          visibleRouteStatus === "loading"
+                            ? t("map.routeLoading")
+                            : visibleRouteStatus === "ready"
+                              ? t("map.roadRoute")
+                              : visibleRouteStatus === "unavailable"
+                                ? t("map.routeUnavailable")
+                                : t("map.noTransfer")
                         ],
                         [
                           t("map.lastLocation"),

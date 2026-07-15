@@ -710,6 +710,10 @@
     "centerLocation": "Center location",
     "openCurrentTransfer": "Open current transfer",
     "approxRoute": "Approximate route",
+    "activeDriverRoute": "Active route",
+    "routeLoading": "Calculating road route…",
+    "routeUnavailable": "Road route unavailable",
+    "roadRoute": "Live road route",
     "type": {
       "standard": "Map",
       "satellite": "Satellite",

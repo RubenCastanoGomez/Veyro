@@ -172,6 +172,30 @@ describe("live map model", () => {
     );
   });
 
+  it("selects the transfer currently in progress for a driver", () => {
+    const model = buildLiveMapModel({
+      drivers: [driver({})],
+      locations,
+      now,
+      transfers: [
+        transfer({
+          id: "future-transfer",
+          requestedPickupAt: "2026-06-29T14:00:00.000Z",
+          status: "assigned"
+        }),
+        transfer({
+          id: "current-transfer",
+          requestedPickupAt: "2026-06-29T11:30:00.000Z",
+          status: "in_progress"
+        })
+      ],
+      vehicles
+    });
+
+    expect(model.drivers[0]?.activeTransferId).toBe("current-transfer");
+    expect(model.drivers[0]?.nextDestinationName).toBe("Airport");
+  });
+
   it("filters drivers by status and search query", () => {
     const model = buildLiveMapModel({
       drivers: [
@@ -268,5 +292,11 @@ describe("live map model", () => {
     expect(component).toContain('data-map-gesture-pass-through="true"');
     expect(component).toContain("getPinchZoomLevel");
     expect(component).toContain("map.realtimeActive");
+    expect(component).toContain("/api/routing/driver-route");
+    expect(component).toContain("new AbortController()");
+    expect(component).toContain("liveRouteCacheRef");
+    expect(component).toContain("<polyline");
+    expect(component).not.toContain("<line\n");
+    expect(component).toContain("selectedDriverId === driverId");
   });
 });

@@ -22,9 +22,12 @@ export type {
   AssignmentScore,
   AssignmentTransfer,
   AssignmentVehicle,
+  GeoPoint,
   PlannedTransfer,
   RejectedCandidate,
   RejectionReason,
+  RouteGeometry,
+  RouteGeometryProvider,
   RoutingOptions,
   RoutingProvider,
   TravelEstimate

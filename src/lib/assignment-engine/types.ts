@@ -91,6 +91,10 @@ export type TravelEstimate = {
   trafficDelaySeconds?: number;
 };
 
+export type RouteGeometry = TravelEstimate & {
+  points: GeoPoint[];
+};
+
 export type RoutingOptions = {
   departureAt?: Date;
 };
@@ -102,6 +106,14 @@ export interface RoutingProvider {
     options?: RoutingOptions
   ): Promise<TravelEstimate>;
   readonly name: string;
+}
+
+export interface RouteGeometryProvider extends RoutingProvider {
+  getRouteGeometry(
+    from: GeoPoint,
+    to: GeoPoint,
+    options?: RoutingOptions
+  ): Promise<RouteGeometry>;
 }
 
 export type RejectionReason =
