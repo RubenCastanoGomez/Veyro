@@ -75,6 +75,7 @@ pnpm lint
 pnpm typecheck
 pnpm test
 pnpm build
+pnpm routing:verify
 ```
 
 ## Deployment And QA
@@ -103,6 +104,7 @@ pnpm build
 - [SUPABASE_AUTH_EMAIL_SETUP.md](./SUPABASE_AUTH_EMAIL_SETUP.md) documents Veyro branding for Supabase Auth emails.
 - [ACCOUNT_ACTIVATION.md](./ACCOUNT_ACTIVATION.md) documents account and event access activation.
 - [AUTH_SECURITY.md](./AUTH_SECURITY.md) documents token handling, open redirect protection, and remaining production hardening.
+- [TESTING.md](./TESTING.md) documents deterministic assignment scenarios and the real TomTom smoke test.
 - [TRANSFER_CAPACITY.md](./TRANSFER_CAPACITY.md) documents luggage and capacity review rules.
 - [FLIGHT_TRANSFER_MODEL.md](./FLIGHT_TRANSFER_MODEL.md) documents airport/flight transfer fields.
 - [OPERATIONS_OVERVIEW.md](./OPERATIONS_OVERVIEW.md) documents the first coordinator operations board.
@@ -163,7 +165,7 @@ Automatic assignment engine is implemented:
 - A new client transfer is evaluated immediately; it becomes `assigned` or `needs_attention`.
 - Coordinator can rerun automatic assignment or use the existing manual override.
 - Active event membership, shift, incidents, vehicle capacity, current location, previous service and next service are validated.
-- Haversine routing persists low-confidence ETA, distance, score components and explanation metadata.
+- TomTom routing uses the road network and traffic-aware travel times, persisting ETA, distance, traffic delay, score components and explanation metadata. Haversine remains an explicit offline fallback only.
 - The final driver/vehicle claim is atomic and protected against concurrent double booking.
 
 See [ASSIGNMENT_ENGINE.md](./ASSIGNMENT_ENGINE.md).

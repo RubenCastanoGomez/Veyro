@@ -2,9 +2,14 @@ import "server-only";
 
 import {
   createHaversineRoutingProvider,
+  createFallbackRoutingProvider,
+  createTomTomRoutingProvider,
   defaultAssignmentConfig,
   getRequiredVehicleCapacity,
+  getCoordinateFailureReason,
+  isAutomaticTransferEligible,
   selectBestAssignment,
+  RoutingProviderError,
   travelMinutes,
   type AssignmentCandidate,
   type AssignmentDriver,
@@ -45,18 +50,6 @@ function toDate(value: string | null): Date | null {
   return value ? new Date(value) : null;
 }
 
-function hasValidCoordinates(location: AssignmentLocation | undefined) {
-  return Boolean(
-    location &&
-    Number.isFinite(location.latitude) &&
-    location.latitude >= -90 &&
-    location.latitude <= 90 &&
-    Number.isFinite(location.longitude) &&
-    location.longitude >= -180 &&
-    location.longitude <= 180
-  );
-}
-
 function buildCandidateMetadata(
   candidate: AssignmentCandidate,
   rejectedCandidates: RejectedCandidate[]
@@ -81,14 +74,22 @@ function buildCandidateMetadata(
       confidence: candidate.routeToPickup.confidence,
       distanceMeters: candidate.routeToPickup.distanceMeters,
       durationSeconds: candidate.routeToPickup.durationSeconds,
-      provider: candidate.routeToPickup.provider
+      fallbackReason: candidate.routeToPickup.fallbackReason ?? null,
+      noTrafficDurationSeconds:
+        candidate.routeToPickup.noTrafficDurationSeconds ?? null,
+      provider: candidate.routeToPickup.provider,
+      trafficDelaySeconds: candidate.routeToPickup.trafficDelaySeconds ?? null
     },
     score: candidate.score,
     serviceRoute: {
       confidence: candidate.serviceRoute.confidence,
       distanceMeters: candidate.serviceRoute.distanceMeters,
       durationSeconds: candidate.serviceRoute.durationSeconds,
-      provider: candidate.serviceRoute.provider
+      fallbackReason: candidate.serviceRoute.fallbackReason ?? null,
+      noTrafficDurationSeconds:
+        candidate.serviceRoute.noTrafficDurationSeconds ?? null,
+      provider: candidate.serviceRoute.provider,
+      trafficDelaySeconds: candidate.serviceRoute.trafficDelaySeconds ?? null
     }
   };
 }
@@ -154,7 +155,6 @@ export async function assignTransferAutomatically({
     averageKph: env.ROUTING_AVERAGE_SPEED_KMH,
     urbanFactor: env.ROUTING_URBAN_FACTOR
   };
-  const routingProvider = createHaversineRoutingProvider(config);
   const [
     transferResult,
     locationsResult,
@@ -190,8 +190,10 @@ export async function assignTransferAutomatically({
 
   if (
     !transferRow ||
-    transferRow.assigned_driver_id ||
-    !["requested", "assigning", "needs_attention"].includes(transferRow.status)
+    !isAutomaticTransferEligible({
+      assignedDriverId: transferRow.assigned_driver_id,
+      status: transferRow.status
+    })
   ) {
     return { reason: "transfer_not_pending", status: "not_eligible" };
   }
@@ -210,14 +212,50 @@ export async function assignTransferAutomatically({
   const origin = locationById.get(transferRow.origin_location_id);
   const destination = locationById.get(transferRow.destination_location_id);
 
-  if (!hasValidCoordinates(origin) || !hasValidCoordinates(destination)) {
-    const reason = !hasValidCoordinates(origin)
-      ? "pickup_missing_coordinates"
-      : "dropoff_missing_coordinates";
+  const coordinateFailureReason = getCoordinateFailureReason(
+    origin,
+    destination
+  );
+
+  if (coordinateFailureReason) {
+    const reason = coordinateFailureReason;
     await markNeedsAttention({
       actorUserId,
       eventId,
       metadata: { source },
+      reason,
+      transferId
+    });
+    return { reason, status: "needs_attention" };
+  }
+
+  let routingProvider;
+
+  try {
+    const primaryProvider =
+      env.ROUTING_PROVIDER === "tomtom"
+        ? createTomTomRoutingProvider({
+            apiKey: env.TOMTOM_ROUTING_API_KEY ?? "",
+            baseUrl: env.TOMTOM_ROUTING_API_URL || undefined
+          })
+        : createHaversineRoutingProvider(config);
+    routingProvider =
+      env.ROUTING_FALLBACK_PROVIDER === "haversine" &&
+      primaryProvider.name !== "haversine"
+        ? createFallbackRoutingProvider({
+            fallback: createHaversineRoutingProvider(config),
+            primary: primaryProvider
+          })
+        : primaryProvider;
+  } catch (error) {
+    const reason =
+      error instanceof RoutingProviderError
+        ? error.code
+        : "routing_unavailable";
+    await markNeedsAttention({
+      actorUserId,
+      eventId,
+      metadata: { routingProvider: env.ROUTING_PROVIDER, source },
       reason,
       transferId
     });
@@ -281,42 +319,65 @@ export async function assignTransferAutomatically({
     requiresCapacityReview: transferRow.requires_capacity_review,
     requestedPickupAt: new Date(transferRow.requested_pickup_at)
   };
-  const plannedTransfers: PlannedTransfer[] = (plannedResult.data ?? [])
-    .filter(
-      (planned) =>
-        planned.id !== transferId &&
-        planned.assigned_driver_id &&
-        locationById.has(planned.origin_location_id) &&
-        locationById.has(planned.destination_location_id)
-    )
-    .map((planned) => {
-      const plannedOrigin = locationById.get(
-        planned.origin_location_id
-      ) as AssignmentLocation;
-      const plannedDestination = locationById.get(
-        planned.destination_location_id
-      ) as AssignmentLocation;
-      const fallbackRoute = routingProvider.estimateTravelTime(
-        plannedOrigin,
-        plannedDestination
-      );
+  let plannedTransfers: PlannedTransfer[];
 
-      return {
-        assignedDriverId: planned.assigned_driver_id ?? "",
-        destination: plannedDestination,
-        estimatedArrivalAt: planned.estimated_arrival_at
-          ? new Date(planned.estimated_arrival_at)
-          : new Date(
-              new Date(planned.requested_pickup_at).getTime() +
-                travelMinutes(fallbackRoute) * 60 * 1000
-            ),
-        id: planned.id,
-        isFlightRelated: planned.is_flight_related,
-        origin: plannedOrigin,
-        requestedPickupAt: new Date(planned.requested_pickup_at),
-        status: planned.status
-      };
+  try {
+    plannedTransfers = await Promise.all(
+      (plannedResult.data ?? [])
+        .filter(
+          (planned) =>
+            planned.id !== transferId &&
+            planned.assigned_driver_id &&
+            locationById.has(planned.origin_location_id) &&
+            locationById.has(planned.destination_location_id)
+        )
+        .map(async (planned) => {
+          const plannedOrigin = locationById.get(
+            planned.origin_location_id
+          ) as AssignmentLocation;
+          const plannedDestination = locationById.get(
+            planned.destination_location_id
+          ) as AssignmentLocation;
+          const requestedPickupAt = new Date(planned.requested_pickup_at);
+          const fallbackRoute = planned.estimated_arrival_at
+            ? null
+            : await routingProvider.estimateTravelTime(
+                plannedOrigin,
+                plannedDestination,
+                { departureAt: requestedPickupAt }
+              );
+
+          return {
+            assignedDriverId: planned.assigned_driver_id ?? "",
+            destination: plannedDestination,
+            estimatedArrivalAt: planned.estimated_arrival_at
+              ? new Date(planned.estimated_arrival_at)
+              : new Date(
+                  requestedPickupAt.getTime() +
+                    travelMinutes(fallbackRoute!) * 60 * 1000
+                ),
+            id: planned.id,
+            isFlightRelated: planned.is_flight_related,
+            origin: plannedOrigin,
+            requestedPickupAt,
+            status: planned.status
+          };
+        })
+    );
+  } catch (error) {
+    const reason =
+      error instanceof RoutingProviderError
+        ? error.code
+        : "routing_unavailable";
+    await markNeedsAttention({
+      actorUserId,
+      eventId,
+      metadata: { routingProvider: routingProvider.name, source },
+      reason,
+      transferId
     });
+    return { reason, status: "needs_attention" };
+  }
 
   await admin
     .from("transfers")
@@ -333,14 +394,31 @@ export async function assignTransferAutomatically({
     transfer_id: transferId
   });
 
-  const result = selectBestAssignment({
-    config,
-    drivers,
-    plannedTransfers,
-    routingProvider,
-    transfer: assignmentTransfer,
-    vehicles
-  });
+  let result;
+
+  try {
+    result = await selectBestAssignment({
+      config,
+      drivers,
+      plannedTransfers,
+      routingProvider,
+      transfer: assignmentTransfer,
+      vehicles
+    });
+  } catch (error) {
+    const reason =
+      error instanceof RoutingProviderError
+        ? error.code
+        : "routing_unavailable";
+    await markNeedsAttention({
+      actorUserId,
+      eventId,
+      metadata: { routingProvider: routingProvider.name, source },
+      reason,
+      transferId
+    });
+    return { reason, status: "needs_attention" };
+  }
 
   if (result.status === "needs_attention") {
     await markNeedsAttention({

@@ -28,7 +28,10 @@ const serverEnvSchema = publicEnvSchema.extend({
   GMAIL_SMTP_USER: z.string().email().optional().or(z.literal("")),
   RESEND_API_KEY: z.string().optional(),
   ROUTING_AVERAGE_SPEED_KMH: z.coerce.number().positive().default(35),
-  ROUTING_PROVIDER: z.enum(["haversine"]).default("haversine"),
+  ROUTING_FALLBACK_PROVIDER: z.enum(["haversine", "none"]).default("none"),
+  ROUTING_PROVIDER: z.enum(["haversine", "tomtom"]).default("tomtom"),
+  TOMTOM_ROUTING_API_KEY: z.string().optional(),
+  TOMTOM_ROUTING_API_URL: z.string().url().optional().or(z.literal("")),
   ROUTING_URBAN_FACTOR: z.coerce.number().min(1).default(1.25),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1).optional()
 });
@@ -81,7 +84,10 @@ export function getServerEnv() {
     GMAIL_SMTP_USER: process.env.GMAIL_SMTP_USER,
     RESEND_API_KEY: process.env.RESEND_API_KEY,
     ROUTING_AVERAGE_SPEED_KMH: process.env.ROUTING_AVERAGE_SPEED_KMH,
+    ROUTING_FALLBACK_PROVIDER: process.env.ROUTING_FALLBACK_PROVIDER,
     ROUTING_PROVIDER: process.env.ROUTING_PROVIDER,
+    TOMTOM_ROUTING_API_KEY: process.env.TOMTOM_ROUTING_API_KEY,
+    TOMTOM_ROUTING_API_URL: process.env.TOMTOM_ROUTING_API_URL,
     ROUTING_URBAN_FACTOR: process.env.ROUTING_URBAN_FACTOR,
     SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY
   });

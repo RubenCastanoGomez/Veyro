@@ -85,11 +85,22 @@ export type TravelEstimate = {
   confidence: RoutingConfidence;
   distanceMeters: number;
   durationSeconds: number;
+  fallbackReason?: string;
+  noTrafficDurationSeconds?: number;
   provider: string;
+  trafficDelaySeconds?: number;
+};
+
+export type RoutingOptions = {
+  departureAt?: Date;
 };
 
 export interface RoutingProvider {
-  estimateTravelTime(from: GeoPoint, to: GeoPoint): TravelEstimate;
+  estimateTravelTime(
+    from: GeoPoint,
+    to: GeoPoint,
+    options?: RoutingOptions
+  ): Promise<TravelEstimate>;
   readonly name: string;
 }
 

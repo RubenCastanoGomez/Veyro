@@ -76,11 +76,11 @@ Coordinators manage incidents from `/coordinator/incidents`. Closing an incident
 
 ## Metrics
 
-Operational metrics are calculated in `src/features/operations/metrics.ts`. The first MVP metrics are derived from transfers, transfer history events, event locations, drivers, and vehicles. Distance-based empty mileage is intentionally an estimate until a production routing provider is connected.
+Operational metrics are calculated in `src/features/operations/metrics.ts`. The first MVP metrics are derived from transfers, transfer history events, event locations, drivers, and vehicles. Assignment ETA and route distance use TomTom road routing with traffic when configured; aggregate historical metrics remain estimates where no persisted road route exists.
 
 ## Maps And Routing
 
-The app will use a provider interface rather than direct Google Maps calls. The MVP can run with a deterministic mock or haversine-based routing provider, then swap to Google Maps Platform later.
+The app uses an asynchronous provider interface rather than direct Google Maps calls. The pilot uses TomTom road routing with traffic, while tests and offline development can use deterministic mocks or the explicit Haversine fallback.
 
 The coordinator Live Map uses:
 
@@ -90,7 +90,7 @@ The coordinator Live Map uses:
 
 The current provider uses public web tiles and supports standard, satellite, hybrid and terrain layers. A future Google Maps implementation can replace the provider without changing assignment or database logic.
 
-Route overlays are straight-line MVP approximations. Road routing is intentionally deferred.
+Assignment ETA and distance use TomTom road routing when configured. Existing visual route overlays remain lightweight approximations until road geometry is added separately.
 
 ## Location Geocoding
 

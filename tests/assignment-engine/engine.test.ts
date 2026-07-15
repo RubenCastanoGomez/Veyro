@@ -70,8 +70,8 @@ const transfer: AssignmentTransfer = {
 };
 
 describe("assignment engine", () => {
-  it("assigns the closest viable driver with traceable routing", () => {
-    const result = selectBestAssignment({
+  it("assigns the closest viable driver with traceable routing", async () => {
+    const result = await selectBestAssignment({
       drivers: [
         driver({
           assignedVehicleId: "vehicle-far",
@@ -105,8 +105,8 @@ describe("assignment engine", () => {
     }
   });
 
-  it("moves the transfer to attention when no candidates exist", () => {
-    const result = selectBestAssignment({
+  it("moves the transfer to attention when no candidates exist", async () => {
+    const result = await selectBestAssignment({
       drivers: [],
       now,
       transfer,
@@ -119,8 +119,8 @@ describe("assignment engine", () => {
     });
   });
 
-  it("rejects drivers without enough vehicle capacity", () => {
-    const result = selectBestAssignment({
+  it("rejects drivers without enough vehicle capacity", async () => {
+    const result = await selectBestAssignment({
       drivers: [driver({})],
       now,
       transfer: { ...transfer, passengerCount: 6 },
@@ -131,8 +131,8 @@ describe("assignment engine", () => {
     expect(result.rejected[0]?.reason).toBe("vehicle_capacity");
   });
 
-  it("requires a larger vehicle when luggage needs capacity review", () => {
-    const result = selectBestAssignment({
+  it("requires a larger vehicle when luggage needs capacity review", async () => {
+    const result = await selectBestAssignment({
       drivers: [
         driver({ assignedVehicleId: "standard", id: "standard-driver" }),
         driver({ assignedVehicleId: "van", id: "van-driver" })
@@ -160,8 +160,8 @@ describe("assignment engine", () => {
     });
   });
 
-  it("rejects incidents, blocked vehicles and inactive shifts", () => {
-    const result = selectBestAssignment({
+  it("rejects incidents, blocked vehicles and inactive shifts", async () => {
+    const result = await selectBestAssignment({
       drivers: [
         driver({ activeIncidentId: "incident", id: "incident-driver" }),
         driver({
@@ -188,8 +188,8 @@ describe("assignment engine", () => {
     );
   });
 
-  it("penalizes ageing locations and rejects locations older than ten minutes", () => {
-    const result = selectBestAssignment({
+  it("penalizes ageing locations and rejects locations older than ten minutes", async () => {
+    const result = await selectBestAssignment({
       drivers: [
         driver({
           assignedVehicleId: "fresh-vehicle",
@@ -230,8 +230,8 @@ describe("assignment engine", () => {
     });
   });
 
-  it("chains an active transfer when post-dropoff travel remains viable", () => {
-    const result = selectBestAssignment({
+  it("chains an active transfer when post-dropoff travel remains viable", async () => {
+    const result = await selectBestAssignment({
       drivers: [driver({ status: "transporting" })],
       now,
       plannedTransfers: [planned({})],
@@ -249,8 +249,8 @@ describe("assignment engine", () => {
     }
   });
 
-  it("rejects an active transfer that cannot reach the new pickup safely", () => {
-    const result = selectBestAssignment({
+  it("rejects an active transfer that cannot reach the new pickup safely", async () => {
+    const result = await selectBestAssignment({
       drivers: [driver({ status: "transporting" })],
       now,
       plannedTransfers: [
@@ -266,7 +266,7 @@ describe("assignment engine", () => {
     expect(result.rejected[0]?.reason).toBe("arrival_too_late");
   });
 
-  it("keeps a compatible future transfer in the driver agenda", () => {
+  it("keeps a compatible future transfer in the driver agenda", async () => {
     const next = planned({
       id: "next",
       origin: airport,
@@ -274,7 +274,7 @@ describe("assignment engine", () => {
       estimatedArrivalAt: new Date("2026-06-29T13:45:00.000Z"),
       status: "assigned"
     });
-    const result = selectBestAssignment({
+    const result = await selectBestAssignment({
       drivers: [driver({})],
       now,
       plannedTransfers: [next],
@@ -289,8 +289,8 @@ describe("assignment engine", () => {
     }
   });
 
-  it("rejects a new transfer that would compromise the next service", () => {
-    const result = selectBestAssignment({
+  it("rejects a new transfer that would compromise the next service", async () => {
+    const result = await selectBestAssignment({
       drivers: [driver({})],
       now,
       plannedTransfers: [
@@ -310,18 +310,18 @@ describe("assignment engine", () => {
     expect(result.rejected[0]?.reason).toBe("schedule_conflict");
   });
 
-  it("applies the ten-minute airport pickup buffer", () => {
+  it("applies the ten-minute airport pickup buffer", async () => {
     const constrainedTransfer = {
       ...transfer,
       requestedPickupAt: new Date("2026-06-29T12:25:00.000Z")
     };
-    const standard = selectBestAssignment({
+    const standard = await selectBestAssignment({
       drivers: [driver({ lastLocation: airport })],
       now,
       transfer: constrainedTransfer,
       vehicles: [vehicle({})]
     });
-    const airportPickup = selectBestAssignment({
+    const airportPickup = await selectBestAssignment({
       drivers: [driver({ lastLocation: airport })],
       now,
       transfer: { ...constrainedTransfer, isFlightRelated: true },

@@ -170,7 +170,7 @@ function getLocationExplanation(ageMinutes: number): AssignmentExplanationCode {
   return ageMinutes <= 5 ? "location_warning" : "location_stale_accepted";
 }
 
-export function selectBestAssignment({
+export async function selectBestAssignment({
   config = defaultAssignmentConfig,
   drivers,
   now = new Date(),
@@ -186,7 +186,7 @@ export function selectBestAssignment({
   routingProvider?: RoutingProvider;
   transfer: AssignmentTransfer;
   vehicles: AssignmentVehicle[];
-}): AssignmentResult {
+}): Promise<AssignmentResult> {
   const provider = routingProvider ?? createHaversineRoutingProvider(config);
   const rejected: RejectedCandidate[] = [];
   const candidates: AssignmentCandidate[] = [];
@@ -196,9 +196,10 @@ export function selectBestAssignment({
     transfer.requestedPickupAt,
     -pickupBufferMinutes
   );
-  const serviceRoute = provider.estimateTravelTime(
+  const serviceRoute = await provider.estimateTravelTime(
     transfer.origin,
-    transfer.destination
+    transfer.destination,
+    { departureAt: transfer.requestedPickupAt }
   );
 
   for (const driver of drivers) {
@@ -281,9 +282,10 @@ export function selectBestAssignment({
     const startingPoint = previousIsActive
       ? (previous?.destination ?? driver.lastLocation)
       : driver.lastLocation;
-    const routeToPickup = provider.estimateTravelTime(
+    const routeToPickup = await provider.estimateTravelTime(
       startingPoint,
-      transfer.origin
+      transfer.origin,
+      { departureAt: availableAt }
     );
     const emptyTravelMinutes = travelMinutes(routeToPickup);
     const arrivalAtPickup = addMinutes(availableAt, emptyTravelMinutes);
@@ -322,13 +324,14 @@ export function selectBestAssignment({
     let marginBeforeNextMinutes: number | null = null;
 
     if (next) {
-      routeToNext = provider.estimateTravelTime(
-        transfer.destination,
-        next.origin
-      );
       const readyForNextAt = addMinutes(
         estimatedDropoffAt,
         config.postDropoffBufferMinutes
+      );
+      routeToNext = await provider.estimateTravelTime(
+        transfer.destination,
+        next.origin,
+        { departureAt: readyForNextAt }
       );
       const arrivalAtNextPickup = addMinutes(
         readyForNextAt,

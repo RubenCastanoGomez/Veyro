@@ -28,6 +28,20 @@ describe("automatic assignment integration", () => {
     expect(service).toContain("currentLocationByDriver");
   });
 
+  it("selects traffic-aware TomTom routing only from server configuration", () => {
+    const service = read("src/features/operations/automatic-assignment.ts");
+    const env = read("src/config/env.ts");
+    const example = read(".env.example");
+
+    expect(service).toContain("createTomTomRoutingProvider");
+    expect(service).toContain("env.TOMTOM_ROUTING_API_KEY");
+    expect(env).toContain('z.enum(["haversine", "tomtom"])');
+    expect(env).toContain('.default("tomtom")');
+    expect(example).toContain("ROUTING_PROVIDER=tomtom");
+    expect(example).toContain("TOMTOM_ROUTING_API_KEY=");
+    expect(example).not.toContain("NEXT_PUBLIC_TOMTOM");
+  });
+
   it("persists the decision and claims it through the atomic RPC", () => {
     const service = read("src/features/operations/automatic-assignment.ts");
     const migration = read(
@@ -83,9 +97,11 @@ describe("automatic assignment integration", () => {
 
   it("marks missing event-scoped coordinates for attention", () => {
     const service = read("src/features/operations/automatic-assignment.ts");
+    const guards = read("src/lib/assignment-engine/guards.ts");
 
-    expect(service).toContain("pickup_missing_coordinates");
-    expect(service).toContain("dropoff_missing_coordinates");
+    expect(service).toContain("getCoordinateFailureReason");
+    expect(guards).toContain("pickup_missing_coordinates");
+    expect(guards).toContain("dropoff_missing_coordinates");
     expect(service).toContain('.eq("event_id", eventId)');
   });
 });

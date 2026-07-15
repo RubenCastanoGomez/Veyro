@@ -154,6 +154,36 @@ User-Agent, contact information, cache and normalized response contract.
 For local testing without any provider, use `GEOCODING_PROVIDER=disabled`; the
 form shows a controlled search error and does not save invalid coordinates.
 
+For traffic-aware road routing in the assignment engine:
+
+```bash
+ROUTING_PROVIDER=tomtom
+ROUTING_FALLBACK_PROVIDER=none
+TOMTOM_ROUTING_API_KEY=your-server-side-tomtom-key
+TOMTOM_ROUTING_API_URL=https://api.tomtom.com/routing/1
+```
+
+Create the key in the TomTom Developer Portal. The free plan is suitable for a
+low-volume pilot and does not require a credit card, but its request allowance
+and rate limits must be monitored. Keep the key server-only and never prefix it
+with `NEXT_PUBLIC_`. If TomTom is unavailable or the quota is exhausted, the
+transfer remains in `needs_attention` instead of receiving an unreliable
+automatic assignment.
+
+For offline development, set `ROUTING_PROVIDER=haversine` and use
+`ROUTING_AVERAGE_SPEED_KMH` plus `ROUTING_URBAN_FACTOR`. To retain TomTom as the
+primary provider while tolerating provider outages, explicitly set
+`ROUTING_FALLBACK_PROVIDER=haversine`. The fallback persists low confidence and
+its reason, does not know roads or traffic, and must not be treated as a live
+ETA. Keep the fallback set to `none` when an approximate automatic assignment
+is not operationally acceptable.
+
+Verify connectivity without sending a transfer or revealing the key:
+
+```bash
+pnpm routing:verify
+```
+
 ## Vercel
 
 1. Create a Vercel project from this repository.
@@ -171,6 +201,8 @@ form shows a controlled search error and does not save invalid coordinates.
    - `GEOCODING_USER_AGENT`
    - `GEOCODING_CONTACT_EMAIL`
    - `ROUTING_PROVIDER`
+   - `TOMTOM_ROUTING_API_KEY`
+   - `TOMTOM_ROUTING_API_URL`
    - `ROUTING_AVERAGE_SPEED_KMH`
    - `ROUTING_URBAN_FACTOR`
    - `EMAIL_PROVIDER`

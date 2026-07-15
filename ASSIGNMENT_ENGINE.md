@@ -44,22 +44,48 @@ before a request created "now" is impossible.
 
 ## Routing
 
-The MVP routing provider is `haversine`. It estimates straight-line distance,
-uses an average speed of 35 km/h, applies a 1.25 urban factor, and never returns
-less than 3 minutes. Estimates are persisted with `confidence=low` in the
-assignment metadata.
+The pilot routing provider is TomTom Routing API. It calculates the fastest
+route over the road network with `traffic=true`, current or predicted traffic
+for the estimated departure time, and normalized distance and duration. The
+provider also records traffic delay and no-traffic duration in assignment
+metadata when TomTom returns them.
 
 Configuration:
+
+```env
+ROUTING_PROVIDER=tomtom
+ROUTING_FALLBACK_PROVIDER=none
+TOMTOM_ROUTING_API_KEY=your-server-side-key
+TOMTOM_ROUTING_API_URL=https://api.tomtom.com/routing/1
+```
+
+The key is server-only and must never use a `NEXT_PUBLIC_` prefix. TomTom
+requests are cached per coordinate pair and five-minute departure bucket during
+each assignment. A leg whose origin and destination are effectively identical
+is resolved as a zero-distance TomTom leg without making an invalid external
+request. Provider errors and exhausted quotas leave the transfer in
+`needs_attention` by default.
+
+For deterministic offline development, Haversine remains available either as
+the primary provider or as an explicit low-confidence fallback:
 
 ```env
 ROUTING_PROVIDER=haversine
 ROUTING_AVERAGE_SPEED_KMH=35
 ROUTING_URBAN_FACTOR=1.25
+
+# Or keep TomTom primary and enable a controlled fallback:
+ROUTING_PROVIDER=tomtom
+ROUTING_FALLBACK_PROVIDER=haversine
 ```
 
-The `RoutingProvider` interface can later be implemented with Google Routes,
-Mapbox, HERE, or another road-routing service without changing candidate
-filtering or scoring.
+Fallback estimates persist `provider=haversine`, `confidence=low`, and the
+sanitized `fallbackReason` in assignment metadata. Production should normally
+keep `ROUTING_FALLBACK_PROVIDER=none` unless operations explicitly accept an
+approximate ETA.
+
+The asynchronous `RoutingProvider` interface can later use Google Routes,
+Mapbox, HERE, or OSRM without changing candidate filtering or scoring.
 
 ## Scoring And Explanation
 
@@ -94,3 +120,33 @@ No viable candidate is not a silent failure. Veyro records a failed
 `transfer_assignment_attempts` row, an `assignment_failed` transfer event, the
 rejection summary, and a translatable failure reason. The coordinator can then
 use the existing manual assignment controls.
+
+## Assignment Engine Validation
+
+The focused demonstration suite is in
+`tests/assignment-engine/demo.test.ts`. It proves driver proximity, vehicle
+capacity, stale locations, active and future transfer compatibility, airport
+buffers, no-candidate handling, missing coordinates, protected manual/closed
+transfers, and event isolation. Routing tests mock TomTom; CI never calls the
+real API.
+
+Run the deterministic suite with:
+
+```bash
+CI=true pnpm exec vitest run tests/assignment-engine
+```
+
+Run one deliberate real-provider smoke test with the server-only key from
+`.env.local`:
+
+```bash
+pnpm routing:verify
+```
+
+The command prints provider, distance, traffic-aware duration, no-traffic
+duration, traffic delay, and arrival ETA. It never prints the API key or the
+signed request URL. See `TESTING.md` for scenarios A-O, database checks, and
+the manual UI flow.
+
+If a TomTom key was ever shared outside the local environment, regenerate it
+in TomTom Developer Portal and replace it in `.env.local`.

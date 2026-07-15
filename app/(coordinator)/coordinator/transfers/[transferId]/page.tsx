@@ -66,6 +66,20 @@ export default async function CoordinatorTransferDetailPage({
     typeof assignmentMetadata?.marginBeforePickupMinutes === "number"
       ? assignmentMetadata.marginBeforePickupMinutes
       : null;
+  const serviceRouteMetadata =
+    assignmentMetadata?.serviceRoute &&
+    typeof assignmentMetadata.serviceRoute === "object" &&
+    !Array.isArray(assignmentMetadata.serviceRoute)
+      ? assignmentMetadata.serviceRoute
+      : null;
+  const trafficDelaySeconds =
+    typeof serviceRouteMetadata?.trafficDelaySeconds === "number"
+      ? serviceRouteMetadata.trafficDelaySeconds
+      : null;
+  const fallbackReason =
+    typeof serviceRouteMetadata?.fallbackReason === "string"
+      ? serviceRouteMetadata.fallbackReason
+      : null;
   const assignmentScore =
     typeof transfer.assignment_score === "number" &&
     Number.isFinite(transfer.assignment_score)
@@ -289,6 +303,26 @@ export default async function CoordinatorTransferDetailPage({
               </div>
               <div>
                 <dt className="font-medium text-muted">
+                  {t("assignment.routingProvider")}
+                </dt>
+                <dd className="mt-1 text-ink">
+                  {transfer.routing_provider ?? "--"}
+                </dd>
+              </div>
+              <div>
+                <dt className="font-medium text-muted">
+                  {t("assignment.trafficDelay")}
+                </dt>
+                <dd className="mt-1 text-ink">
+                  {trafficDelaySeconds === null
+                    ? "--"
+                    : t("assignment.minutes", {
+                        value: Math.ceil(trafficDelaySeconds / 60)
+                      })}
+                </dd>
+              </div>
+              <div>
+                <dt className="font-medium text-muted">
                   {t("assignment.locationAge")}
                 </dt>
                 <dd className="mt-1 text-ink">
@@ -324,11 +358,18 @@ export default async function CoordinatorTransferDetailPage({
                 </ul>
               </div>
             ) : null}
+            {fallbackReason ? (
+              <p className="rounded-panel border border-amber-200 bg-amber-500/10 px-3 py-2 text-sm font-medium text-warning">
+                {t("assignment.routingFallback")}:{" "}
+                {t(`assignmentReasons.${fallbackReason}`)}
+              </p>
+            ) : null}
           </div>
         ) : null}
         {transfer.reassignment_reason ? (
           <p className="rounded-panel border border-amber-200 bg-amber-500/10 px-3 py-2 text-sm font-medium text-warning">
-            {t("transfer.lastFailure")}: {transfer.reassignment_reason}
+            {t("transfer.lastFailure")}:{" "}
+            {t(`assignmentReasons.${transfer.reassignment_reason}`)}
           </p>
         ) : null}
       </section>

@@ -23,6 +23,8 @@
 - Client transfer requests capture luggage, standard vehicle fit confidence, and optional flight context.
 - Assignment engine applies conservative capacity review and extra safety margin for flight-related pickups.
 - Assignment decisions persist score components, routing estimates, margins and explanation codes.
+- Automatic assignment has deterministic coverage for best-candidate selection, capacity, stale locations, adjacent services, airport buffers, attention-required outcomes, protected assignments, and event isolation.
+- TomTom road routing has a manual smoke-test command that reports traffic-aware and no-traffic duration without exposing the API key.
 - Concurrent automatic requests use an atomic event/driver claim and cannot silently double-book an overlapping driver.
 - Driver can view assigned transfers from `/driver/transfers`.
 - Coordinator can use `/coordinator/operations` as the first operational board.
@@ -102,7 +104,7 @@
 ## Known MVP Limits
 
 - Live map is a provider-ready visual map, not Google Maps SDK yet.
-- Routing and ETA use MVP approximations, not production Google Directions.
+- Routing and ETA use TomTom road and traffic estimates during the pilot. Haversine is an explicit low-confidence fallback only and is disabled by default.
 - Realtime updates refresh pages instead of doing granular local state merging.
 - Driver tracking works while the browser page is open.
 - Flight fields are manually entered; there is no live flight status API yet.
