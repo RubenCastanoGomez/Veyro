@@ -1,10 +1,6 @@
 import "server-only";
 
 import {
-  createHaversineRoutingProvider,
-  createFallbackRoutingProvider,
-  createTomTomRoutingProvider,
-  defaultAssignmentConfig,
   getRequiredVehicleCapacity,
   getCoordinateFailureReason,
   isAutomaticTransferEligible,
@@ -19,9 +15,10 @@ import {
   type PlannedTransfer,
   type RejectedCandidate
 } from "@/lib/assignment-engine";
-import { getServerEnv } from "@/config/env";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { Json } from "@/types/database";
+
+import { getConfiguredRouting } from "./routing-provider-server";
 
 const plannedStatuses = [
   "assigned",
@@ -149,12 +146,8 @@ export async function assignTransferAutomatically({
   transferId: string;
 }): Promise<AutomaticAssignmentOutcome> {
   const admin = createSupabaseAdminClient();
-  const env = getServerEnv();
-  const config = {
-    ...defaultAssignmentConfig,
-    averageKph: env.ROUTING_AVERAGE_SPEED_KMH,
-    urbanFactor: env.ROUTING_URBAN_FACTOR
-  };
+  const configuredRouting = getConfiguredRouting();
+  const { config } = configuredRouting;
   const [
     transferResult,
     locationsResult,
@@ -232,21 +225,7 @@ export async function assignTransferAutomatically({
   let routingProvider;
 
   try {
-    const primaryProvider =
-      env.ROUTING_PROVIDER === "tomtom"
-        ? createTomTomRoutingProvider({
-            apiKey: env.TOMTOM_ROUTING_API_KEY ?? "",
-            baseUrl: env.TOMTOM_ROUTING_API_URL || undefined
-          })
-        : createHaversineRoutingProvider(config);
-    routingProvider =
-      env.ROUTING_FALLBACK_PROVIDER === "haversine" &&
-      primaryProvider.name !== "haversine"
-        ? createFallbackRoutingProvider({
-            fallback: createHaversineRoutingProvider(config),
-            primary: primaryProvider
-          })
-        : primaryProvider;
+    routingProvider = configuredRouting.provider;
   } catch (error) {
     const reason =
       error instanceof RoutingProviderError
@@ -255,7 +234,10 @@ export async function assignTransferAutomatically({
     await markNeedsAttention({
       actorUserId,
       eventId,
-      metadata: { routingProvider: env.ROUTING_PROVIDER, source },
+      metadata: {
+        routingProvider: configuredRouting.configuredProvider,
+        source
+      },
       reason,
       transferId
     });

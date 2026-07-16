@@ -8,6 +8,9 @@ export type InvitationStatus = "pending" | "accepted" | "expired" | "revoked";
 export type EmailDeliveryStatus =
   "pending" | "sent" | "failed" | "not_configured";
 
+export type ClientDriverReadyNotificationStatus =
+  "pending" | "sending" | "sent" | "failed" | "not_configured";
+
 export type EventAccessLinkStatus = "active" | "expired" | "revoked";
 
 export type LocationType =

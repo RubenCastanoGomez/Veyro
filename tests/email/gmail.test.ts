@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   buildClientAccessEmail,
+  buildDriverReadyEmail,
   buildDriverInvitationEmail,
   buildTransferRejectionEmail,
   getEmailSenderIdentity,
@@ -172,5 +173,32 @@ describe("gmail email provider", () => {
     expect(email.text).toContain("No hay conductor disponible");
     expect(email.html).toContain("&lt;script&gt;");
     expect(email.html).not.toContain("<script>");
+  });
+
+  it("renders localized driver-ready notifications without internal metadata", () => {
+    const english = buildDriverReadyEmail({
+      clientName: "Client",
+      locale: "en",
+      pickupAt: "2027-06-18T10:00:00.000Z",
+      pickupName: "Hotel entrance",
+      transferUrl: "https://app.veyro.com/client/transfers/demo"
+    });
+    const spanish = buildDriverReadyEmail({
+      clientName: "Cliente",
+      locale: "es",
+      pickupAt: "2027-06-18T10:00:00.000Z",
+      pickupName: "Entrada del hotel",
+      transferUrl: "https://app.veyro.com/client/transfers/demo"
+    });
+
+    expect(english.subject).toBe("Your driver is ready for pickup");
+    expect(english.text).toContain("Hotel entrance");
+    expect(spanish.subject).toBe("Tu conductor ya está listo para recogerte");
+    expect(spanish.html).toContain("Entrada del hotel");
+    for (const email of [english, spanish]) {
+      expect(email.html).not.toContain("assignment_metadata");
+      expect(email.html).not.toContain("TomTom");
+      expect(email.html).not.toContain("Supabase");
+    }
   });
 });

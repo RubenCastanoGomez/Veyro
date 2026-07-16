@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 
 import { CancelTransferButton } from "@/features/operations/components/cancel-transfer-button";
 import { TransferStatusPill } from "@/features/operations/components/transfer-status-pill";
+import { ClientTransferLiveStatusCard } from "@/features/operations/components/client-transfer-live-status-card";
+import { getClientTransferLiveStatus } from "@/features/operations/client-transfer-live-status-server";
 import { getTransferDetailsContext } from "@/features/operations/queries";
 import { translate } from "@/i18n/dictionaries";
 import { priorityLabel } from "@/i18n/labels";
@@ -36,6 +38,7 @@ export default async function TransferDetailPage({
   }
 
   const transfer = context.transfer;
+  const liveStatus = await getClientTransferLiveStatus(transfer.id);
   const locationById = new Map(
     context.locations.map((location) => [location.id, location])
   );
@@ -102,6 +105,8 @@ export default async function TransferDetailPage({
           ) : null}
         </section>
       ) : null}
+
+      <ClientTransferLiveStatusCard initialStatus={liveStatus} />
 
       <section className="grid gap-4 material-elevated rounded-panel p-4">
         <h3 className="text-base font-semibold text-ink">
@@ -202,7 +207,9 @@ export default async function TransferDetailPage({
         <dl className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <dt className="font-medium text-muted">{t("roles.driver")}</dt>
-            <dd className="mt-1 text-ink">{driver?.user_id ?? "--"}</dd>
+            <dd className="mt-1 text-ink">
+              {driver ? t("client.driverAssigned") : "--"}
+            </dd>
           </div>
           <div>
             <dt className="font-medium text-muted">

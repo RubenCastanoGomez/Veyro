@@ -40,6 +40,10 @@ Current-location storage is optimized to one upserted row per driver and event.
 Historical routes remain intentionally deferred to a separate retention-managed
 model.
 
+Client live transfer status is also implemented: an aggregate 50-metre nearby
+availability count, assigned-driver road ETA, and an idempotent driver-arrival
+notification. Exact locations of unassigned drivers remain private.
+
 ## Phase 5
 
 - Assignment engine.

@@ -1,6 +1,7 @@
 import type {
   AppRole,
   AssignmentType,
+  ClientDriverReadyNotificationStatus,
   DriverStatus,
   EmailDeliveryStatus,
   EventAccessLinkStatus,
@@ -320,6 +321,10 @@ export type Database = {
           client_notification_status: EmailDeliveryStatus | null;
           client_notified_at: string | null;
           client_notification_error: string | null;
+          driver_arrived_at: string | null;
+          client_driver_ready_notification_status: ClientDriverReadyNotificationStatus | null;
+          client_driver_ready_notified_at: string | null;
+          client_driver_ready_notification_error: string | null;
           created_at: string;
           updated_at: string;
         },
@@ -362,6 +367,10 @@ export type Database = {
           client_notification_status?: EmailDeliveryStatus | null;
           client_notified_at?: string | null;
           client_notification_error?: string | null;
+          driver_arrived_at?: string | null;
+          client_driver_ready_notification_status?: ClientDriverReadyNotificationStatus | null;
+          client_driver_ready_notified_at?: string | null;
+          client_driver_ready_notification_error?: string | null;
           created_at?: string;
           updated_at?: string;
         }

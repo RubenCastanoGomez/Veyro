@@ -45,6 +45,7 @@
 - `event_locations` stores formatted address metadata, provider place ids, and `marker_adjusted` while keeping latitude/longitude for maps, ETA, assignment and future navigation.
 - `transfers.assignment_score`, routing fields, and `assignment_metadata` preserve the automatic decision without exposing provider payloads.
 - Automatic assignment is claimed through a service-role-only transaction lock so concurrent requests cannot reserve the same driver for overlapping services.
+- `transfers.driver_arrived_at` records pickup arrival. Dedicated client-ready delivery fields make the email attempt idempotent without exposing driver-location rows.
 
 ## Realtime Publication
 
@@ -64,6 +65,10 @@ The database model keeps driver location data role-scoped:
 - clients do not receive all driver locations
 
 The live map is a coordinator-only UI and does not require additional tables.
+
+Clients receive only an aggregate count calculated by an authenticated server
+service for their own transfer. RLS is not widened: clients still cannot read
+`driver_locations` directly or inspect unassigned drivers.
 
 ## Current Driver Locations
 
@@ -88,6 +93,15 @@ having count(*) > 1;
 ```
 
 ## Migration
+
+Client transfer live status and idempotent pickup-arrival notification are
+added by:
+
+`supabase/migrations/20260716140000_client_transfer_live_status.sql`
+
+The migration adds arrival/delivery metadata and hardens the existing driver
+lifecycle RPC so only the assigned driver with an active event membership can
+mark arrival. A repeated arrival call is a no-op.
 
 The initial schema lives in:
 

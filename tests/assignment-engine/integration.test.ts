@@ -29,7 +29,7 @@ describe("automatic assignment integration", () => {
   });
 
   it("selects traffic-aware TomTom routing only from server configuration", () => {
-    const service = read("src/features/operations/automatic-assignment.ts");
+    const service = read("src/features/operations/routing-provider-server.ts");
     const env = read("src/config/env.ts");
     const example = read(".env.example");
 

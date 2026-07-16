@@ -52,6 +52,14 @@ Location history is deliberately outside the MVP. A future history feature must 
 
 Location visibility stays role-scoped: coordinators can supervise drivers for their events, drivers can write their own location, and clients should only receive information about their assigned driver.
 
+Client live transfer status is assembled server-side. It returns only an
+event/client-scoped aggregate nearby-driver count, the assigned driver's ETA,
+and public transfer state. Nearby availability uses a configurable radius and
+Haversine distance for efficiency; assigned-driver ETA uses the shared
+`RoutingProvider`. Clients never query `driver_locations` directly. The safe
+endpoint refreshes every 30 seconds, while transfer Realtime updates surface
+driver arrival immediately.
+
 ## Assignment Engine
 
 Automatic assignment lives in `src/lib/assignment-engine`. It exposes pure functions for filtering, routing estimates, agenda validation, risk scoring, candidate selection, and chaining. This keeps tests fast and avoids coupling business logic to Supabase or a specific road-routing provider.
@@ -61,6 +69,11 @@ Automatic assignment lives in `src/lib/assignment-engine`. It exposes pure funct
 The current heuristic also considers luggage, capacity review, flight-related pickup buffers, post-drop-off buffers, location age, active services and future services. Capacity review rules are kept in `src/features/operations/capacity.ts` so transfer creation and tests use the same decision. See [ASSIGNMENT_ENGINE.md](./ASSIGNMENT_ENGINE.md).
 
 An unresolved `needs_attention` transfer can be moved atomically to `rejected` only by a coordinator in the active event. The transition stores a controlled reason, a client-facing note, actor, timestamp, and email delivery state. The client UI reads the same transfer row, so rejection remains visible even when SMTP is unavailable.
+
+The existing `driver_arrived` transition records `driver_arrived_at` and
+atomically creates one pending client notification. A conditional delivery
+claim prevents duplicate email on double click; email failure does not roll
+back the operational state, which remains visible through the client UI.
 
 ## Operations Board
 

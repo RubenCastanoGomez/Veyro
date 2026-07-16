@@ -5,6 +5,8 @@ import { GlassCard } from "@/components/ui/glass-card";
 import { MetricCard } from "@/components/ui/metric-card";
 import { StatusPill } from "@/components/ui/status-pill";
 import { TransferStatusPill } from "@/features/operations/components/transfer-status-pill";
+import { ClientTransferLiveStatusCard } from "@/features/operations/components/client-transfer-live-status-card";
+import { getClientTransferLiveStatus } from "@/features/operations/client-transfer-live-status-server";
 import { getClientTransferContext } from "@/features/operations/queries";
 import { getServerDictionary } from "@/i18n/server";
 import { translate } from "@/i18n/dictionaries";
@@ -30,6 +32,9 @@ export default async function ClientDashboardPage() {
     (transfer) => transfer.status === "completed"
   );
   const currentTransfer = activeTransfers[0] ?? null;
+  const liveStatus = currentTransfer
+    ? await getClientTransferLiveStatus(currentTransfer.id)
+    : null;
   const latestTransfer = context.transfers[0] ?? null;
   const locationById = new Map(
     context.locations.map((location) => [location.id, location])
@@ -91,6 +96,10 @@ export default async function ClientDashboardPage() {
           }
         />
       </section>
+
+      {liveStatus ? (
+        <ClientTransferLiveStatusCard initialStatus={liveStatus} />
+      ) : null}
 
       <GlassCard material={latestTransfer ? "prominent" : "elevated"}>
         <div className="flex items-center justify-between gap-3">

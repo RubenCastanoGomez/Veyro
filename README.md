@@ -145,12 +145,14 @@ Phase 3 baseline is implemented:
 - Transfer creation and cancellation are logged in `transfer_events`.
 - Coordinator can supervise event transfers.
 - Coordinator can reject a `needs_attention` transfer with a client-facing reason. The client sees the final state immediately, and Veyro attempts delivery through the configured transactional email provider.
+- Client transfer pages show a safe aggregate count of compatible drivers within the configured nearby radius and a server-calculated ETA for the assigned driver. Driver locations and routing credentials remain private.
 
 Manual operations bridge is implemented:
 
 - Coordinator can manually assign a driver and vehicle from transfer details.
 - Driver dashboard shows current and upcoming assigned services.
 - Driver can confirm, go en route, mark arrival, mark passenger on board, and complete.
+- Marking arrival records the pickup timestamp once, updates the client in Realtime, and sends one Veyro email when delivery is configured.
 - Driver can share browser location while on duty.
 - Coordinator can see driver location freshness and latest coordinates.
 

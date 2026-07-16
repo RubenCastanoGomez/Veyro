@@ -13,7 +13,7 @@ import {
   getEventAccessForUser
 } from "@/features/event-context/server";
 import { getDictionary, translate } from "@/i18n/dictionaries";
-import { isLocale, type Locale } from "@/i18n/config";
+import type { Locale } from "@/i18n/config";
 import { getServerDictionary } from "@/i18n/server";
 import { rejectTransferSchema } from "@/lib/validation/operations";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -25,21 +25,12 @@ import {
   transferRejectionReasonKey,
   type TransferRejectionReason
 } from "./transfer-rejection-shared";
+import { getClientNotificationRecipient } from "./client-notification-recipient";
 
 type Translate = (
   key: string,
   params?: Record<string, string | number>
 ) => string;
-
-function getClientLocale(
-  metadata: Record<string, unknown> | undefined,
-  fallback: Locale
-): Locale {
-  const preferredLocale = metadata?.preferred_locale;
-  return typeof preferredLocale === "string" && isLocale(preferredLocale)
-    ? preferredLocale
-    : fallback;
-}
 
 function revalidateTransferViews(transferId: string) {
   revalidatePath("/coordinator/alerts");
@@ -65,31 +56,23 @@ async function notifyRejectedTransferClient({
   transfer: TransferRow;
 }): Promise<EmailDeliveryResult> {
   const admin = createSupabaseAdminClient();
-  const [clientResult, profileResult, eventResult, locationsResult] =
-    await Promise.all([
-      admin.auth.admin.getUserById(transfer.client_id),
-      admin
-        .from("profiles")
-        .select("full_name")
-        .eq("id", transfer.client_id)
-        .maybeSingle(),
-      admin
-        .from("events")
-        .select("name")
-        .eq("id", transfer.event_id)
-        .maybeSingle(),
-      admin
-        .from("event_locations")
-        .select("id,name")
-        .eq("event_id", transfer.event_id)
-        .in("id", [
-          transfer.origin_location_id,
-          transfer.destination_location_id
-        ])
-    ]);
-  const client = clientResult.data.user;
-
-  if (clientResult.error || !client?.email) {
+  const [client, eventResult, locationsResult] = await Promise.all([
+    getClientNotificationRecipient({
+      clientId: transfer.client_id,
+      fallbackLocale
+    }),
+    admin
+      .from("events")
+      .select("name")
+      .eq("id", transfer.event_id)
+      .maybeSingle(),
+    admin
+      .from("event_locations")
+      .select("id,name")
+      .eq("event_id", transfer.event_id)
+      .in("id", [transfer.origin_location_id, transfer.destination_location_id])
+  ]);
+  if (!client) {
     return {
       error: "Client email is unavailable.",
       provider: "none",
@@ -97,14 +80,14 @@ async function notifyRejectedTransferClient({
     };
   }
 
-  const locale = getClientLocale(client.user_metadata, fallbackLocale);
+  const locale = client.locale;
   const locationById = new Map(
     (locationsResult.data ?? []).map((location) => [location.id, location.name])
   );
   const clientDictionary = getDictionary(locale);
   const clientT = (key: string) => translate(clientDictionary, key);
   const template = buildTransferRejectionEmail({
-    clientName: profileResult.data?.full_name ?? "",
+    clientName: client.fullName,
     destinationName:
       locationById.get(transfer.destination_location_id) ??
       clientT("transfer.unknownLocation"),

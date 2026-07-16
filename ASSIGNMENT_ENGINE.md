@@ -125,6 +125,22 @@ driver queues, and active client lists exclude them. Email failure does not
 roll back the rejection; delivery state remains visible to coordination while
 the client sees the rejection in Veyro.
 
+## Client Live Status
+
+The client-facing nearby count reuses assignment eligibility inputs but returns
+only an aggregate. It filters event membership, active shift, available or
+standby status, incidents, current-location freshness, radius, vehicle state,
+and required capacity. Haversine distance is intentionally used for this fast
+radius check. The assigned driver's ETA is different: it uses the shared
+server-side `RoutingProvider`, including TomTom traffic and the configured
+fallback. Provider names, candidate data, and coordinates are not returned to
+the client.
+
+When the assigned driver moves from `driver_en_route` to `driver_arrived`, the
+lifecycle RPC records the arrival once. The email worker claims the pending
+delivery atomically, so retries or double clicks do not duplicate the client
+notification.
+
 ## Assignment Engine Validation
 
 The focused demonstration suite is in

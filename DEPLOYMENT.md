@@ -20,6 +20,7 @@ supabase/migrations/20260714150000_driver_current_locations.sql
 supabase/migrations/20260714170000_intelligent_transfer_assignment.sql
 supabase/migrations/20260716100000_add_rejected_transfer_status.sql
 supabase/migrations/20260716101000_transfer_rejection_workflow.sql
+supabase/migrations/20260716140000_client_transfer_live_status.sql
 ```
 
 The two rejection migrations must both be applied in order. The first commits
@@ -64,6 +65,7 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
 SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
 NEXT_PUBLIC_APP_URL=http://localhost:3000
 APP_BASE_URL=http://localhost:3000
+CLIENT_NEARBY_DRIVER_RADIUS_KM=0.05
 NEXT_PUBLIC_MAP_TILE_PROVIDER=open
 NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=
 GEOCODING_PROVIDER=photon
@@ -82,6 +84,12 @@ RESEND_API_KEY=
 ```
 
 The service role key must never be exposed in client-side code.
+
+`CLIENT_NEARBY_DRIVER_RADIUS_KM` controls the aggregate nearby-driver count
+shown to clients. The default `0.05` is 50 metres. The calculation runs on the
+server with Haversine distance; it never grants clients access to
+`driver_locations`. Assigned-driver ETA uses the configured RoutingProvider and
+TomTom traffic data when available.
 
 After applying migrations, verify that current driver locations contain no
 duplicates:

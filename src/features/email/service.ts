@@ -534,6 +534,52 @@ export function buildTransferRejectionEmail({
   };
 }
 
+export function buildDriverReadyEmail({
+  clientName,
+  locale,
+  pickupAt,
+  pickupName,
+  transferUrl
+}: {
+  clientName: string;
+  locale: Locale;
+  pickupAt: string;
+  pickupName: string;
+  transferUrl: string;
+}) {
+  const isSpanish = locale === "es";
+  const pickupTime = formatDate(pickupAt, locale);
+  const greeting = clientName.trim()
+    ? isSpanish
+      ? `Hola ${clientName.trim()},`
+      : `Hello ${clientName.trim()},`
+    : isSpanish
+      ? "Hola,"
+      : "Hello,";
+  const subject = isSpanish
+    ? "Tu conductor ya está listo para recogerte"
+    : "Your driver is ready for pickup";
+  const body = isSpanish
+    ? `${greeting} Tu conductor ya ha llegado y está listo para tu transfer. Punto de recogida: ${pickupName}. Hora del transfer: ${pickupTime}. Por favor, acude al punto de recogida cuando estés listo.`
+    : `${greeting} Your driver has arrived and is ready for your transfer. Pickup: ${pickupName}. Transfer time: ${pickupTime}. Please go to the pickup point when you are ready.`;
+  const footer = isSpanish
+    ? "Este aviso pertenece únicamente a tu transfer de Veyro."
+    : "This notification only relates to your Veyro transfer.";
+  const buttonLabel = isSpanish ? "Ver transfer" : "View transfer";
+
+  return {
+    html: renderVeyroEmailLayout({
+      body,
+      buttonLabel,
+      footer,
+      title: subject,
+      url: transferUrl
+    }),
+    subject,
+    text: `${body}\n\n${buttonLabel}: ${transferUrl}\n\n${footer}`
+  };
+}
+
 export function buildEmailTestTemplate({
   appBaseUrl,
   date,

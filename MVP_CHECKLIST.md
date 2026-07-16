@@ -15,6 +15,8 @@
 - Driver standby keeps the shift active and uses a selected standby-compatible location.
 - Driver cannot end shift while assigned to an active transfer.
 - Client can view active transfers, history, assignment status, assigned driver/vehicle, and ETA fields.
+- Client can view a safe nearby-driver count and the current RoutingProvider ETA for the assigned driver without access to driver locations.
+- Driver arrival is idempotent, visible to the client, and triggers one transactional notification attempt.
 - Coordinator can supervise transfers, drivers, alerts, live map, metrics, and incidents.
 - Driver can report an incident from the dashboard.
 - Coordinator can mark incidents as under review, resolved, or dismissed.
@@ -102,6 +104,9 @@
 37. Resend a pending/expired driver invitation and confirm the previous link fails while the new link works.
 38. Revoke a driver invitation and confirm the link can no longer be accepted.
 39. Confirm `/auth/callback` handles Supabase `code` and `token_hash` links without redirecting to `/login?error=callback` for valid links.
+40. Open a client transfer and confirm only an aggregate nearby-driver count is shown; the configured default radius is 50 metres.
+41. Assign a driver with a current location and confirm the client ETA refreshes without exposing the routing provider or coordinates.
+42. Mark arrival twice as the assigned driver and confirm one arrival event and at most one client email are created.
 
 ## Known MVP Limits
 

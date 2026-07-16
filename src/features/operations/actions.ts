@@ -34,6 +34,7 @@ import { translate } from "@/i18n/dictionaries";
 import type { ActionResult } from "./types";
 import { assignTransferAutomatically } from "./automatic-assignment";
 import { requiresTransferCapacityReview } from "./capacity";
+import { markDriverArrivedAtPickupAction } from "./driver-arrival";
 
 const activeDriverTransferStatuses = [
   "assigned",
@@ -1810,6 +1811,12 @@ export async function driverUpdateTransferStatusAction(
       ),
       status: "error"
     };
+  }
+
+  if (parsed.data.nextStatus === "driver_arrived") {
+    return markDriverArrivedAtPickupAction({
+      transferId: parsed.data.transferId
+    });
   }
 
   const supabase = await createSupabaseServerClient();
