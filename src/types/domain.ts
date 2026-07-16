@@ -45,6 +45,7 @@ export type TransferStatus =
   | "in_progress"
   | "completed"
   | "cancelled"
+  | "rejected"
   | "needs_attention"
   | "no_show";
 
@@ -70,6 +71,7 @@ export type TransferEventType =
   | "passenger_on_board"
   | "transfer_completed"
   | "transfer_cancelled"
+  | "transfer_rejected"
   | "transfer_reassigned"
   | "assignment_failed"
   | "coordinator_intervention";

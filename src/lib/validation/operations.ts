@@ -292,6 +292,25 @@ export const cancelTransferSchema = z.object({
   transferId: z.string().uuid()
 });
 
+export const transferRejectionReasonSchema = z.enum([
+  "no_available_driver",
+  "no_vehicle_capacity",
+  "cannot_reach_pickup_in_time",
+  "invalid_route_details",
+  "operational_conflict",
+  "other"
+]);
+
+export const rejectTransferSchema = z.object({
+  note: z
+    .string()
+    .trim()
+    .min(3, "validation.rejectionNoteRequired")
+    .max(1000, "validation.rejectionNoteTooLong"),
+  reason: transferRejectionReasonSchema,
+  transferId: z.string().uuid()
+});
+
 export const manualTransferAssignmentSchema = z.object({
   driverId: z.string().uuid("validation.selectDriver"),
   eventId: z.string().uuid(),

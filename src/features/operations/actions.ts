@@ -1640,7 +1640,9 @@ export async function manualAssignTransferAction(
   }
 
   if (
-    ["completed", "cancelled", "no_show"].includes(transferResult.data.status)
+    ["completed", "cancelled", "rejected", "no_show"].includes(
+      transferResult.data.status
+    )
   ) {
     return {
       message: t("actions.transferCannotAssign"),

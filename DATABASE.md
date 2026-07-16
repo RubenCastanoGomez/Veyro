@@ -123,6 +123,17 @@ This migration adds assignment explanation/routing fields and the
 service role and atomically revalidates the transfer, driver membership, shift,
 incident, vehicle capacity, and overlapping schedule.
 
+Coordinator rejection storage and transition rules live in:
+
+`supabase/migrations/20260716100000_add_rejected_transfer_status.sql`
+
+`supabase/migrations/20260716101000_transfer_rejection_workflow.sql`
+
+These migrations add the terminal `rejected` state, rejection actor/reason/note,
+client email delivery state, an atomic `reject_attention_transfer` RPC, and a
+stricter client cancellation policy. Only `needs_attention` can transition to
+`rejected` through this flow.
+
 Operational capacity, flight, and standby fields live in:
 
 `supabase/migrations/20260630110000_transfer_capacity_flight_standby.sql`

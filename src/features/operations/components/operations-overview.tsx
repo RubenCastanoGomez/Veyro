@@ -68,7 +68,9 @@ function transferTone(status: TransferStatus) {
     return "ok" as const;
   }
 
-  if (["needs_attention", "no_show", "cancelled"].includes(status)) {
+  if (
+    ["needs_attention", "no_show", "cancelled", "rejected"].includes(status)
+  ) {
     return "danger" as const;
   }
 

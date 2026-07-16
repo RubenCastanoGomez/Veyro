@@ -73,6 +73,36 @@ export default async function TransferDetailPage({
         </Link>
       </section>
 
+      {transfer.status === "rejected" ? (
+        <section className="grid gap-3 rounded-panel border border-danger/30 bg-rose-500/10 p-4">
+          <h3 className="text-base font-semibold text-danger">
+            {t("transfer.requestCouldNotBeAccepted")}
+          </h3>
+          <p className="text-sm leading-6 text-ink">
+            <span className="font-semibold">
+              {t("transfer.rejectionReason")}:
+            </span>{" "}
+            {transfer.rejection_reason
+              ? t(`transfer.rejectionReasons.${transfer.rejection_reason}`)
+              : "--"}
+          </p>
+          {transfer.rejection_note ? (
+            <p className="whitespace-pre-wrap text-sm leading-6 text-ink">
+              {transfer.rejection_note}
+            </p>
+          ) : null}
+          <p className="text-sm text-muted">
+            {t("transfer.contactCoordination")}
+          </p>
+          {transfer.rejected_at ? (
+            <p className="text-xs text-muted">
+              {t("transfer.rejectedAt")}:{" "}
+              {formatDateTime(transfer.rejected_at, locale)}
+            </p>
+          ) : null}
+        </section>
+      ) : null}
+
       <section className="grid gap-4 material-elevated rounded-panel p-4">
         <h3 className="text-base font-semibold text-ink">
           {t("transfer.route")}

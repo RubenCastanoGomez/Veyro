@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildClientAccessEmail,
   buildDriverInvitationEmail,
+  buildTransferRejectionEmail,
   getEmailSenderIdentity,
   renderVeyroEmailLayout
 } from "@/features/email/service";
@@ -130,5 +131,46 @@ describe("gmail email provider", () => {
     expect(html).toContain("Veyro");
     expect(html).toContain("https://app.veyro.com");
     expect(html).not.toContain("Supabase");
+  });
+
+  it("renders an English transfer rejection without internal metadata", () => {
+    const email = buildTransferRejectionEmail({
+      clientName: "Client",
+      destinationName: "Venue",
+      eventName: "Mallorca ATP",
+      locale: "en",
+      note: "No safe vehicle is available.",
+      originName: "Hotel",
+      pickupAt: "2027-06-18T10:00:00.000Z",
+      reason: "No available driver",
+      transferUrl: "https://app.veyro.com/client/transfers/demo"
+    });
+
+    expect(email.subject).toBe("Your transfer request could not be accepted");
+    expect(email.text).toContain("No available driver");
+    expect(email.html).toContain("Mallorca ATP");
+    expect(email.html).not.toContain("assignment_metadata");
+    expect(email.html).not.toContain("Supabase");
+  });
+
+  it("renders and escapes the Spanish transfer rejection", () => {
+    const email = buildTransferRejectionEmail({
+      clientName: "Cliente <script>alert(1)</script>",
+      destinationName: "Recinto",
+      eventName: "Evento",
+      locale: "es",
+      note: "Contacta con coordinación.",
+      originName: "Hotel",
+      pickupAt: "2027-06-18T10:00:00.000Z",
+      reason: "No hay conductor disponible",
+      transferUrl: "https://app.veyro.com/client/transfers/demo"
+    });
+
+    expect(email.subject).toBe(
+      "Tu solicitud de transfer no ha podido ser aceptada"
+    );
+    expect(email.text).toContain("No hay conductor disponible");
+    expect(email.html).toContain("&lt;script&gt;");
+    expect(email.html).not.toContain("<script>");
   });
 });

@@ -18,7 +18,9 @@ export default async function ClientActiveTransferPage() {
   const context = await getClientTransferContext();
   const activeTransfers = context.transfers.filter(
     (transfer) =>
-      !["completed", "cancelled", "no_show"].includes(transfer.status)
+      !["completed", "cancelled", "rejected", "no_show"].includes(
+        transfer.status
+      )
   );
   const locationById = new Map(
     context.locations.map((location) => [location.id, location])

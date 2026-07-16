@@ -144,6 +144,7 @@ Phase 3 baseline is implemented:
 - Client can inspect active transfers and history.
 - Transfer creation and cancellation are logged in `transfer_events`.
 - Coordinator can supervise event transfers.
+- Coordinator can reject a `needs_attention` transfer with a client-facing reason. The client sees the final state immediately, and Veyro attempts delivery through the configured transactional email provider.
 
 Manual operations bridge is implemented:
 
@@ -164,6 +165,7 @@ Automatic assignment engine is implemented:
 - `src/lib/assignment-engine`
 - A new client transfer is evaluated immediately; it becomes `assigned` or `needs_attention`.
 - Coordinator can rerun automatic assignment or use the existing manual override.
+- Rejected transfers are terminal and excluded from automatic/manual assignment and active driver surfaces.
 - Active event membership, shift, incidents, vehicle capacity, current location, previous service and next service are validated.
 - TomTom routing uses the road network and traffic-aware travel times, persisting ETA, distance, traffic delay, score components and explanation metadata. Haversine remains an explicit offline fallback only.
 - The final driver/vehicle claim is atomic and protected against concurrent double booking.

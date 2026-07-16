@@ -18,7 +18,13 @@ supabase/migrations/20260702130000_auth_phase_hardening.sql
 supabase/migrations/20260703110000_location_geocoding_metadata.sql
 supabase/migrations/20260714150000_driver_current_locations.sql
 supabase/migrations/20260714170000_intelligent_transfer_assignment.sql
+supabase/migrations/20260716100000_add_rejected_transfer_status.sql
+supabase/migrations/20260716101000_transfer_rejection_workflow.sql
 ```
+
+The two rejection migrations must both be applied in order. The first commits
+the PostgreSQL enum values; the second adds metadata, RLS hardening, and the
+atomic coordinator-only rejection RPC.
 
 6. In Supabase Auth, enable email/password sign-in, email confirmation, and password recovery.
 7. In Supabase Auth, enable Custom SMTP and copy the Veyro email templates from `supabase/email-templates/`. See [SUPABASE_AUTH_EMAIL_SETUP.md](./SUPABASE_AUTH_EMAIL_SETUP.md).

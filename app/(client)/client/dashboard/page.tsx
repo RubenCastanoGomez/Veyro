@@ -22,12 +22,15 @@ export default async function ClientDashboardPage() {
   const context = await getClientTransferContext();
   const activeTransfers = context.transfers.filter(
     (transfer) =>
-      !["completed", "cancelled", "no_show"].includes(transfer.status)
+      !["completed", "cancelled", "rejected", "no_show"].includes(
+        transfer.status
+      )
   );
   const completedTransfers = context.transfers.filter(
     (transfer) => transfer.status === "completed"
   );
   const currentTransfer = activeTransfers[0] ?? null;
+  const latestTransfer = context.transfers[0] ?? null;
   const locationById = new Map(
     context.locations.map((location) => [location.id, location])
   );
@@ -89,23 +92,23 @@ export default async function ClientDashboardPage() {
         />
       </section>
 
-      <GlassCard material={currentTransfer ? "prominent" : "elevated"}>
+      <GlassCard material={latestTransfer ? "prominent" : "elevated"}>
         <div className="flex items-center justify-between gap-3">
           <h3 className="text-base font-semibold text-ink">
             {t("client.latestRequest")}
           </h3>
-          {currentTransfer ? (
-            <TransferStatusPill status={currentTransfer.status} />
+          {latestTransfer ? (
+            <TransferStatusPill status={latestTransfer.status} />
           ) : null}
         </div>
-        {currentTransfer ? (
+        {latestTransfer ? (
           <div className="mt-4 grid gap-3 text-sm sm:grid-cols-3">
             <div>
               <p className="font-medium text-muted">
                 {t("operations.passenger")}
               </p>
               <p className="mt-1 text-ink">
-                {currentTransfer.passenger_reference}
+                {latestTransfer.passenger_reference}
               </p>
             </div>
             <div>
@@ -113,16 +116,16 @@ export default async function ClientDashboardPage() {
                 {t("operations.pickupTime")}
               </p>
               <p className="mt-1 text-ink">
-                {formatDateTime(currentTransfer.requested_pickup_at, locale)}
+                {formatDateTime(latestTransfer.requested_pickup_at, locale)}
               </p>
             </div>
             <div>
               <p className="font-medium text-muted">{t("transfer.route")}</p>
               <p className="mt-1 text-ink">
-                {locationById.get(currentTransfer.origin_location_id)?.name ??
+                {locationById.get(latestTransfer.origin_location_id)?.name ??
                   "--"}{" "}
                 →{" "}
-                {locationById.get(currentTransfer.destination_location_id)
+                {locationById.get(latestTransfer.destination_location_id)
                   ?.name ?? "--"}
               </p>
             </div>
@@ -131,29 +134,39 @@ export default async function ClientDashboardPage() {
                 {t("transfer.passengers")} / {t("transfer.luggage")}
               </p>
               <p className="mt-1 text-ink">
-                {currentTransfer.passenger_count}{" "}
+                {latestTransfer.passenger_count}{" "}
                 {t("operations.passengersShort")} ·{" "}
-                {currentTransfer.luggage_count} {t("operations.bags")}
+                {latestTransfer.luggage_count} {t("operations.bags")}
               </p>
             </div>
-            {currentTransfer.is_flight_related ? (
+            {latestTransfer.is_flight_related ? (
               <div>
                 <p className="font-medium text-muted">
                   {t("operations.flight")}
                 </p>
                 <p className="mt-1 text-ink">
-                  {currentTransfer.flight_number ?? "--"}
+                  {latestTransfer.flight_number ?? "--"}
                 </p>
               </div>
             ) : null}
             <div>
               <Link
                 className="font-medium text-action"
-                href={`/client/transfers/${currentTransfer.id}`}
+                href={`/client/transfers/${latestTransfer.id}`}
               >
                 {t("common.details")}
               </Link>
             </div>
+            {latestTransfer.status === "rejected" ? (
+              <div className="rounded-panel border border-danger/30 bg-rose-500/10 p-3 sm:col-span-3">
+                <p className="font-semibold text-danger">
+                  {t("transfer.requestCouldNotBeAccepted")}
+                </p>
+                <p className="mt-1 text-muted">
+                  {t("transfer.contactCoordination")}
+                </p>
+              </div>
+            ) : null}
           </div>
         ) : (
           <p className="mt-3 text-sm text-muted">

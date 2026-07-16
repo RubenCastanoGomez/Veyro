@@ -14,7 +14,12 @@ import type {
   RoutingProvider
 } from "./types";
 
-const finishedTransferStatuses = new Set(["completed", "cancelled", "no_show"]);
+const finishedTransferStatuses = new Set([
+  "completed",
+  "cancelled",
+  "rejected",
+  "no_show"
+]);
 
 function addMinutes(date: Date, minutes: number): Date {
   return new Date(date.getTime() + minutes * 60 * 1000);

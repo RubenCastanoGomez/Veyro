@@ -134,7 +134,7 @@ export default async function DriverTransfersPage() {
     ["requested", "assigning"].includes(transfer.status)
   );
   const completed = transfers.filter((transfer) =>
-    ["completed", "cancelled", "no_show"].includes(transfer.status)
+    ["completed", "cancelled", "rejected", "no_show"].includes(transfer.status)
   );
 
   return (

@@ -60,6 +60,8 @@ Automatic assignment lives in `src/lib/assignment-engine`. It exposes pure funct
 
 The current heuristic also considers luggage, capacity review, flight-related pickup buffers, post-drop-off buffers, location age, active services and future services. Capacity review rules are kept in `src/features/operations/capacity.ts` so transfer creation and tests use the same decision. See [ASSIGNMENT_ENGINE.md](./ASSIGNMENT_ENGINE.md).
 
+An unresolved `needs_attention` transfer can be moved atomically to `rejected` only by a coordinator in the active event. The transition stores a controlled reason, a client-facing note, actor, timestamp, and email delivery state. The client UI reads the same transfer row, so rejection remains visible even when SMTP is unavailable.
+
 ## Operations Board
 
 The coordinator operations board lives at `/coordinator/operations` and renders through `src/features/operations/components/operations-overview.tsx`. It is deliberately separated from the page route so the final spreadsheet-inspired layout can be adjusted later without changing data fetching or guards.

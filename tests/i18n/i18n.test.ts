@@ -24,6 +24,8 @@ describe("internationalization", () => {
     expect(translate(getDictionary("es"), "status.needs_attention")).toBe(
       "Requiere atención"
     );
+    expect(translate(getDictionary("en"), "status.rejected")).toBe("Rejected");
+    expect(translate(getDictionary("es"), "status.rejected")).toBe("Rechazado");
     expect(translate(getDictionary("en"), "map.tracking")).toBe("Tracking");
     expect(translate(getDictionary("es"), "map.type.satellite")).toBe(
       "Satélite"

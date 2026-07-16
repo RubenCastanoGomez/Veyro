@@ -53,7 +53,9 @@ export function ManualTransferAssignmentForm({
   const canAssign =
     availableDrivers.length > 0 &&
     compatibleVehicles.length > 0 &&
-    !["completed", "cancelled", "no_show"].includes(transfer.status);
+    !["completed", "cancelled", "rejected", "no_show"].includes(
+      transfer.status
+    );
 
   return (
     <form

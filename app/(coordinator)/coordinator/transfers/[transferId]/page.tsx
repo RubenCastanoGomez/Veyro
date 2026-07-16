@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { AutoAssignTransferButton } from "@/features/operations/components/auto-assign-transfer-button";
 import { ManualTransferAssignmentForm } from "@/features/operations/components/manual-transfer-assignment-form";
+import { RejectTransferButton } from "@/features/operations/components/reject-transfer-button";
 import { TransferStatusPill } from "@/features/operations/components/transfer-status-pill";
 import { getTransferDetailsContext } from "@/features/operations/queries";
 import { translate } from "@/i18n/dictionaries";
@@ -95,6 +96,10 @@ export default async function CoordinatorTransferDetailPage({
     Number.isFinite(transfer.routing_duration_seconds)
       ? transfer.routing_duration_seconds
       : null;
+  const originName =
+    locationById.get(transfer.origin_location_id)?.name ?? "--";
+  const destinationName =
+    locationById.get(transfer.destination_location_id)?.name ?? "--";
 
   return (
     <div className="grid gap-6">
@@ -123,17 +128,13 @@ export default async function CoordinatorTransferDetailPage({
         <dl className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <dt className="font-medium text-muted">{t("operations.origin")}</dt>
-            <dd className="mt-1 text-ink">
-              {locationById.get(transfer.origin_location_id)?.name ?? "--"}
-            </dd>
+            <dd className="mt-1 text-ink">{originName}</dd>
           </div>
           <div>
             <dt className="font-medium text-muted">
               {t("operations.destination")}
             </dt>
-            <dd className="mt-1 text-ink">
-              {locationById.get(transfer.destination_location_id)?.name ?? "--"}
-            </dd>
+            <dd className="mt-1 text-ink">{destinationName}</dd>
           </div>
           <div>
             <dt className="font-medium text-muted">
@@ -373,6 +374,77 @@ export default async function CoordinatorTransferDetailPage({
           </p>
         ) : null}
       </section>
+
+      {transfer.status === "needs_attention" ? (
+        <section className="grid gap-3 material-elevated rounded-panel border border-danger/25 p-4">
+          <div>
+            <h3 className="text-base font-semibold text-ink">
+              {t("transfer.rejectThisTransfer")}
+            </h3>
+            <p className="mt-1 text-sm text-muted">
+              {t("transfer.rejectDescription")}
+            </p>
+          </div>
+          <RejectTransferButton
+            attentionReason={
+              transfer.reassignment_reason
+                ? t(`assignmentReasons.${transfer.reassignment_reason}`)
+                : null
+            }
+            destinationName={destinationName}
+            originName={originName}
+            passengerReference={transfer.passenger_reference}
+            pickupLabel={formatDateTime(transfer.requested_pickup_at, locale)}
+            transferId={transfer.id}
+          />
+        </section>
+      ) : null}
+
+      {transfer.status === "rejected" ? (
+        <section className="grid gap-3 rounded-panel border border-danger/30 bg-rose-500/10 p-4">
+          <h3 className="text-base font-semibold text-danger">
+            {t("transfer.transferRejected")}
+          </h3>
+          <dl className="grid gap-3 text-sm sm:grid-cols-2">
+            <div>
+              <dt className="font-medium text-muted">
+                {t("transfer.rejectionReason")}
+              </dt>
+              <dd className="mt-1 text-ink">
+                {transfer.rejection_reason
+                  ? t(`transfer.rejectionReasons.${transfer.rejection_reason}`)
+                  : "--"}
+              </dd>
+            </div>
+            <div>
+              <dt className="font-medium text-muted">
+                {t("transfer.rejectedAt")}
+              </dt>
+              <dd className="mt-1 text-ink">
+                {formatDateTime(transfer.rejected_at, locale)}
+              </dd>
+            </div>
+            <div className="sm:col-span-2">
+              <dt className="font-medium text-muted">
+                {t("transfer.rejectionNote")}
+              </dt>
+              <dd className="mt-1 whitespace-pre-wrap text-ink">
+                {transfer.rejection_note ?? "--"}
+              </dd>
+            </div>
+            <div>
+              <dt className="font-medium text-muted">
+                {t("transfer.clientNotification")}
+              </dt>
+              <dd className="mt-1 text-ink">
+                {transfer.client_notification_status === "sent"
+                  ? t("transfer.clientNotified")
+                  : t("transfer.clientNotificationPending")}
+              </dd>
+            </div>
+          </dl>
+        </section>
+      ) : null}
 
       <ManualTransferAssignmentForm
         drivers={context.drivers}

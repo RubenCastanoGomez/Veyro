@@ -313,6 +313,13 @@ export type Database = {
           routing_provider: string | null;
           routing_distance_meters: number | null;
           routing_duration_seconds: number | null;
+          rejection_reason: string | null;
+          rejection_note: string | null;
+          rejected_at: string | null;
+          rejected_by: string | null;
+          client_notification_status: EmailDeliveryStatus | null;
+          client_notified_at: string | null;
+          client_notification_error: string | null;
           created_at: string;
           updated_at: string;
         },
@@ -348,6 +355,13 @@ export type Database = {
           routing_provider?: string | null;
           routing_distance_meters?: number | null;
           routing_duration_seconds?: number | null;
+          rejection_reason?: string | null;
+          rejection_note?: string | null;
+          rejected_at?: string | null;
+          rejected_by?: string | null;
+          client_notification_status?: EmailDeliveryStatus | null;
+          client_notified_at?: string | null;
+          client_notification_error?: string | null;
           created_at?: string;
           updated_at?: string;
         }
@@ -541,6 +555,15 @@ export type Database = {
       };
       driver_update_transfer_status: {
         Args: { target_transfer_id: string; next_status: TransferStatus };
+        Returns: Database["public"]["Tables"]["transfers"]["Row"];
+      };
+      reject_attention_transfer: {
+        Args: {
+          target_transfer_id: string;
+          target_event_id: string;
+          target_rejection_reason: string;
+          target_rejection_note: string;
+        };
         Returns: Database["public"]["Tables"]["transfers"]["Row"];
       };
       claim_automatic_transfer_assignment: {

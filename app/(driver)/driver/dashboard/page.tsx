@@ -83,7 +83,9 @@ export default async function DriverDashboardPage() {
 
   const activeTransfers = transfers.filter(
     (transfer) =>
-      !["completed", "cancelled", "no_show"].includes(transfer.status)
+      !["completed", "cancelled", "rejected", "no_show"].includes(
+        transfer.status
+      )
   );
   const currentTransfer = activeTransfers[0] ?? null;
   const upcomingTransfers = activeTransfers.slice(1);

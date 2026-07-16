@@ -8,6 +8,7 @@
 - Client transfer creation immediately runs automatic assignment and ends in `assigned` or `needs_attention`.
 - Coordinator can manually assign a transfer.
 - Coordinator can trigger automatic assignment.
+- Coordinator can reject only `needs_attention` transfers, record a client-facing reason, and notify the client through email or persistent UI fallback.
 - Assignment engine filters drivers, vehicles, capacity, incidents, location freshness, and schedule conflicts.
 - Assignment engine prioritizes simple chained services when a previous drop-off is near the next pickup.
 - Driver can start shift, go standby, share location, confirm service, advance service states, and complete.
@@ -26,6 +27,7 @@
 - Automatic assignment has deterministic coverage for best-candidate selection, capacity, stale locations, adjacent services, airport buffers, attention-required outcomes, protected assignments, and event isolation.
 - TomTom road routing has a manual smoke-test command that reports traffic-aware and no-traffic duration without exposing the API key.
 - Concurrent automatic requests use an atomic event/driver claim and cannot silently double-book an overlapping driver.
+- Rejected transfers are terminal and excluded from automatic assignment, manual assignment, and active transfer lists.
 - Driver can view assigned transfers from `/driver/transfers`.
 - Coordinator can use `/coordinator/operations` as the first operational board.
 

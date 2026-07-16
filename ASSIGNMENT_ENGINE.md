@@ -119,7 +119,11 @@ ranked candidate. If none can be claimed, the transfer becomes
 No viable candidate is not a silent failure. Veyro records a failed
 `transfer_assignment_attempts` row, an `assignment_failed` transfer event, the
 rejection summary, and a translatable failure reason. The coordinator can then
-use the existing manual assignment controls.
+use manual assignment controls or reject the request with a client-facing
+reason. Rejected transfers are terminal: automatic retry, manual assignment,
+driver queues, and active client lists exclude them. Email failure does not
+roll back the rejection; delivery state remains visible to coordination while
+the client sees the rejection in Veyro.
 
 ## Assignment Engine Validation
 

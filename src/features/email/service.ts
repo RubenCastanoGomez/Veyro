@@ -480,6 +480,60 @@ export function buildClientAccessEmail({
   };
 }
 
+export function buildTransferRejectionEmail({
+  clientName,
+  destinationName,
+  eventName,
+  locale,
+  note,
+  originName,
+  pickupAt,
+  reason,
+  transferUrl
+}: {
+  clientName: string;
+  destinationName: string;
+  eventName: string;
+  locale: Locale;
+  note: string;
+  originName: string;
+  pickupAt: string;
+  reason: string;
+  transferUrl: string;
+}) {
+  const isSpanish = locale === "es";
+  const pickup = formatDate(pickupAt, locale);
+  const greeting = clientName.trim()
+    ? isSpanish
+      ? `Hola ${clientName.trim()},`
+      : `Hello ${clientName.trim()},`
+    : isSpanish
+      ? "Hola,"
+      : "Hello,";
+  const subject = isSpanish
+    ? "Tu solicitud de transfer no ha podido ser aceptada"
+    : "Your transfer request could not be accepted";
+  const body = isSpanish
+    ? `${greeting} Lo sentimos, pero tu solicitud para ${eventName}, prevista el ${pickup} desde ${originName} hasta ${destinationName}, no ha podido ser aceptada. Motivo: ${reason}. ${note}`
+    : `${greeting} We are sorry, but your request for ${eventName}, scheduled for ${pickup} from ${originName} to ${destinationName}, could not be accepted. Reason: ${reason}. ${note}`;
+  const footer = isSpanish
+    ? "Si necesitas ayuda, contacta con el equipo de coordinación del evento."
+    : "If you need help, please contact the event coordination team.";
+  const buttonLabel = isSpanish ? "Ver solicitud" : "View request";
+
+  return {
+    html: renderVeyroEmailLayout({
+      body,
+      buttonLabel,
+      footer,
+      title: subject,
+      url: transferUrl
+    }),
+    subject,
+    text: `${body}\n\n${buttonLabel}: ${transferUrl}\n\n${footer}`
+  };
+}
+
 export function buildEmailTestTemplate({
   appBaseUrl,
   date,

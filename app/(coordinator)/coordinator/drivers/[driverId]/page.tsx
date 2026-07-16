@@ -54,7 +54,9 @@ export default async function CoordinatorDriverDetailsPage({
     : null;
   const activeTransfers = context.transfers.filter(
     (transfer) =>
-      !["completed", "cancelled", "no_show"].includes(transfer.status)
+      !["completed", "cancelled", "rejected", "no_show"].includes(
+        transfer.status
+      )
   );
   const completedTransfers = context.transfers.filter(
     (transfer) => transfer.status === "completed"

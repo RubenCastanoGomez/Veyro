@@ -14,7 +14,7 @@ export function TransferStatusPill({ status }: TransferStatusPillProps) {
   const tone =
     status === "completed"
       ? "ok"
-      : status === "cancelled" || status === "needs_attention"
+      : ["cancelled", "rejected", "needs_attention"].includes(status)
         ? "danger"
         : status === "requested" || status === "assigning"
           ? "warning"
