@@ -50,7 +50,10 @@ The MVP uses browser geolocation from the driver dashboard. While sharing is act
 
 Location history is deliberately outside the MVP. A future history feature must use a separate retention-managed table instead of changing the current-location contract.
 
-Location visibility stays role-scoped: coordinators can supervise drivers for their events, drivers can write their own location, and clients should only receive information about their assigned driver.
+Location visibility stays role-scoped: coordinators can supervise drivers for
+their events, drivers can write their own location, and clients receive only a
+safe aggregate plus calculated assigned-driver status/ETA. Clients do not read
+`driver_locations` directly or receive exact unassigned-driver coordinates.
 
 Client live transfer status is assembled server-side. It returns only an
 event/client-scoped aggregate nearby-driver count, the assigned driver's ETA,
@@ -105,7 +108,12 @@ The coordinator Live Map uses:
 
 The current provider uses public web tiles and supports standard, satellite, hybrid and terrain layers. A future Google Maps implementation can replace the provider without changing assignment or database logic.
 
-Assignment ETA and distance use TomTom road routing when configured. Existing visual route overlays remain lightweight approximations until road geometry is added separately.
+Assignment ETA and distance use TomTom road routing when configured. The Live
+Map selected-driver overlay also uses protected TomTom route geometry. It
+targets pickup before arrival and drop-off after pickup, keeps only one selected
+route visible, and caches unchanged requests briefly to avoid unnecessary API
+calls. Geometry requests require coordinator access to the active event and are
+rate-limited server-side.
 
 ## Location Geocoding
 
@@ -166,6 +174,19 @@ Supabase Auth remains the identity provider. Veyro separates account creation fr
 - Email sending is isolated in `src/features/email/service.ts` so the MVP can run in no-provider mode, Gmail SMTP pilot mode, or Resend without changing business flows.
 
 See [AUTHENTICATION.md](./AUTHENTICATION.md), [REGISTRATION_FLOW.md](./REGISTRATION_FLOW.md), [INVITATION_SYSTEM.md](./INVITATION_SYSTEM.md), and [EMAIL_DELIVERY.md](./EMAIL_DELIVERY.md).
+
+## Email And Notification Boundary
+
+Operational email is isolated in `src/features/email/service.ts`. Invitation,
+rejection, and driver-ready workflows build typed English/Spanish HTML and text
+templates, then call the configured provider. Business state is committed
+before delivery where appropriate; a failed or disabled provider leaves a
+durable UI/manual fallback rather than rolling back the operation.
+
+Supabase Auth continues to generate and validate verification/recovery tokens.
+Its Custom SMTP, Veyro templates, and redirect URLs are configured externally
+in the Supabase Dashboard. SMTP, service-role, and routing secrets are
+server-only.
 
 ## Design System
 

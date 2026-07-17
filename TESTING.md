@@ -1,45 +1,98 @@
-# Testing
+# Testing Veyro
 
-## Assignment Engine Validation
+## Validation Layers
 
-Automatic assignment has two complementary validation layers:
+Veyro uses four complementary forms of evidence:
 
-- deterministic Vitest scenarios with mocked routing;
-- a deliberate local TomTom smoke test and UI/database verification against
-  demo data.
+1. Deterministic automated tests for business rules, security contracts, and
+   configuration.
+2. TypeScript, ESLint, and Prettier checks.
+3. A production Webpack build.
+4. Manual integrated QA across roles, external providers, browsers, and devices.
 
-CI tests never call TomTom or require a real API key.
+Passing automated checks does not automatically mark a manual row as passed.
+The authoritative device/workflow matrix is
+[FINAL_TEST_PLAN.md](./FINAL_TEST_PLAN.md).
 
-### Deterministic Scenarios
+## Full Technical Validation
 
-Run:
+Run from the repository root:
+
+```bash
+CI=true pnpm exec vitest run
+CI=true pnpm exec tsc --noEmit
+CI=true pnpm exec eslint . --max-warnings=0
+CI=true pnpm exec prettier --check .
+CI=true pnpm exec next build --webpack
+```
+
+All five commands must exit successfully before a validated commit. The
+Webpack command is the required build evidence in restricted environments where
+Turbopack cannot create its internal process/port.
+
+Focused suites can accelerate investigation but do not replace the final full
+run:
 
 ```bash
 CI=true pnpm exec vitest run tests/assignment-engine
+CI=true pnpm exec vitest run tests/auth
+CI=true pnpm exec vitest run tests/geocoding
+CI=true pnpm exec vitest run tests/operations
 ```
 
-The suite covers:
+Automated tests use provider/email mocks. They must not send real email or call
+TomTom/Photon/Google/Nominatim.
 
-- A: the closest viable free driver wins;
-- B: insufficient vehicle capacity rejects a nearby driver;
-- C: a location older than the freshness limit is rejected;
-- D: an active transfer can be chained after its drop-off and 10-minute buffer;
-- E: an active transfer that cannot reach the pickup in time is rejected;
-- F: a compatible future transfer remains protected;
-- G: a future schedule conflict rejects the candidate;
-- H: airport transfers use the larger pickup buffer and retain flight context;
-- I: no viable driver produces `needs_attention` with rejection reasons;
-- J: missing pickup or drop-off coordinates stop before routing;
-- K: manual assignments are not overwritten;
-- L: completed, cancelled, and otherwise closed transfers are untouched;
-- M: driver, vehicle, location, and schedule data remain scoped by `event_id`;
-- N: a real TomTom route is exercised only through the manual command below;
-- O: Haversine fallback records low confidence and a sanitized reason, while a
-  disabled fallback produces `routing_unavailable`/provider attention.
+## Local Application Test
 
-### Real TomTom Smoke Test
+Start the app:
 
-Configure only `.env.local`:
+```bash
+pnpm dev
+```
+
+Open:
+
+```text
+http://localhost:3000/login
+```
+
+Use a local/demo Supabase project with all migrations applied. Run
+`pnpm seed:demo` only when the configured project is safe for demo data.
+
+### Another Device On The Same Network
+
+Run Next on a network-reachable interface when necessary, determine the current
+local IP without committing it, and open:
+
+```text
+http://<LOCAL_IP>:3000/login
+```
+
+Both devices must be on a network that permits peer access. Firewall, VPN,
+guest Wi-Fi isolation, and Next development-origin controls can block access.
+Never assume or document one fixed IP.
+
+## Final Manual QA
+
+Execute [FINAL_TEST_PLAN.md](./FINAL_TEST_PLAN.md) in a dedicated demo/test
+environment.
+
+- Leave every row `Pending` until executed.
+- Record date, tester, browser/device, and sanitized evidence.
+- Use `Failed` for reproducible product defects.
+- Use `Blocked` only for an identified external/environment dependency.
+- Re-run affected workflows after a fix.
+- Re-run all technical validation commands after the final change.
+
+Minimum device coverage includes 390 px mobile, current iPhone/Android,
+tablet, 13-inch laptop, 1440 px desktop, and 1920 px desktop. Email/Auth
+callbacks should also be opened in a second browser or private window.
+
+## TomTom Routing Verification
+
+Automated assignment tests mock the `RoutingProvider`. One deliberate manual
+smoke test verifies the real server-side TomTom integration:
 
 ```env
 ROUTING_PROVIDER=tomtom
@@ -47,52 +100,87 @@ ROUTING_FALLBACK_PROVIDER=none
 TOMTOM_ROUTING_API_KEY=your-local-key
 ```
 
-Then run:
-
 ```bash
 pnpm routing:verify
 ```
 
-The script sends one route request and prints:
+The script prints provider, road distance, traffic-aware duration,
+no-traffic duration/traffic delay when returned, and arrival ETA. It is blocked
+in CI and must never print the key, signed URL, or provider response body.
 
-- provider;
-- road distance;
-- duration with traffic;
-- duration without traffic when available;
-- reported traffic delay;
-- arrival ETA.
+If a TomTom key was shared outside approved secret storage, regenerate it in
+TomTom Developer Portal and replace only the `.env.local`/deployment secret.
 
-It is blocked in CI and does not print the key, request URL, or response body.
-If the key was ever shared outside the local environment, regenerate it in
-TomTom Developer Portal and replace it in `.env.local`.
+To test fallback behavior, explicitly configure:
 
-### Manual UI Flow
+```env
+ROUTING_PROVIDER=tomtom
+ROUTING_FALLBACK_PROVIDER=haversine
+```
 
-1. Prepare at least two active demo drivers with compatible vehicles and
-   current locations.
-2. Log in as a client and create a scheduled standard transfer between two
-   geocoded event locations.
-3. Confirm the result is `assigned` and inspect the coordinator detail for
-   score, pickup/drop-off ETA, TomTom distance, traffic delay, and explanation.
-4. Create a later airport transfer whose pickup matches the first drop-off.
-5. Confirm the engine applies the post-drop-off and airport buffers and can
-   create a `chained` assignment.
-6. Log in as the assigned driver and confirm the upcoming service includes the
-   flight number.
-7. Create an intentionally impossible capacity request and confirm the
-   coordinator sees `needs_attention` with a controlled capacity reason.
+Haversine is approximate and not traffic-aware. With fallback set to `none`, a
+routing outage should produce `needs_attention` instead of an unsafe automatic
+assignment.
 
-The July 2026 validation run observed:
+## Assignment Engine Evidence
 
-- a standard transfer assigned automatically through TomTom;
-- an airport transfer assigned as `chained` after a zero-distance adjacent leg;
-- flight number and terminal persisted and visible on role surfaces;
-- an impossible 99-passenger request left unassigned with
-  `reassignment_reason=vehicle_capacity` and per-driver rejection metadata.
+The deterministic suites cover:
 
-### Database Evidence
+- closest viable driver versus merely closest driver;
+- passenger/luggage capacity;
+- stale/missing current location;
+- active-transfer chaining and 10-minute post-drop-off buffer;
+- compatible/incompatible future transfers;
+- standard and airport margins with flight context;
+- missing pickup/drop-off coordinates;
+- no-candidate `needs_attention` outcomes and explanations;
+- manual/closed/rejected transfer protection;
+- event isolation and concurrent atomic claim;
+- TomTom normalization and Haversine fallback.
 
-Use the Supabase SQL editor only in the local/demo project:
+Use [ASSIGNMENT_ENGINE.md](./ASSIGNMENT_ENGINE.md) for the algorithm and
+[FINAL_TEST_PLAN.md](./FINAL_TEST_PLAN.md) for the manual scenarios.
+
+## Email Verification
+
+Verify connection without sending:
+
+```bash
+pnpm email:verify
+```
+
+Send one deliberate local test to a controlled address:
+
+```bash
+pnpm email:test --to test@example.com
+```
+
+Then test invitation, client access, rejection, and driver-ready flows from the
+web. Check sender identity, language, links, fallback behavior, and absence of
+technical metadata. Supabase Auth verification/recovery delivery is configured
+separately in the Supabase Dashboard; see
+[SUPABASE_AUTH_EMAIL_SETUP.md](./SUPABASE_AUTH_EMAIL_SETUP.md).
+
+## Supabase Verification
+
+Confirm all files in `supabase/migrations/` are applied in order. Review only a
+demo/test project.
+
+### Current Driver Location Upsert
+
+The following query must return zero rows:
+
+```sql
+select event_id, driver_id, count(*)
+from public.driver_locations
+group by event_id, driver_id
+having count(*) > 1;
+```
+
+Share several driver positions and confirm `recorded_at`, coordinates, and
+`updated_at` change on one row for the same event/driver.
+
+### Assignment And Routing Metadata
 
 ```sql
 select
@@ -121,20 +209,31 @@ order by created_at desc
 limit 10;
 ```
 
-For successful assignments, `assignment_metadata` contains the score,
-explanation codes, rejected candidates, route-to-pickup estimate, service route,
-adjacent transfer IDs, and traffic fields. For `needs_attention`, it contains
-the sanitized reason and rejected candidates. No API key is stored in these
-columns.
+Metadata may contain safe score/explanation/routing values and rejected
+candidates. It must not contain a TomTom API key or raw provider response.
 
-## Full Technical Validation
+### Rejection And Driver Arrival
 
-Run before committing:
+For controlled demo records, verify:
+
+- rejection state, reason/note, actor, timestamp, and client notification state;
+- `driver_arrived_at` is set once;
+- `client_driver_ready_notification_status` reaches the appropriate delivery or
+  fallback state;
+- repeating arrival creates no second critical event/notification;
+- clients can see their durable state without direct `driver_locations` access.
+
+## Secret And Git Checks
+
+Before staging:
 
 ```bash
-CI=true pnpm exec vitest run
-CI=true pnpm exec tsc --noEmit
-CI=true pnpm exec eslint . --max-warnings=0
-CI=true pnpm exec prettier --check .
-CI=true pnpm exec next build --webpack
+git check-ignore -v .env.local
+git ls-files .env.local
+git diff --check
+git status
 ```
+
+`git ls-files .env.local` must return nothing. Review staged content explicitly
+and confirm it contains no service-role key, TomTom key, Gmail app password,
+SMTP password, JWT secret, full token, or credentials.

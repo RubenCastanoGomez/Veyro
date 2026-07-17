@@ -73,6 +73,12 @@ GEOCODING_API_KEY=
 GEOCODING_NOMINATIM_URL=
 GEOCODING_USER_AGENT=Veyro/0.1
 GEOCODING_CONTACT_EMAIL=
+ROUTING_PROVIDER=tomtom
+ROUTING_FALLBACK_PROVIDER=none
+TOMTOM_ROUTING_API_KEY=
+TOMTOM_ROUTING_API_URL=https://api.tomtom.com/routing/1
+ROUTING_AVERAGE_SPEED_KMH=35
+ROUTING_URBAN_FACTOR=1.25
 EMAIL_PROVIDER=none
 EMAIL_FROM=
 EMAIL_FROM_NAME=Veyro
@@ -214,7 +220,9 @@ pnpm routing:verify
    - `GEOCODING_NOMINATIM_URL`
    - `GEOCODING_USER_AGENT`
    - `GEOCODING_CONTACT_EMAIL`
+   - `CLIENT_NEARBY_DRIVER_RADIUS_KM`
    - `ROUTING_PROVIDER`
+   - `ROUTING_FALLBACK_PROVIDER`
    - `TOMTOM_ROUTING_API_KEY`
    - `TOMTOM_ROUTING_API_URL`
    - `ROUTING_AVERAGE_SPEED_KMH`
@@ -264,6 +272,13 @@ pnpm install
 11. Create a client transfer and confirm it is automatically assigned or marked `needs_attention` with an explanation.
 12. Create and edit a location by selecting an address, dragging the marker, and confirming the saved coordinates persist.
 13. Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build` before tagging a release.
+14. Execute every applicable row in [FINAL_TEST_PLAN.md](./FINAL_TEST_PLAN.md)
+    on the target desktop, tablet, and mobile environments.
+
+The application may be described as MVP feature-complete before this smoke
+test, but it must not be described as production-ready until provider,
+deliverability, DNS, backup/rollback, monitoring, and security operations have
+also been validated.
 
 ## Auth Phase Final Verification
 

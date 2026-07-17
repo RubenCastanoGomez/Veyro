@@ -1,148 +1,131 @@
-# ROADMAP
+# Veyro Roadmap
 
-## Phase 1
+## Current Product Status
 
-- Project initialization.
-- Supabase schema.
-- Auth.
-- Roles.
-- Protected routes.
-- Empty dashboards.
+Veyro is **MVP feature-complete and ready for final manual QA**. The web feature
+scope below is implemented. Production readiness is a separate milestone that
+requires device, provider, deployment, deliverability, and security sign-off.
 
-## Phase 2
+## Completed MVP
 
-- Events.
-- Locations.
-- Vehicles.
-- Drivers.
-- Shifts.
+### Platform Foundation
 
-Status: implemented as the first operational coordinator workflow.
+- Next.js/TypeScript application with Supabase Auth, PostgreSQL, RLS, Realtime,
+  migrations, typed domain/database models, and demo seed.
+- Coordinator, driver, and client role surfaces.
+- Active event selection, automatic single-event entry, multi-event switching,
+  per-event roles, no-event/disabled states, and event data isolation.
+- English/Spanish localization, responsive shells, and light/dark themes.
 
-## Phase 3
+### Authentication And Access
 
-- Transfer requests.
-- Transfer status lifecycle.
-- Transfer history.
+- Login, logout, registration, verification/recovery callbacks, forgot/reset
+  password, and safe redirect continuation.
+- Driver invitations with hashed tokens, expiry, resend rotation, revocation,
+  existing-user linking, and idempotent acceptance.
+- Client join links with revocation/regeneration and client-only membership.
+- Adapter-based operational email with Gmail pilot and manual-link fallback.
+- Veyro Supabase Auth SMTP/template/callback setup documentation.
 
-Status: implemented as the first client request flow.
+### Operational Resources
 
-## Phase 4
+- Coordinator driver, vehicle, event-location, transfer, incident, alert,
+  metrics, and operations-board workflows.
+- Address autocomplete/geocoding, normalized metadata, draggable marker,
+  reverse-geocoded hint, duplicate warning, and legacy-location compatibility.
+- Current driver location upsert with one row per event/driver and Realtime
+  coordinator refresh.
 
-- Driver interface.
-- Assignment confirmation.
-- Location sharing.
-- Driver service actions.
+### Transfers And Assignment
 
-Status: implemented as the first driver operations flow, including manual assignment, driver confirmation, service status actions, and browser-based location sharing.
+- Immediate/scheduled standard and airport requests with passenger, luggage,
+  capacity-review, and manual flight context.
+- Automatic assignment using membership, shift, incident, vehicle, capacity,
+  current location, active service, future schedule, and event constraints.
+- Standard/airport buffers, active-service chaining, next-transfer protection,
+  TomTom traffic-aware road routing, explicit Haversine fallback, persisted ETA,
+  score, explanation, and atomic concurrency-safe claim.
+- `needs_attention` outcomes and coordinator retry/manual assignment.
+- Terminal coordinator rejection with client-facing reason and notification.
 
-Current-location storage is optimized to one upserted row per driver and event.
-Historical routes remain intentionally deferred to a separate retention-managed
-model.
+### Live Operations
 
-Client live transfer status is also implemented: an aggregate 50-metre nearby
-availability count, assigned-driver road ETA, and an idempotent driver-arrival
-notification. Exact locations of unassigned drivers remain private.
+- Driver shift/standby/location, transfer lifecycle, pickup arrival, completion,
+  and incident reporting.
+- Coordinator Live Map with current markers, event locations, filters, search,
+  map types, Realtime updates, and selected-driver TomTom route geometry.
+- Shared natural map zoom and contained wheel/trackpad/pinch gestures.
+- Client own-transfer status, safe nearby-driver aggregate, assigned-driver ETA,
+  rejected state, and idempotent driver-ready notification.
 
-## Phase 5
+### Quality And Documentation
 
-- Assignment engine.
-- Reassignment.
-- Chained transfer logic.
-- Assignment tests.
+- Deterministic automated coverage for auth, security contracts, invitations,
+  geocoding, maps, driver current locations, assignment/routing, rejection,
+  notifications, client live status, and UI configuration.
+- Webpack production-build verification path.
+- Complete feature overview and final manual QA matrix.
 
-Status: MVP automatic assignment complete. Transfer creation now evaluates active event membership, shifts, current location freshness, incidents, vehicle capacity, active and future services, airport/standard buffers, and traffic-aware road ETA. Decisions are persisted and claimed atomically; coordination can manually assign or reject unresolved requests with client notification.
+## Final QA Phase
 
-## Phase 6
+The release-candidate task is to execute
+[FINAL_TEST_PLAN.md](./FINAL_TEST_PLAN.md) and record evidence.
 
-- Coordinator operations panel.
-- Alerts and exceptions.
-- Manual assignment.
-- Live map.
+- Validate full coordinator, driver, and client workflows in separate sessions.
+- Validate iPhone/Android, tablet, laptop, 1440 px, and 1920 px layouts.
+- Validate real wheel, trackpad, touch, pinch, geolocation, and marker drag.
+- Validate real invitation, rejection, and driver-ready emails.
+- Validate Supabase Auth Custom SMTP/templates and verification/recovery links.
+- Validate TomTom distance/traffic/ETA through `pnpm routing:verify`.
+- Regenerate any TomTom key that was shared outside approved secret storage.
+- Validate target Supabase migrations, RLS, Realtime, current-location upsert,
+  assignment metadata, rejection metadata, and notification idempotency.
+- Run the full test/type/lint/format/Webpack build battery after final QA fixes.
 
-Status: MVP complete with operational alerts, dashboard alert summary, manual assignment, and a visual live map backed by driver location data.
+Exit wording for this phase:
 
-## Phase 7
+```text
+MVP manually validated in the target environments.
+```
 
-- Metrics.
-- Demo seed data.
-- UX refinement.
-- Documentation hardening.
+Do not use `production-ready` until the deployment-readiness items below are
+also complete.
 
-Status: MVP hardening implemented with coordinator metrics, metrics tests, Supabase demo seed, driver incident reporting, coordinator incident resolution, basic Supabase Realtime refresh, QA checklist, and deployment documentation.
+## Production Readiness
 
-## Commercial Presentation Block
+- Deploy to the confirmed production domain and configure exact Supabase Site
+  URL/redirect allowlist.
+- Move email to the official Veyro domain/provider and configure SPF, DKIM,
+  DMARC, Reply-To, bounce/complaint handling, and monitoring.
+- Confirm TomTom/geocoding quotas, billing, rate limits, alerting, and fallback
+  policy for expected volume.
+- Review service-role and provider secret storage/rotation.
+- Establish backups, migrations/rollback procedure, logs, observability,
+  incident response, privacy/retention policy, and security review.
+- Run production smoke tests without demo credentials/data.
 
-- Rebranding to Veyro.
-- Public landing page.
-- Visual design system refresh.
-- Light and dark themes.
-- Coordinator dashboard redesign.
-- Interactive tile-based live map.
-- Branding, design, landing and live map documentation.
+## Next Versions
 
-Status: implemented and verified with tests, TypeScript, ESLint, and production build.
+### Mobile And In-Vehicle
 
-## Operational UX Corrections
+- Native iOS/Android driver application.
+- Background location permissions and resilient tracking.
+- Push notifications.
+- Turn-by-turn navigation, CarPlay, and Android Auto.
 
-- Premium landing navigation and sections.
-- Collapsible role sidebar and mobile drawer.
-- Wider live map with floating panels.
-- Dashboard metrics as actionable links.
-- Locations, vehicles, and drivers reorganized around existing resources first.
-- Detail routes for drivers, locations, and vehicles.
-- First `/coordinator/operations` board.
-- Driver `/driver/transfers` page.
-- Standby modes, transfer luggage, capacity review, and flight context.
-- Assignment engine capacity and flight-margin updates.
+### Routing And Mobility Intelligence
 
-Status: implemented in this correction phase; final verification is tracked in the closing report.
+- Historical route/location table with explicit retention.
+- Advanced route optimization and multi-transfer planning.
+- Traffic/provider observability and routing-provider failover policies.
+- Geofencing and automated arrival detection.
+- Live flight-status API and disruption handling.
 
-## Internationalization And Map/Shift Fixes
+### Commercial And Administration
 
-- English and Spanish dictionaries.
-- Language selector in public, login and authenticated shells.
-- Public pages split into `/about`, `/how-it-works`, and `/contact`.
-- Sticky public navbar with mobile drawer.
-- Coordinator sidebar collapsed-state alignment fixes.
-- Operations restricted to active, pending and attention.
-- Live Map controls repositioned, zoom fixed, drag selection prevented.
-- Driver detail and locations maps added.
-- Driver shift flow corrected with persistent duration, standby selection and protected end shift.
-
-Status: implemented in this phase; production verification must pass before release.
-
-## Event Context For Pilot
-
-- Event memberships now carry active/disabled/revoked status.
-- Login resolves zero, one, and multiple event access.
-- `/select-event` provides the event context gate.
-- Authenticated operations use the selected event and event-specific role.
-- The role shell exposes a compact event switcher for users with multiple active events.
-- Coordinator `Events` is removed from the operational sidebar.
-- Normal coordinators cannot create events from the operational panel.
-
-Status: implemented as the first structural step toward a real pilot. Organization admin and platform admin remain future phases.
-
-## Auth, Registration, And Invitations
-
-- Public registration creates a base account without operational access.
-- Email verification and password recovery use Supabase Auth callbacks.
-- Coordinators invite drivers by email instead of pasting Supabase UIDs.
-- Driver invitations create event memberships and driver rows only after token acceptance.
-- Client event access uses revocable join links scoped to the active event.
-- Invitation and join tokens are stored as SHA-256 hashes.
-- `/auth/callback` supports Supabase `code` and `token_hash` callbacks.
-- Invitation resend/revoke rotates token hashes and keeps one pending valid invitation.
-- Email delivery is adapter-based, with `none` for local copyable links, `gmail` for low-volume pilot SMTP, and `resend` for transactional mail.
-
-Status: implemented and hardened as the second structural pilot step. Production email domain setup, invitation analytics, organization admin UI, and full member management remain future phases.
-
-## Location Geocoding
-
-- Coordinator location creation now uses address search instead of manual latitude/longitude entry.
-- Geocoding is isolated behind a server-side provider abstraction.
-- The current implementation supports free Photon development geocoding, self-hosted Nominatim, paid Google Geocoding API for pilot/production, normalized address metadata, reverse geocoding hints, duplicate warnings, and marker adjustment.
-- Existing legacy locations remain compatible.
-
-Status: implemented as the next pilot-readiness step for operational setup. Route optimization, ETA providers, mobile navigation, and CarPlay remain future phases.
+- Organization/platform administration and richer member management.
+- Official Veyro domain/email and production transactional provider.
+- Billing, subscriptions, invoices, and tenant plans.
+- Advanced analytics, exports, SLA reporting, and audit tooling.
+- VIP/client priority policies and configurable service classes.
+- Client/operations communication channels such as push, SMS, or WhatsApp.

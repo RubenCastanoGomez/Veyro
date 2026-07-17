@@ -1,291 +1,142 @@
 # Veyro MVP
 
-Veyro is an MVP for managing event transfers, shuttles, drivers, vehicles, realtime tracking, and automatic assignment.
+Veyro is an event mobility coordination platform for managing transfers,
+drivers, clients, vehicles, locations, and live operations inside event-specific
+contexts.
+
+**Current status:** MVP feature-complete and ready for final manual QA. This is
+not a production-readiness declaration; deployment, real-device workflows,
+email deliverability, provider quotas, and security operations still require
+environment-specific sign-off.
+
+## Main Features
+
+- Event-scoped roles and event selection after login.
+- Supabase Auth registration, verification/recovery callbacks, driver
+  invitations, and client join links.
+- Coordinator dashboards for drivers, vehicles, locations, transfers, alerts,
+  incidents, metrics, and Live Map.
+- Address autocomplete, normalized geocoding, reverse-geocoding hints, and
+  draggable operational markers.
+- One current `driver_locations` row per event/driver through upsert.
+- Automatic transfer assignment with capacity, schedule, location freshness,
+  airport buffers, TomTom traffic-aware routing, fallback, and explanations.
+- Coordinator rejection of unresolved transfers with durable client state and
+  transactional notification attempt.
+- Safe client nearby-driver aggregate, assigned-driver ETA, and pickup-arrival
+  notification.
+- English/Spanish UI, light/dark themes, responsive role surfaces, and shared
+  map gesture behavior.
+
+See [FEATURE_OVERVIEW.md](./FEATURE_OVERVIEW.md) for the complete product and
+role description.
+
+## Roles
+
+- **Coordinator:** configures and supervises one active event, manages
+  operational resources, resolves exceptions, and oversees live activity.
+- **Driver:** manages shift/location, assigned services, pickup arrival,
+  lifecycle actions, and incidents.
+- **Client:** requests and follows only their own transfers, including safe
+  availability, ETA, rejection, and driver-ready states.
+
+Authorization is based on active `event_memberships`, not only a global profile
+role. Server validation and RLS enforce event and ownership boundaries.
 
 ## Stack
 
-- Next.js App Router
+- Next.js App Router and React
 - TypeScript
 - Supabase Auth, PostgreSQL, RLS, and Realtime
-- Tailwind CSS
-- Zod
-- React Hook Form
+- Tailwind CSS and React Hook Form
+- Zod validation
 - Vitest
+- Open web map tiles
+- Photon development geocoding, private Nominatim/Google provider options
+- TomTom Routing API with explicit Haversine fallback option
+- Adapter-based transactional email with Gmail SMTP pilot support
 
-## Setup
+## Local Setup
 
-This project currently targets:
+Requirements:
 
 - Node.js 24+
 - pnpm 11+
-
-1. Install dependencies:
+- Supabase project for integrated workflows
 
 ```bash
 pnpm install
-```
-
-2. Create local environment variables:
-
-```bash
 cp .env.example .env.local
 ```
 
-3. Fill in Supabase values:
+Configure `.env.local` without committing it. At minimum, integrated testing
+needs the Supabase public URL/anon key; server workflows and demo seed need the
+service-role key. Provider-dependent flows need their corresponding server-only
+configuration.
 
-```bash
-NEXT_PUBLIC_APP_URL=
-NEXT_PUBLIC_MAP_TILE_PROVIDER=open
-NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=
+```env
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+APP_BASE_URL=http://localhost:3000
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 SUPABASE_SERVICE_ROLE_KEY=
-APP_BASE_URL=
+
+NEXT_PUBLIC_MAP_TILE_PROVIDER=open
 GEOCODING_PROVIDER=photon
 GEOCODING_API_KEY=
 GEOCODING_NOMINATIM_URL=
-GEOCODING_USER_AGENT=Veyro/0.1
-GEOCODING_CONTACT_EMAIL=
+
+ROUTING_PROVIDER=tomtom
+ROUTING_FALLBACK_PROVIDER=none
+TOMTOM_ROUTING_API_KEY=
+TOMTOM_ROUTING_API_URL=https://api.tomtom.com/routing/1
+ROUTING_AVERAGE_SPEED_KMH=35
+ROUTING_URBAN_FACTOR=1.25
+CLIENT_NEARBY_DRIVER_RADIUS_KM=0.05
+
 EMAIL_PROVIDER=none
-EMAIL_FROM=
 EMAIL_FROM_NAME=Veyro
 EMAIL_FROM_ADDRESS=
 EMAIL_REPLY_TO=
 GMAIL_SMTP_USER=
 GMAIL_SMTP_APP_PASSWORD=
-RESEND_API_KEY=
 ```
 
-4. Apply migrations with the Supabase CLI or through the Supabase SQL editor:
+Use [.env.example](./.env.example) and [DEPLOYMENT.md](./DEPLOYMENT.md) for the
+complete variable list and provider guidance. Never use `NEXT_PUBLIC_` for
+service-role, routing, geocoding-secret, or SMTP credentials.
 
-```bash
-supabase db push
-```
-
-5. Start the app:
+Apply all migrations in `supabase/migrations/` in filename order, then start:
 
 ```bash
 pnpm dev
 ```
 
-## Commands
+Open:
 
-```bash
-pnpm lint
-pnpm typecheck
-pnpm test
-pnpm build
-pnpm routing:verify
+```text
+http://localhost:3000/login
 ```
 
-## Deployment And QA
+For another device on the same Wi-Fi, start Next on a reachable network
+interface and use `http://<LOCAL_IP>:3000/login`. Do not document a fixed IP.
 
-- [BRANDING.md](./BRANDING.md) documents the Veyro identity and root-folder rename instructions.
-- [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md) documents UI tokens, themes, and reusable components.
-- [UI_AUDIT.md](./UI_AUDIT.md) captures the visual audit and risks addressed in the redesign.
-- [LIQUID_GLASS_GUIDELINES.md](./LIQUID_GLASS_GUIDELINES.md) defines where translucent materials should and should not be used.
-- [RESPONSIVE_GUIDELINES.md](./RESPONSIVE_GUIDELINES.md) documents viewport and layout rules.
-- [ACCESSIBILITY.md](./ACCESSIBILITY.md) documents accessibility requirements and current limits.
-- [LANDING_PAGE.md](./LANDING_PAGE.md) documents the public landing page.
-- [LIVE_MAP.md](./LIVE_MAP.md) documents the map provider, layers, privacy, and cost controls.
-- [GEOCODING.md](./GEOCODING.md) documents address search, reverse geocoding, provider configuration, and key safety.
-- [LOCATION_MANAGEMENT.md](./LOCATION_MANAGEMENT.md) documents creating/editing event locations by address and marker adjustment.
-- [MAP_UX_FIXES.md](./MAP_UX_FIXES.md) documents the current Live Map control and drag fixes.
-- [UI_REDESIGN_SUMMARY.md](./UI_REDESIGN_SUMMARY.md) summarizes the visual redesign.
-- [UX_CORRECTIONS.md](./UX_CORRECTIONS.md) documents this functional UX correction phase.
-- [STANDBY_MODEL.md](./STANDBY_MODEL.md) documents standby modes.
-- [DRIVER_SHIFT_FLOW.md](./DRIVER_SHIFT_FLOW.md) documents start shift, standby, duration, and end shift behavior.
-- [INTERNATIONALIZATION.md](./INTERNATIONALIZATION.md) documents English/Spanish localization.
-- [PUBLIC_ROUTES.md](./PUBLIC_ROUTES.md) documents the independent public website routes.
-- [AUTHENTICATION.md](./AUTHENTICATION.md) documents Supabase Auth, callbacks, registration, and password recovery.
-- [REGISTRATION_FLOW.md](./REGISTRATION_FLOW.md) documents register, invite, and join flows.
-- [INVITATION_SYSTEM.md](./INVITATION_SYSTEM.md) documents driver invitations and client access links.
-- [EMAIL_DELIVERY.md](./EMAIL_DELIVERY.md) documents email provider configuration and no-provider behavior.
-- [SUPABASE_AUTH_EMAIL_SETUP.md](./SUPABASE_AUTH_EMAIL_SETUP.md) documents Veyro branding for Supabase Auth emails.
-- [ACCOUNT_ACTIVATION.md](./ACCOUNT_ACTIVATION.md) documents account and event access activation.
-- [AUTH_SECURITY.md](./AUTH_SECURITY.md) documents token handling, open redirect protection, and remaining production hardening.
-- [TESTING.md](./TESTING.md) documents deterministic assignment scenarios and the real TomTom smoke test.
-- [TRANSFER_CAPACITY.md](./TRANSFER_CAPACITY.md) documents luggage and capacity review rules.
-- [FLIGHT_TRANSFER_MODEL.md](./FLIGHT_TRANSFER_MODEL.md) documents airport/flight transfer fields.
-- [OPERATIONS_OVERVIEW.md](./OPERATIONS_OVERVIEW.md) documents the first coordinator operations board.
-- [DEPLOYMENT.md](./DEPLOYMENT.md) contains Supabase and Vercel deployment steps.
-- [MVP_CHECKLIST.md](./MVP_CHECKLIST.md) contains the operational smoke test and current MVP limits.
-
-## Demo Roles
-
-The demo seed creates users in Supabase Auth and rows in `profiles` / `event_memberships` matching one of:
-
-- `client`
-- `driver`
-- `coordinator`
-
-## Current Phase
-
-Phase 2 baseline is implemented:
-
-- Coordinator can create events.
-- Coordinator can create locations, vehicles, and drivers.
-- Coordinator can assign vehicles and standby locations to drivers.
-- Driver dashboard can start shift, mark standby, and end shift.
-
-Auth and invitation baseline is implemented:
-
-- Public registration creates an account but does not grant event access.
-- Coordinators invite drivers by email from the active event; drivers create their own password.
-- Driver invitations and client join links store only token hashes.
-- `/invite/[token]` and `/join/[token]` activate event memberships after server-side validation.
-- Email delivery is adapter-based. With `EMAIL_PROVIDER=none`, Veyro creates the invitation and returns a copyable link instead of pretending that email was sent. With `EMAIL_PROVIDER=gmail`, Veyro sends operational email through Gmail SMTP using a Google app password.
-- `/auth/callback` supports Supabase `code` and `token_hash` email callbacks and blocks open redirects.
-- Invitation resend and revoke rotate token hashes.
-
-Phase 3 baseline is implemented:
-
-- Client can request immediate or scheduled transfers.
-- Client can inspect active transfers and history.
-- Transfer creation and cancellation are logged in `transfer_events`.
-- Coordinator can supervise event transfers.
-- Coordinator can reject a `needs_attention` transfer with a client-facing reason. The client sees the final state immediately, and Veyro attempts delivery through the configured transactional email provider.
-- Client transfer pages show a safe aggregate count of compatible drivers within the configured nearby radius and a server-calculated ETA for the assigned driver. Driver locations and routing credentials remain private.
-
-Manual operations bridge is implemented:
-
-- Coordinator can manually assign a driver and vehicle from transfer details.
-- Driver dashboard shows current and upcoming assigned services.
-- Driver can confirm, go en route, mark arrival, mark passenger on board, and complete.
-- Marking arrival records the pickup timestamp once, updates the client in Realtime, and sends one Veyro email when delivery is configured.
-- Driver can share browser location while on duty.
-- Coordinator can see driver location freshness and latest coordinates.
-
-Apply this additional migration in Supabase before testing driver status actions:
-
-```txt
-supabase/migrations/20260629153000_driver_transfer_lifecycle.sql
-```
-
-Automatic assignment engine is implemented:
-
-- `src/lib/assignment-engine`
-- A new client transfer is evaluated immediately; it becomes `assigned` or `needs_attention`.
-- Coordinator can rerun automatic assignment or use the existing manual override.
-- Rejected transfers are terminal and excluded from automatic/manual assignment and active driver surfaces.
-- Active event membership, shift, incidents, vehicle capacity, current location, previous service and next service are validated.
-- TomTom routing uses the road network and traffic-aware travel times, persisting ETA, distance, traffic delay, score components and explanation metadata. Haversine remains an explicit offline fallback only.
-- The final driver/vehicle claim is atomic and protected against concurrent double booking.
-
-See [ASSIGNMENT_ENGINE.md](./ASSIGNMENT_ENGINE.md).
-
-Initial coordinator alerts are implemented:
-
-- Coordinator dashboard shows real alert state.
-- `/coordinator/alerts` lists transfers needing attention, urgent/VIP risks, stale driver locations, drivers without vehicles, non-operational vehicles, open incidents, and demand above eligible resources.
-- Alerts are read-only in this iteration and link to the relevant coordinator screen for action.
-
-Live map MVP is implemented:
-
-- `/coordinator/live-map` shows a real tile-based interactive map with drivers, event locations, status filters, search, map type selector, active route overlay, ETA, distance, vehicle, and active transfers.
-- The provider abstraction currently uses open web tiles. Google Maps can be added later behind the provider boundary.
-- Filters and driver lists are hidden in floating panels so the map can use the available width.
-
-Public landing page is implemented:
-
-- `/` is public and commercial.
-- `/about`, `/how-it-works`, and `/contact` are independent public pages.
-- `/login` remains the platform access route.
-- `/privacy` and `/terms` are MVP legal placeholders.
-- The public navbar is sticky, responsive, localized, and includes login plus language switching.
-- The contact page includes a safe mailto demo request form and clearly states that no email backend is connected yet.
-
-Operational UX corrections are implemented:
-
-- Authenticated role shell uses a collapsible full-height sidebar and mobile drawer.
-- The authenticated shell includes the language selector and keeps collapsed controls centered.
-- Coordinator metric cards link to filtered operational views.
-- `/coordinator/operations` provides the active operations board with active, pending, and attention views only.
-- `/coordinator/drivers/[driverId]`, `/coordinator/locations/[locationId]`, and `/coordinator/vehicles/[vehicleId]` provide detail views.
-- Driver detail shows a protected location map for the selected driver.
-- Locations includes synchronized location cards and an event locations map before the create form.
-- `/driver/transfers` shows current, upcoming, completed, and cancelled transfers for the signed-in driver only.
-- `/driver/dashboard` now shows only Start shift while off shift; active shifts show duration, standby selection, and protected end shift.
-- Transfer requests include luggage, estimated standard vehicle fit, capacity review flag, and optional flight information.
-- Assignment engine considers luggage, capacity review, and extra airport/flight margin.
-
-Coordinator metrics are implemented:
-
-- `/coordinator/metrics` shows automation rate, coordinator intervention rate, average assignment time, completed/cancelled services, chained transfers, estimated empty mileage reduction, delays, services by driver, and vehicle utilization.
-- Empty mileage is an MVP estimate based on event route distance and chained assignment reduction, not a billing-grade distance calculation.
-
-Incident management is implemented:
-
-- Drivers can report incidents from `/driver/dashboard`.
-- Coordinator can review, resolve, or dismiss incidents from `/coordinator/incidents`.
-- Active driver incidents block automatic assignment until they are closed.
-
-Realtime refresh is implemented:
-
-- Role shells subscribe to Supabase Realtime for event-scoped transfers, driver locations, and incidents.
-- The UI refreshes server-rendered data after relevant database changes without polling.
-
-Event context is implemented:
-
-- Authenticated users must select an active event before entering operational dashboards.
-- Users with one active event are routed directly into it.
-- Users with multiple active events use `/select-event`.
-- Users with no active events see a clear empty state.
-- The selected event is persisted in `veyro_active_event_id` and validated server-side.
-- Coordinator `Events` is no longer part of the operational sidebar; event creation is reserved for future organization/platform administration.
-
-## Demo Seed
-
-The demo seed creates Auth users and operational data, so it needs the Supabase service role key in `.env.local`:
+## Scripts
 
 ```bash
-SUPABASE_SERVICE_ROLE_KEY=
-```
-
-Run:
-
-```bash
+pnpm dev
 pnpm seed:demo
+pnpm email:verify
+pnpm email:test --to test@example.com
+pnpm routing:verify
+pnpm test
+pnpm typecheck
+pnpm lint
+pnpm format
+pnpm build
 ```
 
-Demo login credentials:
-
-- Coordinator: `coordinator@veyro-demo.local`
-- Client: `client1@veyro-demo.local`
-- Driver: `driver01@veyro-demo.local`
-- Multi-event user: `multi@veyro-demo.local`
-- No-event user: `noevent@veyro-demo.local`
-- Disabled membership user: `disabled@veyro-demo.local`
-- Password for all demo users: `Demo1234!`
-
-Seed contents:
-
-- 2 active events and 1 archived event for event-context checks.
-- 4 hotels, 1 airport, 1 venue, 2 standby zones.
-- 15 drivers.
-- 12 vehicles.
-- 30 transfers with chained services, manual assignments, cancelled services, active services, flight-related requests, luggage/capacity cases, and intentional conflicts.
-- Open incidents and assignment failures for coordinator alerts.
-- Active, disabled and archived memberships for zero/one/multiple event selection scenarios.
-- Pending, expired, revoked, and accepted driver invitations.
-- Active and revoked client join links.
-
-## Testing Driver Location
-
-1. Log in as a driver.
-2. Start the shift from `/driver/dashboard`.
-3. Click `Compartir ubicacion`.
-4. Allow browser location permission.
-5. Keep the driver dashboard open while testing.
-6. Log in as coordinator and open `/coordinator/drivers`.
-7. Confirm the driver shows an active location.
-8. Retry automatic assignment from the transfer detail page.
-
-Apply `supabase/migrations/20260714150000_driver_current_locations.sql` before testing location sharing. `driver_locations` then contains one current row per event and driver; each later browser update replaces that row through an upsert while the Live Map continues to receive Realtime updates.
-
-## Verification
-
-The auth phase final verification should pass:
+Full release-candidate validation:
 
 ```bash
 CI=true pnpm exec vitest run
@@ -294,3 +145,72 @@ CI=true pnpm exec eslint . --max-warnings=0
 CI=true pnpm exec prettier --check .
 CI=true pnpm exec next build --webpack
 ```
+
+`routing:verify` deliberately calls the configured provider and is not run by
+CI. Automated routing tests use mocks and never call TomTom.
+
+## Demo Data
+
+`pnpm seed:demo` is intended only for the configured local/demo Supabase
+project. It is idempotent and creates event-context, invitation, driver,
+vehicle, location, transfer, incident, assignment, and exception scenarios.
+
+Demo users:
+
+| Role/case           | Email                          |
+| ------------------- | ------------------------------ |
+| Coordinator         | `coordinator@veyro-demo.local` |
+| Client              | `client1@veyro-demo.local`     |
+| Driver              | `driver01@veyro-demo.local`    |
+| Multi-event         | `multi@veyro-demo.local`       |
+| No event            | `noevent@veyro-demo.local`     |
+| Disabled membership | `disabled@veyro-demo.local`    |
+
+The documented demo password is `Demo1234!`. These accounts are demo-only and
+must not be created in production.
+
+## Final QA
+
+[FINAL_TEST_PLAN.md](./FINAL_TEST_PLAN.md) is the authoritative manual QA
+matrix. Its rows intentionally start as `Pending`; update them only after
+executing the workflow on the named environment/device. Automated validation,
+manual workflow QA, real email delivery, and provider smoke tests are separate
+forms of evidence.
+
+See [TESTING.md](./TESTING.md) for commands, TomTom checks, Supabase queries,
+and execution rules.
+
+## Documentation
+
+- [FEATURE_OVERVIEW.md](./FEATURE_OVERVIEW.md): complete product/feature scope.
+- [FINAL_TEST_PLAN.md](./FINAL_TEST_PLAN.md): final manual QA matrix.
+- [TESTING.md](./TESTING.md): automated and integrated test instructions.
+- [MVP_CHECKLIST.md](./MVP_CHECKLIST.md): completion, QA, limits, and exclusions.
+- [ROADMAP.md](./ROADMAP.md): completed MVP, final QA, and next versions.
+- [ARCHITECTURE.md](./ARCHITECTURE.md): application layers and boundaries.
+- [DATABASE.md](./DATABASE.md): schema, constraints, migrations, and RLS model.
+- [DEPLOYMENT.md](./DEPLOYMENT.md): environment, Supabase, provider, and deploy setup.
+- [ASSIGNMENT_ENGINE.md](./ASSIGNMENT_ENGINE.md): assignment and routing logic.
+- [GEOCODING.md](./GEOCODING.md): providers and geocoding security.
+- [LOCATION_MANAGEMENT.md](./LOCATION_MANAGEMENT.md): location creation/editing.
+- [AUTHENTICATION.md](./AUTHENTICATION.md): identity and callback flows.
+- [INVITATION_SYSTEM.md](./INVITATION_SYSTEM.md): invitations and join links.
+- [EMAIL_DELIVERY.md](./EMAIL_DELIVERY.md): transactional email adapter.
+- [SUPABASE_AUTH_EMAIL_SETUP.md](./SUPABASE_AUTH_EMAIL_SETUP.md): Auth SMTP/templates.
+- [LIVE_MAP.md](./LIVE_MAP.md): map operations and privacy.
+- [INTERNATIONALIZATION.md](./INTERNATIONALIZATION.md): English/Spanish behavior.
+- [RESPONSIVE_GUIDELINES.md](./RESPONSIVE_GUIDELINES.md): viewport expectations.
+- [AUTH_SECURITY.md](./AUTH_SECURITY.md): auth/token hardening.
+
+## MVP Boundary
+
+The MVP includes the complete web workflow from event access and resource setup
+through transfer assignment, live operation, pickup arrival, completion, and
+exception handling. Native mobile apps, CarPlay/Android Auto, payments/billing,
+live flight APIs, historical route retention, advanced optimization/analytics,
+push/WhatsApp notifications, and final production domain/email infrastructure
+are explicitly deferred.
+
+The next step is to execute every applicable row in
+[FINAL_TEST_PLAN.md](./FINAL_TEST_PLAN.md) on desktop, tablet, and mobile before
+declaring the deployed platform fully validated.

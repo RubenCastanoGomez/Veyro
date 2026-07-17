@@ -19,6 +19,10 @@
 - `transfer_assignment_attempts`
 - `incidents`
 
+Supabase Auth owns password/session identity. `profiles.id` mirrors the Auth
+user ID and is also the client identity used by `transfers.client_id`; there is
+no separate client-password or client-auth table.
+
 ## Role Rules
 
 - Clients can read and create their own transfers.
@@ -46,6 +50,12 @@
 - `transfers.assignment_score`, routing fields, and `assignment_metadata` preserve the automatic decision without exposing provider payloads.
 - Automatic assignment is claimed through a service-role-only transaction lock so concurrent requests cannot reserve the same driver for overlapping services.
 - `transfers.driver_arrived_at` records pickup arrival. Dedicated client-ready delivery fields make the email attempt idempotent without exposing driver-location rows.
+- Transfer rejection fields store coordinator actor, safe reason/note,
+  timestamp, and delivery state without exposing assignment internals to the
+  client.
+- Client-ready delivery uses `pending`, `sending`, `sent`, `failed`, or
+  `not_configured` state as applicable. The transfer/arrival state remains
+  durable even when delivery fails.
 
 ## Realtime Publication
 
@@ -183,3 +193,11 @@ This migration adds nullable address-normalization fields to `event_locations`, 
 The current driver shift and standby correction did not require a new migration. It uses the existing `drivers.shift_started_at`, `drivers.shift_ends_at`, `drivers.status`, `drivers.standby_location_id`, and `drivers.standby_mode` fields.
 
 Historical shift records remain a future enhancement.
+
+## Final MVP Database QA
+
+Before release-candidate sign-off, verify the target test environment against
+[FINAL_TEST_PLAN.md](./FINAL_TEST_PLAN.md), including migration order, RLS role
+smoke tests, current-location duplicate SQL, assignment metadata, rejection
+metadata, arrival idempotency, and notification state. Feature completeness
+does not replace production backup, rollback, retention, or privacy review.
