@@ -10,6 +10,18 @@ function readProjectFile(path: string) {
 }
 
 describe("role sidebar", () => {
+  it("reads persisted collapse state through a hydration-safe store", () => {
+    const shell = readProjectFile("src/components/layout/role-shell.tsx");
+
+    expect(shell).toContain("useSyncExternalStore(");
+    expect(shell).toContain("getSidebarPreferenceSnapshot");
+    expect(shell).toContain("getSidebarPreferenceServerSnapshot");
+    expect(shell).toContain("sidebarPreferenceEvent");
+    expect(shell).not.toContain(
+      'useState(\n    () =>\n      typeof window !== "undefined"'
+    );
+  });
+
   it("keeps account controls out of the sidebar and exposes them in the top toolbar", () => {
     const shell = readProjectFile("src/components/layout/role-shell.tsx");
     const roleNav = readProjectFile("src/components/layout/role-nav.tsx");

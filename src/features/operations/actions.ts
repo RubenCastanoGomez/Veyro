@@ -31,6 +31,7 @@ import {
 import { getRequiredVehicleCapacity } from "@/lib/assignment-engine";
 import { getServerDictionary } from "@/i18n/server";
 import { translate } from "@/i18n/dictionaries";
+import { normalizeAssignmentFailureReason } from "./assignment-reasons";
 import type { ActionResult } from "./types";
 import { assignTransferAutomatically } from "./automatic-assignment";
 import { requiresTransferCapacityReview } from "./capacity";
@@ -79,7 +80,7 @@ function getAssignmentFailureReasonLabel(
   reason: string,
   t: (key: string, params?: Record<string, string | number>) => string
 ) {
-  const key = reason.toLowerCase().replaceAll(" ", "_");
+  const key = normalizeAssignmentFailureReason(reason);
 
   return t(`assignmentReasons.${key}`);
 }

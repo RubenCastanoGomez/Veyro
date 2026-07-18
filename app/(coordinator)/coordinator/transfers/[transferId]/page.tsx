@@ -5,6 +5,7 @@ import { AutoAssignTransferButton } from "@/features/operations/components/auto-
 import { ManualTransferAssignmentForm } from "@/features/operations/components/manual-transfer-assignment-form";
 import { RejectTransferButton } from "@/features/operations/components/reject-transfer-button";
 import { TransferStatusPill } from "@/features/operations/components/transfer-status-pill";
+import { normalizeAssignmentFailureReason } from "@/features/operations/assignment-reasons";
 import { getTransferDetailsContext } from "@/features/operations/queries";
 import { translate } from "@/i18n/dictionaries";
 import { priorityLabel } from "@/i18n/labels";
@@ -32,6 +33,8 @@ export default async function CoordinatorTransferDetailPage({
   const { dictionary, locale } = await getServerDictionary();
   const t = (key: string, params?: Record<string, string | number>) =>
     translate(dictionary, key, params);
+  const assignmentReasonLabel = (reason: string) =>
+    t(`assignmentReasons.${normalizeAssignmentFailureReason(reason)}`);
   const context = await getTransferDetailsContext(transferId);
 
   if (!context.transfer) {
@@ -362,7 +365,7 @@ export default async function CoordinatorTransferDetailPage({
             {fallbackReason ? (
               <p className="rounded-panel border border-amber-200 bg-amber-500/10 px-3 py-2 text-sm font-medium text-warning">
                 {t("assignment.routingFallback")}:{" "}
-                {t(`assignmentReasons.${fallbackReason}`)}
+                {assignmentReasonLabel(fallbackReason)}
               </p>
             ) : null}
           </div>
@@ -370,7 +373,7 @@ export default async function CoordinatorTransferDetailPage({
         {transfer.reassignment_reason ? (
           <p className="rounded-panel border border-amber-200 bg-amber-500/10 px-3 py-2 text-sm font-medium text-warning">
             {t("transfer.lastFailure")}:{" "}
-            {t(`assignmentReasons.${transfer.reassignment_reason}`)}
+            {assignmentReasonLabel(transfer.reassignment_reason)}
           </p>
         ) : null}
       </section>
@@ -388,7 +391,7 @@ export default async function CoordinatorTransferDetailPage({
           <RejectTransferButton
             attentionReason={
               transfer.reassignment_reason
-                ? t(`assignmentReasons.${transfer.reassignment_reason}`)
+                ? assignmentReasonLabel(transfer.reassignment_reason)
                 : null
             }
             destinationName={destinationName}

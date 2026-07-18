@@ -150,6 +150,25 @@ const realtimeTablesByRole: Record<AppRole, string[]> = {
 };
 
 const sidebarPreferenceKey = "veyro-sidebar-collapsed";
+const sidebarPreferenceEvent = "veyro-sidebar-preference-changed";
+
+function subscribeToSidebarPreference(onStoreChange: () => void) {
+  window.addEventListener("storage", onStoreChange);
+  window.addEventListener(sidebarPreferenceEvent, onStoreChange);
+
+  return () => {
+    window.removeEventListener("storage", onStoreChange);
+    window.removeEventListener(sidebarPreferenceEvent, onStoreChange);
+  };
+}
+
+function getSidebarPreferenceSnapshot() {
+  return window.localStorage.getItem(sidebarPreferenceKey) === "1";
+}
+
+function getSidebarPreferenceServerSnapshot() {
+  return false;
+}
 
 function subscribeToClientStore() {
   return () => {};
@@ -166,10 +185,10 @@ function getServerSnapshot() {
 export function RoleShell({ children, profile, role }: RoleShellProps) {
   const content = roleContent[role];
   const t = useT();
-  const [isCollapsed, setIsCollapsed] = useState(
-    () =>
-      typeof window !== "undefined" &&
-      window.localStorage.getItem(sidebarPreferenceKey) === "1"
+  const isCollapsed = useSyncExternalStore(
+    subscribeToSidebarPreference,
+    getSidebarPreferenceSnapshot,
+    getSidebarPreferenceServerSnapshot
   );
   const isMounted = useSyncExternalStore(
     subscribeToClientStore,
@@ -195,11 +214,8 @@ export function RoleShell({ children, profile, role }: RoleShellProps) {
   }, [isMobileOpen]);
 
   function toggleCollapsed() {
-    setIsCollapsed((current) => {
-      const next = !current;
-      window.localStorage.setItem(sidebarPreferenceKey, next ? "1" : "0");
-      return next;
-    });
+    window.localStorage.setItem(sidebarPreferenceKey, isCollapsed ? "0" : "1");
+    window.dispatchEvent(new Event(sidebarPreferenceEvent));
   }
 
   const navItems = content.nav.map((item) => ({
