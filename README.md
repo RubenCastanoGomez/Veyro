@@ -19,6 +19,8 @@ environment-specific sign-off.
 - Address autocomplete, normalized geocoding, reverse-geocoding hints, and
   draggable operational markers.
 - One current `driver_locations` row per event/driver through upsert.
+- Recorded driver work sessions with idempotent start/end, worked-hour metrics,
+  and off-shift exclusion from live availability.
 - Automatic transfer assignment with capacity, schedule, location freshness,
   airport buffers, TomTom traffic-aware routing, fallback, and explanations.
 - Coordinator rejection of unresolved transfers with durable client state and
@@ -153,7 +155,8 @@ CI. Automated routing tests use mocks and never call TomTom.
 
 `pnpm seed:demo` is intended only for the configured local/demo Supabase
 project. It is idempotent and creates event-context, invitation, driver,
-vehicle, location, transfer, incident, assignment, and exception scenarios.
+vehicle, shift-history, location, transfer, incident, assignment, and exception
+scenarios.
 
 Demo users:
 

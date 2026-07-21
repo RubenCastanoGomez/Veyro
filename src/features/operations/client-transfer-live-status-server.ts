@@ -158,6 +158,7 @@ export async function getClientTransferLiveStatus(
     locationsResult,
     driversResult,
     membershipsResult,
+    activeShiftsResult,
     vehiclesResult,
     currentLocationsResult
   ] = await Promise.all([
@@ -182,6 +183,11 @@ export async function getClientTransferLiveStatus(
       .eq("role", "driver")
       .eq("status", "active"),
     admin
+      .from("driver_shifts")
+      .select("driver_id,started_at")
+      .eq("event_id", eventId)
+      .eq("status", "active"),
+    admin
       .from("vehicles")
       .select("id,event_id,capacity,status,current_driver_id")
       .eq("event_id", eventId),
@@ -197,6 +203,9 @@ export async function getClientTransferLiveStatus(
   const pickup = toPoint(pickupRow);
   const activeDriverUsers = new Set(
     (membershipsResult.data ?? []).map((membership) => membership.user_id)
+  );
+  const activeShiftByDriverId = new Map(
+    (activeShiftsResult.data ?? []).map((shift) => [shift.driver_id, shift])
   );
   const vehicleById = new Map(
     (vehiclesResult.data ?? []).map((vehicle) => [vehicle.id, vehicle])
@@ -214,6 +223,7 @@ export async function getClientTransferLiveStatus(
         ? (vehicleById.get(driver.assigned_vehicle_id) ?? null)
         : null;
       const point = toPoint(location);
+      const activeShift = activeShiftByDriverId.get(driver.id);
 
       return {
         activeIncidentId: driver.active_incident_id,
@@ -224,12 +234,8 @@ export async function getClientTransferLiveStatus(
           point && location
             ? { ...point, recordedAt: new Date(location.recorded_at) }
             : null,
-        shiftEndsAt: driver.shift_ends_at
-          ? new Date(driver.shift_ends_at)
-          : null,
-        shiftStartedAt: driver.shift_started_at
-          ? new Date(driver.shift_started_at)
-          : null,
+        shiftEndsAt: null,
+        shiftStartedAt: activeShift ? new Date(activeShift.started_at) : null,
         status: driver.status,
         vehicle: vehicle
           ? {
@@ -251,6 +257,7 @@ export async function getClientTransferLiveStatus(
   const aggregateDataAvailable = ![
     driversResult.error,
     membershipsResult.error,
+    activeShiftsResult.error,
     vehiclesResult.error,
     currentLocationsResult.error
   ].some(Boolean);

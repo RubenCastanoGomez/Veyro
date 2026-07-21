@@ -3,6 +3,7 @@ import type {
   AssignmentType,
   ClientDriverReadyNotificationStatus,
   DriverStatus,
+  DriverShiftStatus,
   EmailDeliveryStatus,
   EventAccessLinkStatus,
   EventMembershipStatus,
@@ -233,6 +234,40 @@ export type Database = {
           last_known_longitude?: number | null;
           last_location_updated_at?: string | null;
           active_incident_id?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        }
+      >;
+      driver_shifts: TableDefinition<
+        {
+          id: string;
+          event_id: string;
+          driver_id: string;
+          user_id: string;
+          started_at: string;
+          ended_at: string | null;
+          duration_seconds: number | null;
+          status: DriverShiftStatus;
+          started_location_latitude: number | null;
+          started_location_longitude: number | null;
+          ended_location_latitude: number | null;
+          ended_location_longitude: number | null;
+          created_at: string;
+          updated_at: string;
+        },
+        {
+          id?: string;
+          event_id: string;
+          driver_id: string;
+          user_id: string;
+          started_at?: string;
+          ended_at?: string | null;
+          duration_seconds?: number | null;
+          status?: DriverShiftStatus;
+          started_location_latitude?: number | null;
+          started_location_longitude?: number | null;
+          ended_location_latitude?: number | null;
+          ended_location_longitude?: number | null;
           created_at?: string;
           updated_at?: string;
         }
@@ -565,6 +600,14 @@ export type Database = {
       driver_update_transfer_status: {
         Args: { target_transfer_id: string; next_status: TransferStatus };
         Returns: Database["public"]["Tables"]["transfers"]["Row"];
+      };
+      start_driver_shift: {
+        Args: { target_event_id: string };
+        Returns: Database["public"]["Tables"]["driver_shifts"]["Row"];
+      };
+      end_driver_shift: {
+        Args: { target_event_id: string };
+        Returns: Database["public"]["Tables"]["driver_shifts"]["Row"];
       };
       reject_attention_transfer: {
         Args: {

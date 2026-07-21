@@ -154,6 +154,7 @@ export async function assignTransferAutomatically({
     driversResult,
     vehiclesResult,
     membershipsResult,
+    activeShiftsResult,
     locationsCurrentResult,
     plannedResult
   ] = await Promise.all([
@@ -171,6 +172,11 @@ export async function assignTransferAutomatically({
       .select("user_id")
       .eq("event_id", eventId)
       .eq("role", "driver")
+      .eq("status", "active"),
+    admin
+      .from("driver_shifts")
+      .select("driver_id,started_at")
+      .eq("event_id", eventId)
       .eq("status", "active"),
     admin.from("driver_locations").select("*").eq("event_id", eventId),
     admin
@@ -247,6 +253,9 @@ export async function assignTransferAutomatically({
   const activeDriverUsers = new Set(
     (membershipsResult.data ?? []).map((membership) => membership.user_id)
   );
+  const activeShiftByDriverId = new Map(
+    (activeShiftsResult.data ?? []).map((shift) => [shift.driver_id, shift])
+  );
   const currentLocationByDriver = new Map(
     (locationsCurrentResult.data ?? []).map((location) => [
       location.driver_id,
@@ -254,8 +263,13 @@ export async function assignTransferAutomatically({
     ])
   );
   const drivers: AssignmentDriver[] = (driversResult.data ?? [])
-    .filter((driver) => activeDriverUsers.has(driver.user_id))
+    .filter(
+      (driver) =>
+        activeDriverUsers.has(driver.user_id) &&
+        activeShiftByDriverId.has(driver.id)
+    )
     .map((driver) => {
+      const activeShift = activeShiftByDriverId.get(driver.id);
       const currentLocation = currentLocationByDriver.get(driver.id);
       const latitude =
         currentLocation?.latitude ?? driver.last_known_latitude ?? null;
@@ -276,8 +290,8 @@ export async function assignTransferAutomatically({
         lastLocationUpdatedAt: toDate(
           currentLocation?.recorded_at ?? driver.last_location_updated_at
         ),
-        shiftEndsAt: toDate(driver.shift_ends_at),
-        shiftStartedAt: toDate(driver.shift_started_at),
+        shiftEndsAt: null,
+        shiftStartedAt: toDate(activeShift?.started_at ?? null),
         status: driver.status
       };
     });

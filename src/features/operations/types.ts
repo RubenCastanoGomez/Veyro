@@ -7,6 +7,8 @@ export type LocationRow =
   Database["public"]["Tables"]["event_locations"]["Row"];
 export type VehicleRow = Database["public"]["Tables"]["vehicles"]["Row"];
 export type DriverRow = Database["public"]["Tables"]["drivers"]["Row"];
+export type DriverShiftRow =
+  Database["public"]["Tables"]["driver_shifts"]["Row"];
 export type TransferRow = Database["public"]["Tables"]["transfers"]["Row"];
 export type TransferEventRow =
   Database["public"]["Tables"]["transfer_events"]["Row"];

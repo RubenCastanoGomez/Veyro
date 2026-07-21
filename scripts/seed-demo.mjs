@@ -835,8 +835,8 @@ async function main() {
     last_known_longitude: index < 13 ? 2.56 + index * 0.011 : null,
     last_location_updated_at:
       index < 10 ? minutesFromNow(-5) : index < 13 ? minutesFromNow(-45) : null,
-    shift_ends_at: minutesFromNow(60 * 8),
-    shift_started_at: minutesFromNow(-90),
+    shift_ends_at: index > 12 ? minutesFromNow(-60) : null,
+    shift_started_at: minutesFromNow(index > 12 ? -8 * 60 : -90),
     standby_frequency_minutes: index % 5 === 0 ? 15 : null,
     standby_instructions:
       index % 5 === 0
@@ -880,7 +880,7 @@ async function main() {
     last_known_latitude: 41.3874,
     last_known_longitude: 2.1686,
     last_location_updated_at: minutesFromNow(-5),
-    shift_ends_at: minutesFromNow(60 * 6),
+    shift_ends_at: null,
     shift_started_at: minutesFromNow(-30),
     standby_frequency_minutes: null,
     standby_instructions: "Stay available for the Barcelona launch operation.",
@@ -892,6 +892,44 @@ async function main() {
   };
 
   await upsert("drivers", [...driverRows, multiEventDriverRow]);
+  const seededDrivers = [...driverRows, multiEventDriverRow];
+  await deleteWhereIn(
+    "driver_shifts",
+    "driver_id",
+    seededDrivers.map((driver) => driver.id)
+  );
+  await upsert(
+    "driver_shifts",
+    seededDrivers.map((driver, index) => {
+      const active = !["off_shift", "offline"].includes(driver.status);
+      const endedAt = active ? null : driver.shift_ends_at;
+
+      return {
+        driver_id: driver.id,
+        duration_seconds:
+          endedAt === null
+            ? null
+            : Math.max(
+                0,
+                Math.floor(
+                  (new Date(endedAt).getTime() -
+                    new Date(driver.shift_started_at).getTime()) /
+                    1000
+                )
+              ),
+        ended_at: endedAt,
+        ended_location_latitude: active ? null : driver.last_known_latitude,
+        ended_location_longitude: active ? null : driver.last_known_longitude,
+        event_id: driver.event_id,
+        id: demoId(940 + index),
+        started_at: driver.shift_started_at,
+        started_location_latitude: driver.last_known_latitude,
+        started_location_longitude: driver.last_known_longitude,
+        status: active ? "active" : "completed",
+        user_id: driver.user_id
+      };
+    })
+  );
   await assertNoError(
     await supabase
       .from("vehicles")

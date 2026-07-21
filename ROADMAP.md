@@ -52,6 +52,8 @@ requires device, provider, deployment, deliverability, and security sign-off.
 
 - Driver shift/standby/location, transfer lifecycle, pickup arrival, completion,
   and incident reporting.
+- Persistent driver work sessions, worked-hour metrics, and active-shift gates
+  for Live Map, assignment, and nearby availability.
 - Coordinator Live Map with current markers, event locations, filters, search,
   map types, Realtime updates, and selected-driver TomTom route geometry.
 - Shared natural map zoom and contained wheel/trackpad/pinch gestures.

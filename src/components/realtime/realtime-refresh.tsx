@@ -11,6 +11,7 @@ type RealtimeRefreshProps = {
 };
 
 const eventScopedTables = new Set([
+  "driver_shifts",
   "driver_locations",
   "incidents",
   "transfers"

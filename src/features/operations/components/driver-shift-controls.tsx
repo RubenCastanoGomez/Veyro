@@ -1,6 +1,7 @@
 "use client";
 
 import { MapPin, Play, Square } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -12,6 +13,7 @@ import {
 import type {
   ActionResult,
   DriverRow,
+  DriverShiftRow,
   LocationRow
 } from "@/features/operations/types";
 import { useT } from "@/i18n/client";
@@ -21,6 +23,7 @@ import { ActionMessage } from "./action-message";
 
 type DriverShiftControlsProps = {
   activeTransferCount: number;
+  currentShift: DriverShiftRow | null;
   driver: DriverRow;
   locations: LocationRow[];
 };
@@ -47,17 +50,15 @@ function formatDuration(startedAt: string | null) {
 
 export function DriverShiftControls({
   activeTransferCount,
+  currentShift,
   driver,
   locations
 }: DriverShiftControlsProps) {
   const t = useT();
+  const router = useRouter();
   const [result, setResult] = useState<ActionResult | null>(null);
   const [isPending, startTransition] = useTransition();
-  const isShiftActive = Boolean(
-    driver.shift_started_at &&
-    !driver.shift_ends_at &&
-    driver.status !== "off_shift"
-  );
+  const isShiftActive = currentShift?.status === "active";
   const standbyLocations = useMemo(
     () =>
       locations.filter(
@@ -77,7 +78,7 @@ export function DriverShiftControls({
     }
 
     function updateDuration() {
-      setDuration(formatDuration(driver.shift_started_at));
+      setDuration(formatDuration(currentShift?.started_at ?? null));
     }
 
     const initialUpdate = window.setTimeout(updateDuration, 0);
@@ -87,26 +88,38 @@ export function DriverShiftControls({
       window.clearTimeout(initialUpdate);
       window.clearInterval(interval);
     };
-  }, [driver.shift_started_at, isShiftActive]);
+  }, [currentShift?.started_at, isShiftActive]);
 
-  function runAction(
-    action: (input: unknown) => Promise<ActionResult>,
-    input: unknown
-  ) {
+  function runAction(action: () => Promise<ActionResult>) {
     startTransition(async () => {
-      const actionResult = await action(input);
+      const actionResult = await action();
       setResult(actionResult);
+
+      if (actionResult.status === "success") {
+        router.refresh();
+      }
     });
   }
 
-  if (!isShiftActive) {
+  if (!currentShift || !isShiftActive) {
     return (
       <div className="grid gap-3">
+        <div className="rounded-panel border border-line bg-panel/70 p-4">
+          <p className="text-sm font-medium text-muted">
+            {t("driver.shiftStatus")}
+          </p>
+          <p className="mt-2 text-lg font-semibold text-ink">
+            {t("driver.offShift")}
+          </p>
+          <p className="mt-1 text-sm leading-6 text-muted">
+            {t("driver.offShiftHelp")}
+          </p>
+        </div>
         <Button
           disabled={isPending}
           size="lg"
           type="button"
-          onClick={() => runAction(startShiftAction, { driverId: driver.id })}
+          onClick={() => runAction(startShiftAction)}
         >
           <Play className="h-5 w-5" aria-hidden="true" />
           {t("driver.startShift")}
@@ -127,11 +140,15 @@ export function DriverShiftControls({
     <div className="grid gap-4">
       <div className="rounded-panel border border-line bg-panel/70 p-4">
         <p className="text-sm font-medium text-muted">
-          {t("driver.shiftDuration")}
+          {t("driver.shiftActiveSince", {
+            time: new Intl.DateTimeFormat(undefined, {
+              timeStyle: "short"
+            }).format(new Date(currentShift.started_at))
+          })}
         </p>
         <p className="mt-2 text-3xl font-semibold text-ink">{duration}</p>
         <p className="mt-2 text-sm leading-6 text-muted">
-          {t("driver.standbyHelp")}
+          {t("driver.currentDuration")}
         </p>
       </div>
 
@@ -160,11 +177,13 @@ export function DriverShiftControls({
           type="button"
           variant="secondary"
           onClick={() =>
-            runAction(selectDriverStandbyAction, {
-              driverId: driver.id,
-              standbyLocationId: effectiveSelectedLocationId,
-              standbyMode: "general_availability"
-            })
+            runAction(() =>
+              selectDriverStandbyAction({
+                driverId: driver.id,
+                standbyLocationId: effectiveSelectedLocationId,
+                standbyMode: "general_availability"
+              })
+            )
           }
         >
           <MapPin className="h-5 w-5" aria-hidden="true" />
@@ -193,7 +212,7 @@ export function DriverShiftControls({
           variant="danger"
           onClick={() => {
             if (window.confirm(t("driver.confirmEndShift"))) {
-              runAction(endShiftAction, { driverId: driver.id });
+              runAction(endShiftAction);
             }
           }}
         >

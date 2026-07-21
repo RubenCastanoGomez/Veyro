@@ -62,8 +62,15 @@ function getIncidentTone(status: IncidentStatus) {
 export default async function DriverDashboardPage() {
   const { dictionary, locale } = await getServerDictionary();
   const t = (key: string) => translate(dictionary, key);
-  const { driver, event, incidents, locations, transfers, vehicle } =
-    await getDriverDashboardContext();
+  const {
+    currentShift,
+    driver,
+    event,
+    incidents,
+    locations,
+    transfers,
+    vehicle
+  } = await getDriverDashboardContext();
 
   if (!driver) {
     return (
@@ -409,6 +416,7 @@ export default async function DriverDashboardPage() {
         </dl>
         <DriverShiftControls
           activeTransferCount={activeTransfers.length}
+          currentShift={currentShift}
           driver={driver}
           locations={locations}
         />

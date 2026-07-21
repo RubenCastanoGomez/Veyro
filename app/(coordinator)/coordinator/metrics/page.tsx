@@ -1,4 +1,12 @@
-import { BarChart3, Gauge, Route, Timer } from "lucide-react";
+import {
+  BarChart3,
+  Clock3,
+  Gauge,
+  Route,
+  Timer,
+  UserRoundCheck,
+  UserRoundX
+} from "lucide-react";
 
 import { StatusPill } from "@/components/ui/status-pill";
 import { EventSelector } from "@/features/operations/components/event-selector";
@@ -32,6 +40,36 @@ function formatDistance(value: number, locale: string) {
   }).format(value)} km`;
 }
 
+function formatDuration(value: number | null, locale: string) {
+  if (value === null) {
+    return "--";
+  }
+
+  const hours = Math.floor(value / 3600);
+  const minutes = Math.floor((value % 3600) / 60);
+  const number = new Intl.NumberFormat(locale);
+
+  return hours > 0
+    ? `${number.format(hours)} h ${number.format(minutes)} min`
+    : `${number.format(minutes)} min`;
+}
+
+function formatDateTime(
+  value: string | null,
+  locale: string,
+  timeZone: string
+) {
+  if (!value) {
+    return "--";
+  }
+
+  return new Intl.DateTimeFormat(locale, {
+    dateStyle: "short",
+    timeStyle: "short",
+    timeZone
+  }).format(new Date(value));
+}
+
 export default async function CoordinatorMetricsPage({
   searchParams
 }: CoordinatorMetricsPageProps) {
@@ -39,7 +77,8 @@ export default async function CoordinatorMetricsPage({
   const { dictionary, locale } = await getServerDictionary();
   const t = (key: string) => translate(dictionary, key);
   const context = await getCoordinatorMetricsContext(eventId);
-  const { metrics } = context;
+  const { driverShiftMetrics, metrics } = context;
+  const eventTimeZone = context.selectedEvent?.timezone ?? "UTC";
 
   const cards = [
     {
@@ -110,6 +149,128 @@ export default async function CoordinatorMetricsPage({
             </article>
           );
         })}
+      </section>
+
+      <section className="grid gap-4">
+        <div>
+          <h3 className="text-lg font-semibold text-ink">
+            {t("metrics.driverShifts")}
+          </h3>
+          <p className="mt-1 text-sm leading-6 text-muted">
+            {t("metrics.driverShiftsDescription")}
+          </p>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {[
+            {
+              icon: UserRoundCheck,
+              label: t("metrics.activeShifts"),
+              value: String(driverShiftMetrics.activeShiftsCount)
+            },
+            {
+              icon: Clock3,
+              label: t("metrics.totalDriverHoursToday"),
+              value: `${new Intl.NumberFormat(locale, {
+                maximumFractionDigits: 1
+              }).format(driverShiftMetrics.totalDriverHoursToday)} h`
+            },
+            {
+              icon: Timer,
+              label: t("metrics.averageShiftDuration"),
+              value: formatDuration(
+                driverShiftMetrics.averageShiftDurationTodaySeconds,
+                locale
+              )
+            },
+            {
+              icon: UserRoundX,
+              label: t("metrics.driversOffShift"),
+              value: String(driverShiftMetrics.driversOffShiftCount)
+            }
+          ].map((metric) => {
+            const Icon = metric.icon;
+
+            return (
+              <article
+                className="material-elevated rounded-panel p-4"
+                key={metric.label}
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-sm font-medium text-muted">
+                    {metric.label}
+                  </p>
+                  <Icon className="h-4 w-4 text-action" aria-hidden="true" />
+                </div>
+                <p className="mt-3 text-2xl font-semibold text-ink">
+                  {metric.value}
+                </p>
+              </article>
+            );
+          })}
+        </div>
+
+        <div className="table-surface overflow-hidden">
+          <div className="border-b border-line px-4 py-3">
+            <h3 className="text-base font-semibold text-ink">
+              {t("metrics.recentShifts")}
+            </h3>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[680px] border-collapse text-left text-sm">
+              <thead className="bg-surface text-muted">
+                <tr>
+                  <th className="px-3 py-2 font-medium">{t("roles.driver")}</th>
+                  <th className="px-3 py-2 font-medium">
+                    {t("operations.status")}
+                  </th>
+                  <th className="px-3 py-2 font-medium">
+                    {t("metrics.startedAt")}
+                  </th>
+                  <th className="px-3 py-2 font-medium">
+                    {t("metrics.endedAt")}
+                  </th>
+                  <th className="px-3 py-2 font-medium">
+                    {t("metrics.duration")}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {driverShiftMetrics.recentShifts.length === 0 ? (
+                  <tr className="border-t border-line">
+                    <td className="px-3 py-3 text-muted" colSpan={5}>
+                      {t("metrics.noShifts")}
+                    </td>
+                  </tr>
+                ) : (
+                  driverShiftMetrics.recentShifts.map((shift) => (
+                    <tr className="border-t border-line" key={shift.id}>
+                      <td className="px-3 py-3 font-medium text-ink">
+                        {shift.driverLabel}
+                      </td>
+                      <td className="px-3 py-3">
+                        <StatusPill
+                          tone={shift.status === "active" ? "ok" : "neutral"}
+                        >
+                          {t(`shiftStatus.${shift.status}`)}
+                        </StatusPill>
+                      </td>
+                      <td className="px-3 py-3 text-muted">
+                        {formatDateTime(shift.startedAt, locale, eventTimeZone)}
+                      </td>
+                      <td className="px-3 py-3 text-muted">
+                        {formatDateTime(shift.endedAt, locale, eventTimeZone)}
+                      </td>
+                      <td className="px-3 py-3 text-muted">
+                        {formatDuration(shift.durationSeconds, locale)}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

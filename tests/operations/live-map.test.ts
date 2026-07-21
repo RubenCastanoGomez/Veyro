@@ -51,6 +51,7 @@ const vehicles: LiveMapVehicleInput[] = [
 function driver(overrides: Partial<LiveMapDriverInput>): LiveMapDriverInput {
   return {
     assignedVehicleId: "vehicle-1",
+    hasActiveShift: true,
     id: "driver-1",
     lastKnownLatitude: 39.57,
     lastKnownLongitude: 2.65,
@@ -137,6 +138,20 @@ describe("live map model", () => {
     expect(model.drivers[0]?.tone).toBe("danger");
   });
 
+  it("excludes off-shift drivers while preserving their stored location", () => {
+    const model = buildLiveMapModel({
+      drivers: [driver({ hasActiveShift: false, status: "off_shift" })],
+      locations,
+      now,
+      transfers: [],
+      vehicles
+    });
+
+    expect(model.drivers).toHaveLength(0);
+    expect(model.driverMarkers).toHaveLength(0);
+    expect(driver({ hasActiveShift: false }).lastKnownLatitude).toBe(39.57);
+  });
+
   it("supports an empty driver state", () => {
     const model = buildLiveMapModel({
       drivers: [],
@@ -202,7 +217,7 @@ describe("live map model", () => {
         driver({ id: "driver-1", status: "available" }),
         driver({
           id: "driver-2",
-          status: "incident",
+          status: "standby",
           userId: "33333333-3333-4333-8333-333333333333"
         })
       ],
@@ -214,8 +229,8 @@ describe("live map model", () => {
 
     expect(
       filterLiveMapDrivers(model.drivers, {
-        query: "incident",
-        statuses: new Set(["available", "incident"]),
+        query: "standby",
+        statuses: new Set(["available", "standby"]),
         transferStatuses: new Set(["none"]),
         vehicleStatuses: new Set(["available"])
       })
@@ -225,6 +240,19 @@ describe("live map model", () => {
         statuses: new Set(["available"])
       })
     ).toHaveLength(1);
+  });
+
+  it("excludes drivers with a blocking incident from active markers", () => {
+    const model = buildLiveMapModel({
+      drivers: [driver({ hasActiveShift: true, status: "incident" })],
+      locations,
+      now,
+      transfers: [],
+      vehicles
+    });
+
+    expect(model.drivers).toHaveLength(0);
+    expect(model.driverMarkers).toHaveLength(0);
   });
 
   it("filters drivers by vehicle and transfer status", () => {

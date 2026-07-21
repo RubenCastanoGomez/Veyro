@@ -188,11 +188,25 @@ Location geocoding metadata lives in:
 
 This migration adds nullable address-normalization fields to `event_locations`, backfills legacy rows with their existing `address`, marks them as `legacy`, and adds an event/place id index for duplicate detection.
 
-## Latest Shift Flow Note
+## Driver Work Shifts
 
-The current driver shift and standby correction did not require a new migration. It uses the existing `drivers.shift_started_at`, `drivers.shift_ends_at`, `drivers.status`, `drivers.standby_location_id`, and `drivers.standby_mode` fields.
+Historical work sessions live in `driver_shifts`, added by
+`20260721170000_driver_work_shifts.sql`. Each row stores event, driver, user,
+actual start/end, calculated duration, status, and optional start/end current
+coordinates. A partial unique index on `(event_id, driver_id)` where
+`status = 'active'` guarantees one active session per driver/event.
 
-Historical shift records remain a future enhancement.
+`start_driver_shift(event_id)` and `end_driver_shift(event_id)` resolve the
+authenticated driver through active event membership and are idempotent. Direct
+table writes are not granted to authenticated clients. RLS permits owning
+drivers and coordinators of the same event to read rows; clients and anon have
+no access. `drivers.shift_started_at`, `drivers.shift_ends_at`, and `status`
+remain the current operational projection for existing screens.
+
+Ending a shift does not delete `driver_locations`. Live availability,
+assignment, and nearby-driver aggregation require an active `driver_shifts`
+row, so the last known position remains available for audit without presenting
+the driver as working.
 
 ## Final MVP Database QA
 

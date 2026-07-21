@@ -145,8 +145,8 @@ export const roleContent: Record<
 
 const realtimeTablesByRole: Record<AppRole, string[]> = {
   client: ["transfers"],
-  coordinator: ["transfers", "driver_locations", "incidents"],
-  driver: ["transfers", "driver_locations", "incidents"]
+  coordinator: ["transfers", "driver_locations", "driver_shifts", "incidents"],
+  driver: ["transfers", "driver_locations", "driver_shifts", "incidents"]
 };
 
 const sidebarPreferenceKey = "veyro-sidebar-collapsed";

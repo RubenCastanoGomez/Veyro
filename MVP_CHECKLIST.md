@@ -57,6 +57,12 @@ validated on every device/provider environment. Manual sign-off is tracked in
 ### Driver Operations
 
 - [x] Shift start, standby selection, duration, and protected shift end.
+- [x] Persistent `driver_shifts` history with one active session per
+      driver/event and idempotent start/end.
+- [x] Coordinator shift metrics for active sessions, worked hours, average
+      duration, off-shift drivers, and recent history.
+- [x] Off-shift drivers excluded from Live Map, automatic assignment, and
+      nearby-driver counts without deleting their last location.
 - [x] Browser geolocation sharing while the page is active.
 - [x] One current `driver_locations` row per event/driver through upsert.
 - [x] Driver current/upcoming transfer views and airport/flight context.

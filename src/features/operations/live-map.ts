@@ -20,6 +20,7 @@ export type MapTone = "danger" | "info" | "neutral" | "ok" | "warning";
 
 export type LiveMapDriverInput = {
   assignedVehicleId: string | null;
+  hasActiveShift: boolean;
   id: string;
   lastKnownLatitude: number | null;
   lastKnownLongitude: number | null;
@@ -299,15 +300,20 @@ export function buildLiveMapModel({
   transfers,
   vehicles
 }: BuildLiveMapModelInput): LiveMapModel {
+  const activeDrivers = drivers.filter(
+    (driver) =>
+      driver.hasActiveShift &&
+      !["off_shift", "offline", "break", "incident"].includes(driver.status)
+  );
   const vehicleById = new Map(vehicles.map((vehicle) => [vehicle.id, vehicle]));
   const locationById = new Map(
     locations.map((location) => [location.id, location])
   );
-  const driversWithoutLocation = drivers.filter(
+  const driversWithoutLocation = activeDrivers.filter(
     (driver) =>
       driver.lastKnownLatitude === null || driver.lastKnownLongitude === null
   ).length;
-  const staleDrivers = drivers.filter((driver) =>
+  const staleDrivers = activeDrivers.filter((driver) =>
     isStale(driver.lastLocationUpdatedAt, now, staleLocationMinutes)
   ).length;
 
@@ -322,7 +328,7 @@ export function buildLiveMapModel({
       tone: "neutral"
     })
   );
-  const rawDriverMarkers: Omit<LiveMapMarker, "x" | "y">[] = drivers
+  const rawDriverMarkers: Omit<LiveMapMarker, "x" | "y">[] = activeDrivers
     .filter(
       (driver) =>
         driver.lastKnownLatitude !== null && driver.lastKnownLongitude !== null
@@ -431,7 +437,7 @@ export function buildLiveMapModel({
     driverMarkers: normalizedMarkers.filter(
       (marker) => !locationMarkerIds.has(marker.id)
     ),
-    drivers: drivers.map((driver) => {
+    drivers: activeDrivers.map((driver) => {
       const stale = isStale(
         driver.lastLocationUpdatedAt,
         now,

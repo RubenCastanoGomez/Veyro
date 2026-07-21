@@ -39,6 +39,7 @@ Supabase Realtime is used for:
 - Transfer lifecycle updates.
 - Transfer history events and assignment confirmations.
 - Driver current-location inserts and updates.
+- Driver shift start/end updates.
 - Incidents and alerts.
 - Coordinator intervention state.
 
@@ -49,6 +50,20 @@ The current UI uses a small role-aware refresh component in `src/components/real
 The MVP uses browser geolocation from the driver dashboard. While sharing is active, the app upserts the current `driver_locations` row roughly every 15 seconds using the `(event_id, driver_id)` conflict key. A unique database constraint prevents duplicate current rows, and a trigger keeps the denormalized coordinates on `drivers` synchronized for operational screens and assignment scoring. Realtime listens for both the initial insert and subsequent updates.
 
 Location history is deliberately outside the MVP. A future history feature must use a separate retention-managed table instead of changing the current-location contract.
+
+## Driver Shift Model
+
+`driver_shifts` records actual work sessions; `drivers` keeps the denormalized
+current operational state. Authenticated, event-scoped RPCs start and end shifts
+under row locks, calculate duration, reject cross-event access, and prevent
+ending while a transfer is active. A partial unique index provides the final
+concurrency guard against duplicate active sessions.
+
+Availability consumers use the historical model's active row as a hard gate:
+Live Map, automatic assignment, and nearby-driver aggregation all exclude a
+driver without an active session. Realtime publishes `driver_shifts` and the
+role shell refreshes only rows visible through RLS. Coordinator shift metrics
+are assembled server-side in the event timezone.
 
 Location visibility stays role-scoped: coordinators can supervise drivers for
 their events, drivers can write their own location, and clients receive only a

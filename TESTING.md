@@ -180,6 +180,25 @@ having count(*) > 1;
 Share several driver positions and confirm `recorded_at`, coordinates, and
 `updated_at` change on one row for the same event/driver.
 
+### Driver Work Shifts
+
+After applying `20260721170000_driver_work_shifts.sql`, this query must return
+zero rows:
+
+```sql
+select event_id, driver_id, count(*)
+from public.driver_shifts
+where status = 'active'
+group by event_id, driver_id
+having count(*) > 1;
+```
+
+Start a demo driver's shift twice and confirm there is one active row. End it
+after completing active transfers and confirm `ended_at`, `duration_seconds`,
+and `status = 'completed'`, while the matching `driver_locations` row remains.
+Refresh Coordinator Metrics and Live Map: the history must remain visible in
+Metrics while the ended driver disappears from active availability.
+
 ### Assignment And Routing Metadata
 
 ```sql

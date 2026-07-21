@@ -27,6 +27,8 @@ They can:
 - inspect assignment explanations and transfers in `needs_attention`;
 - reject a `needs_attention` transfer with a client-facing reason;
 - supervise current driver positions and active routes;
+- review active driver shifts, hours worked today, average duration, and recent
+  completed sessions;
 - manage operational transfer and incident states.
 
 Normal coordinators do not create events from the operational sidebar. Event
@@ -38,13 +40,15 @@ Drivers can:
 
 - register or sign in through a driver invitation;
 - access only events where they have an active driver membership;
-- start a shift, select standby, and share browser geolocation;
+- start an idempotent recorded work shift, select standby, and share browser
+  geolocation;
 - view their current and upcoming assigned transfers;
 - see passenger, route, capacity, and manually entered airport/flight context;
 - confirm a service, go to pickup, mark pickup arrival, board the passenger,
   and complete the transfer;
 - report an operational incident;
-- end a shift when no active transfer blocks that action.
+- end a shift when no active transfer blocks that action, preserving the
+  completed session and worked duration.
 
 ### Client
 
@@ -158,6 +162,24 @@ having count(*) > 1;
 ```
 
 The expected result is zero rows.
+
+## Driver Work Shifts
+
+`driver_shifts` is the auditable work-session history. Starting a shift creates
+one `active` row for the authenticated driver and event; a partial unique index
+prevents a second active row. Repeated start/end requests are idempotent.
+Ending a shift records `ended_at`, `duration_seconds`, optional final current
+coordinates, and status `completed` while updating the operational driver
+projection to `off_shift`.
+
+The last `driver_locations` row is deliberately retained. Availability is
+instead derived from an active shift: drivers without one are excluded from
+Live Map markers, automatic assignment, and the client's nearby-driver count.
+Realtime refreshes coordinator and driver views when a shift changes.
+Coordinator Metrics uses the event timezone for active shifts, today's worked
+hours, average completed-shift duration, off-shift drivers, and recent history.
+Only owning drivers and coordinators of the same event can read shift rows;
+start/end mutations run through authenticated database functions.
 
 ## Automatic Transfer Assignment
 

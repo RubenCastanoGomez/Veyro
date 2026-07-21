@@ -37,6 +37,8 @@ export type DriverStatus =
   | "incident"
   | "offline";
 
+export type DriverShiftStatus = "active" | "completed" | "cancelled";
+
 export type TransferStatus =
   | "requested"
   | "assigning"

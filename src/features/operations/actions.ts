@@ -134,6 +134,70 @@ async function getAuthorizedDriver(driverId: string) {
   return { driver, error: null, supabase: auth.supabase };
 }
 
+async function getAuthorizedCurrentDriver() {
+  const t = await getActionTranslator();
+  const auth = await getSignedInUserId();
+
+  if (auth.error || !auth.userId) {
+    return { driver: null, error: auth.error, supabase: auth.supabase };
+  }
+
+  const eventId = await getActiveEventIdFromCookie();
+  const access = eventId
+    ? await getEventAccessForUser(auth.userId, eventId)
+    : null;
+
+  if (!eventId || access?.role !== "driver") {
+    return {
+      driver: null,
+      error: t("actions.shiftPermission"),
+      supabase: auth.supabase
+    };
+  }
+
+  const { data: driver, error } = await auth.supabase
+    .from("drivers")
+    .select("*")
+    .eq("event_id", eventId)
+    .eq("user_id", auth.userId)
+    .maybeSingle();
+
+  if (error || !driver) {
+    return {
+      driver: null,
+      error: error ? parseError(error, t) : t("actions.shiftPermission"),
+      supabase: auth.supabase
+    };
+  }
+
+  return { driver, error: null, supabase: auth.supabase };
+}
+
+function getShiftActionError(
+  error: unknown,
+  t: (key: string, params?: Record<string, string | number>) => string,
+  fallbackKey: "actions.shiftStartFailed" | "actions.shiftEndFailed"
+) {
+  const message = parseError(error);
+
+  if (message.includes("active_transfer_exists")) {
+    return t("actions.endShiftBlocked");
+  }
+
+  if (
+    message.includes("authentication_required") ||
+    message.includes("active_driver_membership_required")
+  ) {
+    return t("actions.shiftPermission");
+  }
+
+  if (message.includes("no_active_shift")) {
+    return t("actions.noActiveShift");
+  }
+
+  return t(fallbackKey);
+}
+
 async function ensureCoordinatorForEvent(eventId: string): Promise<boolean> {
   const auth = await getSignedInUserId();
 
@@ -704,22 +768,14 @@ export async function assignDriverStandbyAction(
   };
 }
 
-export async function startShiftAction(input: unknown): Promise<ActionResult> {
+export async function startShiftAction(): Promise<ActionResult> {
   const t = await getActionTranslator();
-  const parsed = driverShiftSchema.safeParse(input);
-
-  if (!parsed.success) {
-    return {
-      message: t("actions.driverNotIdentified"),
-      status: "error"
-    };
-  }
 
   const {
     driver,
     error: authError,
     supabase
-  } = await getAuthorizedDriver(parsed.data.driverId);
+  } = await getAuthorizedCurrentDriver();
 
   if (authError || !driver) {
     return {
@@ -728,19 +784,13 @@ export async function startShiftAction(input: unknown): Promise<ActionResult> {
     };
   }
 
-  const { error } = await supabase
-    .from("drivers")
-    .update({
-      shift_started_at: new Date().toISOString(),
-      shift_ends_at: null,
-      status: "available"
-    })
-    .eq("id", driver.id)
-    .eq("user_id", driver.user_id);
+  const { data: shift, error } = await supabase.rpc("start_driver_shift", {
+    target_event_id: driver.event_id
+  });
 
   if (error) {
     return {
-      message: parseError(error, t),
+      message: getShiftActionError(error, t, "actions.shiftStartFailed"),
       status: "error"
     };
   }
@@ -751,6 +801,7 @@ export async function startShiftAction(input: unknown): Promise<ActionResult> {
   revalidatePath("/coordinator/operations");
 
   return {
+    id: shift.id,
     message: t("actions.shiftStarted"),
     status: "success"
   };
@@ -904,22 +955,14 @@ export async function selectDriverStandbyAction(
   };
 }
 
-export async function endShiftAction(input: unknown): Promise<ActionResult> {
+export async function endShiftAction(): Promise<ActionResult> {
   const t = await getActionTranslator();
-  const parsed = driverShiftSchema.safeParse(input);
-
-  if (!parsed.success) {
-    return {
-      message: t("actions.driverNotIdentified"),
-      status: "error"
-    };
-  }
 
   const {
     driver,
     error: authError,
     supabase
-  } = await getAuthorizedDriver(parsed.data.driverId);
+  } = await getAuthorizedCurrentDriver();
 
   if (authError || !driver) {
     return {
@@ -949,20 +992,13 @@ export async function endShiftAction(input: unknown): Promise<ActionResult> {
     };
   }
 
-  const { error } = await supabase
-    .from("drivers")
-    .update({
-      shift_ends_at: new Date().toISOString(),
-      standby_location_id: null,
-      standby_mode: "general_availability",
-      status: "off_shift"
-    })
-    .eq("id", driver.id)
-    .eq("user_id", driver.user_id);
+  const { data: shift, error } = await supabase.rpc("end_driver_shift", {
+    target_event_id: driver.event_id
+  });
 
   if (error) {
     return {
-      message: parseError(error, t),
+      message: getShiftActionError(error, t, "actions.shiftEndFailed"),
       status: "error"
     };
   }
@@ -974,6 +1010,7 @@ export async function endShiftAction(input: unknown): Promise<ActionResult> {
   revalidatePath("/coordinator/operations");
 
   return {
+    id: shift.id,
     message: t("actions.shiftEnded"),
     status: "success"
   };

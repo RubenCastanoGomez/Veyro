@@ -33,9 +33,13 @@ export default async function CoordinatorLiveMapPage({
   const { dictionary, locale } = await getServerDictionary();
   const t = (key: string) => translate(dictionary, key);
   const context = await getCoordinatorLiveMapContext(eventId);
+  const activeShiftDriverIds = new Set(
+    context.activeShifts.map((shift) => shift.driver_id)
+  );
   const model = buildLiveMapModel({
     drivers: context.drivers.map((driver) => ({
       assignedVehicleId: driver.assigned_vehicle_id,
+      hasActiveShift: activeShiftDriverIds.has(driver.id),
       id: driver.id,
       lastKnownLatitude: driver.last_known_latitude,
       lastKnownLongitude: driver.last_known_longitude,
@@ -71,9 +75,7 @@ export default async function CoordinatorLiveMapPage({
     }))
   });
   const providerStatus = getMapProviderStatus();
-  const activeDrivers = context.drivers.filter(
-    (driver) => driver.status !== "off_shift" && driver.status !== "offline"
-  ).length;
+  const activeDrivers = model.drivers.length;
 
   return (
     <div className="grid gap-6">

@@ -3,8 +3,13 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 import { buildOperationalAlerts, type OperationalAlert } from "./alerts";
 import { buildOperationsMetrics, type OperationsMetrics } from "./metrics";
+import {
+  buildDriverShiftMetrics,
+  type DriverShiftMetrics
+} from "./driver-shifts";
 import type {
   DriverRow,
+  DriverShiftRow,
   EventRow,
   EventInvitationRow,
   IncidentRow,
@@ -51,6 +56,7 @@ export type CoordinatorIncidentsContext = CoordinatorEventContext & {
 };
 
 export type CoordinatorLiveMapContext = CoordinatorEventContext & {
+  activeShifts: DriverShiftRow[];
   transfers: TransferRow[];
 };
 
@@ -66,6 +72,7 @@ export type CoordinatorLocationDetailsContext = CoordinatorEventContext & {
 };
 
 export type CoordinatorMetricsContext = CoordinatorEventContext & {
+  driverShiftMetrics: DriverShiftMetrics;
   metrics: OperationsMetrics;
   transferEvents: TransferEventRow[];
   transfers: TransferRow[];
@@ -156,10 +163,12 @@ export async function getDriverDashboardContext() {
 
   if (!driver) {
     return {
+      currentShift: null,
       driver: null,
       event: null,
       incidents: [],
       locations: [],
+      recentShifts: [],
       transfers: [],
       vehicle: null
     };
@@ -170,7 +179,9 @@ export async function getDriverDashboardContext() {
     eventResult,
     transfersResult,
     locationsResult,
-    incidentsResult
+    incidentsResult,
+    currentShiftResult,
+    recentShiftsResult
   ] = await Promise.all([
     driver.assigned_vehicle_id
       ? supabase
@@ -195,14 +206,30 @@ export async function getDriverDashboardContext() {
       .eq("driver_id", driver.id)
       .eq("event_id", driver.event_id)
       .order("created_at", { ascending: false })
+      .limit(5),
+    supabase
+      .from("driver_shifts")
+      .select("*")
+      .eq("event_id", driver.event_id)
+      .eq("driver_id", driver.id)
+      .eq("status", "active")
+      .maybeSingle(),
+    supabase
+      .from("driver_shifts")
+      .select("*")
+      .eq("event_id", driver.event_id)
+      .eq("driver_id", driver.id)
+      .order("started_at", { ascending: false })
       .limit(5)
   ]);
 
   return {
+    currentShift: currentShiftResult.data,
     driver,
     event: eventResult.data,
     incidents: incidentsResult.data ?? [],
     locations: locationsResult.data ?? [],
+    recentShifts: recentShiftsResult.data ?? [],
     transfers: transfersResult.data ?? [],
     vehicle: vehicleResult.data
   };
@@ -553,29 +580,37 @@ export async function getCoordinatorLiveMapContext(
   const supabase = await createSupabaseServerClient();
 
   if (!context.selectedEvent) {
-    return { ...context, transfers: [] };
+    return { ...context, activeShifts: [], transfers: [] };
   }
 
-  const { data: transfers } = await supabase
-    .from("transfers")
-    .select("*")
-    .eq("event_id", context.selectedEvent.id)
-    .in("status", [
-      "requested",
-      "assigning",
-      "assigned",
-      "confirmed",
-      "driver_en_route",
-      "driver_arrived",
-      "passenger_on_board",
-      "in_progress",
-      "needs_attention"
-    ])
-    .order("requested_pickup_at", { ascending: true });
+  const [transfersResult, activeShiftsResult] = await Promise.all([
+    supabase
+      .from("transfers")
+      .select("*")
+      .eq("event_id", context.selectedEvent.id)
+      .in("status", [
+        "requested",
+        "assigning",
+        "assigned",
+        "confirmed",
+        "driver_en_route",
+        "driver_arrived",
+        "passenger_on_board",
+        "in_progress",
+        "needs_attention"
+      ])
+      .order("requested_pickup_at", { ascending: true }),
+    supabase
+      .from("driver_shifts")
+      .select("*")
+      .eq("event_id", context.selectedEvent.id)
+      .eq("status", "active")
+  ]);
 
   return {
     ...context,
-    transfers: transfers ?? []
+    activeShifts: activeShiftsResult.data ?? [],
+    transfers: transfersResult.data ?? []
   };
 }
 
@@ -588,6 +623,12 @@ export async function getCoordinatorMetricsContext(
   if (!context.selectedEvent) {
     return {
       ...context,
+      driverShiftMetrics: buildDriverShiftMetrics({
+        driverLabels: new Map(),
+        driversCount: 0,
+        shifts: [],
+        timeZone: "UTC"
+      }),
       metrics: buildOperationsMetrics({
         drivers: [],
         events: [],
@@ -600,11 +641,30 @@ export async function getCoordinatorMetricsContext(
     };
   }
 
-  const { data: transfers } = await supabase
-    .from("transfers")
-    .select("*")
-    .eq("event_id", context.selectedEvent.id)
-    .order("created_at", { ascending: false });
+  const [transfersResult, shiftsResult, profilesResult] = await Promise.all([
+    supabase
+      .from("transfers")
+      .select("*")
+      .eq("event_id", context.selectedEvent.id)
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("driver_shifts")
+      .select("*")
+      .eq("event_id", context.selectedEvent.id)
+      .order("started_at", { ascending: false }),
+    context.drivers.length > 0
+      ? supabase
+          .from("profiles")
+          .select("id,full_name")
+          .in(
+            "id",
+            context.drivers.map((driver) => driver.user_id)
+          )
+      : Promise.resolve({
+          data: [] as { full_name: string | null; id: string }[]
+        })
+  ]);
+  const transfers = transfersResult.data;
   const safeTransfers = transfers ?? [];
   const transferIds = safeTransfers.map((transfer) => transfer.id);
   const transferEventsResult =
@@ -616,6 +676,30 @@ export async function getCoordinatorMetricsContext(
           .order("created_at", { ascending: true })
       : { data: [] as TransferEventRow[] };
   const transferEvents = transferEventsResult.data ?? [];
+  const profileNameById = new Map(
+    (profilesResult.data ?? []).map((profile) => [
+      profile.id,
+      profile.full_name
+    ])
+  );
+  const driverLabels = new Map(
+    context.drivers.map((driver) => [
+      driver.id,
+      profileNameById.get(driver.user_id) ?? `${driver.user_id.slice(0, 8)}...`
+    ])
+  );
+  const driverShiftMetrics = buildDriverShiftMetrics({
+    driverLabels,
+    driversCount: context.drivers.length,
+    shifts: (shiftsResult.data ?? []).map((shift) => ({
+      driverId: shift.driver_id,
+      endedAt: shift.ended_at,
+      id: shift.id,
+      startedAt: shift.started_at,
+      status: shift.status
+    })),
+    timeZone: context.selectedEvent.timezone
+  });
   const metrics = buildOperationsMetrics({
     drivers: context.drivers.map((driver) => ({
       id: driver.id,
@@ -652,6 +736,7 @@ export async function getCoordinatorMetricsContext(
 
   return {
     ...context,
+    driverShiftMetrics,
     metrics,
     transferEvents,
     transfers: safeTransfers
