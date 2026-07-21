@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { Wordmark } from "@/components/brand/wordmark";
 import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { LanguageSwitcher, useT } from "@/i18n/client";
 import { cn } from "@/lib/utils/cn";
 
@@ -117,6 +118,7 @@ export function PublicNavbar() {
         </nav>
         <div className="hidden items-center gap-2 md:flex">
           <LanguageSwitcher />
+          <ThemeToggle compact />
           <Link
             className="inline-flex h-10 items-center justify-center rounded-2xl border border-action/60 bg-action px-4 text-sm font-semibold text-white shadow-glow"
             href="/login"
@@ -125,17 +127,20 @@ export function PublicNavbar() {
           </Link>
         </div>
 
-        <Button
-          aria-expanded={isOpen}
-          aria-label={t("public.openMenu")}
-          className="md:hidden"
-          size="icon"
-          type="button"
-          variant="glass"
-          onClick={() => setIsOpen(true)}
-        >
-          <Menu className="h-4 w-4" aria-hidden="true" />
-        </Button>
+        <div className="ml-auto flex shrink-0 items-center gap-1.5 md:hidden">
+          <LanguageSwitcher compact />
+          <ThemeToggle compact />
+          <Button
+            aria-expanded={isOpen}
+            aria-label={t("public.openMenu")}
+            size="icon"
+            type="button"
+            variant="glass"
+            onClick={() => setIsOpen(true)}
+          >
+            <Menu className="h-4 w-4" aria-hidden="true" />
+          </Button>
+        </div>
       </div>
 
       {isOpen ? (
@@ -150,7 +155,7 @@ export function PublicNavbar() {
             ref={drawerRef}
             aria-label={t("public.navLabel")}
             aria-modal="true"
-            className="material-glass-prominent liquid-edge absolute right-3 top-3 grid w-[min(320px,calc(100vw-1.5rem))] gap-3 rounded-[28px] p-4 shadow-floating"
+            className="material-glass-prominent liquid-edge !absolute left-3 right-3 top-3 grid max-h-[calc(100dvh-1.5rem)] gap-3 overflow-y-auto rounded-[28px] p-4 shadow-floating sm:left-auto sm:w-[min(360px,calc(100vw-1.5rem))]"
             role="dialog"
           >
             <div className="flex items-center justify-between gap-3">
@@ -179,6 +184,7 @@ export function PublicNavbar() {
             </nav>
             <div className="grid gap-3 border-t border-line/60 pt-3">
               <LanguageSwitcher />
+              <ThemeToggle />
               <Link
                 className="inline-flex h-11 items-center justify-center rounded-2xl border border-action/60 bg-action px-4 text-sm font-semibold text-white shadow-glow"
                 href="/login"

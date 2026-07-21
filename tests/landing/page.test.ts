@@ -47,5 +47,10 @@ describe("public pages", () => {
     expect(navbar).toContain("aria-modal");
     expect(navbar).toContain("Escape");
     expect(navbar).toContain("LanguageSwitcher");
+    expect(navbar).toContain("ThemeToggle");
+    expect(navbar).toContain("!absolute left-3 right-3 top-3");
+    expect(navbar).toContain("left-3 right-3 top-3");
+    expect(navbar).toContain("max-h-[calc(100dvh-1.5rem)]");
+    expect(navbar).toContain("sm:left-auto");
   });
 });

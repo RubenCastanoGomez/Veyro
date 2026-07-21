@@ -228,17 +228,28 @@ export function RoleShell({ children, profile, role }: RoleShellProps) {
   const activeEvent = profile.activeEvent;
   const availableEvents = profile.availableEvents;
   const eventLabel = activeEvent?.name ?? t("eventContext.noEventShort");
-  const eventSwitcher =
-    activeEvent && availableEvents.length > 1 ? (
-      <form action={selectActiveEventAction} className="shrink min-w-0">
-        <label className="sr-only" htmlFor="active-event-select">
+  const hasMultipleEvents = Boolean(activeEvent && availableEvents.length > 1);
+
+  function renderEventSwitcher(id: string, className: string) {
+    if (!activeEvent || !hasMultipleEvents) {
+      return (
+        <div className={className} title={eventLabel}>
+          <span className="min-w-0 truncate">{eventLabel}</span>
+        </div>
+      );
+    }
+
+    return (
+      <form action={selectActiveEventAction} className="min-w-0 flex-1">
+        <label className="sr-only" htmlFor={id}>
           {t("eventContext.changeEvent")}
         </label>
         <select
-          className="focus-ring h-11 max-w-[220px] rounded-2xl border border-line/70 bg-panel/78 px-3 text-sm font-semibold text-ink shadow-soft backdrop-blur-xl"
+          className={`${className} focus-ring appearance-none`}
           defaultValue={activeEvent.id}
-          id="active-event-select"
+          id={id}
           name="eventId"
+          title={eventLabel}
           onChange={(event) => event.currentTarget.form?.requestSubmit()}
         >
           {availableEvents.map((event) => (
@@ -248,43 +259,73 @@ export function RoleShell({ children, profile, role }: RoleShellProps) {
           ))}
         </select>
       </form>
-    ) : (
-      <div
-        className="hidden h-11 max-w-[220px] items-center rounded-2xl border border-line/70 bg-panel/78 px-3 text-sm font-semibold text-ink shadow-soft backdrop-blur-xl sm:flex"
-        title={eventLabel}
-      >
-        <span className="truncate">{eventLabel}</span>
-      </div>
     );
+  }
+
+  const eventControlClassName =
+    "flex h-11 w-full min-w-0 items-center rounded-2xl border border-line/70 bg-panel/78 px-3 text-sm font-semibold text-ink shadow-soft backdrop-blur-xl";
 
   const accountToolbar = (
-    <div className="pointer-events-none sticky top-3 z-30 mb-4 flex justify-end">
-      <div className="material-glass-subtle material-glass-readable liquid-edge pointer-events-auto flex max-w-full items-center gap-2 rounded-[24px] border border-white/40 p-2 shadow-floating backdrop-blur-2xl backdrop-saturate-150">
-        {eventSwitcher}
-        <LanguageSwitcher className="shrink-0" compact />
-        <ThemeToggle className="shrink-0" compact />
-        <div
-          className="flex h-11 max-w-[180px] items-center gap-2 rounded-2xl border border-line/70 bg-panel/78 px-2 text-sm font-semibold text-ink shadow-soft backdrop-blur-xl"
-          title={`${displayName} · ${t(content.labelKey)}`}
+    <div
+      className="pointer-events-none sticky top-3 z-30 mb-4 grid w-full gap-2 lg:flex lg:justify-end"
+      data-testid="role-topbar"
+    >
+      <div className="material-glass-subtle material-glass-readable liquid-edge pointer-events-auto flex min-h-[60px] w-full min-w-0 items-center gap-2 rounded-[24px] border border-white/40 p-2 shadow-floating backdrop-blur-2xl backdrop-saturate-150 lg:w-auto">
+        <Button
+          aria-label={t("roles.openNavigation")}
+          className="shrink-0 lg:hidden"
+          size="icon"
+          type="button"
+          variant="glass"
+          onClick={() => setIsMobileOpen(true)}
         >
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-action/12 text-xs font-bold text-action">
-            {displayInitial}
-          </span>
-          <span className="hidden min-w-0 truncate md:block">
-            {displayName}
-          </span>
-        </div>
-        <form action={signOutAction} className="shrink-0">
-          <Button
-            aria-label={t("common.logout")}
-            size="icon"
-            type="submit"
-            variant="ghost"
+          <Menu className="h-4 w-4" aria-hidden="true" />
+        </Button>
+
+        <div className="ml-auto flex min-w-0 items-center gap-2">
+          <div className="hidden min-w-0 max-w-[220px] lg:block">
+            {renderEventSwitcher(
+              "active-event-select-desktop",
+              eventControlClassName
+            )}
+          </div>
+          <LanguageSwitcher className="shrink-0" compact />
+          <ThemeToggle className="shrink-0" compact />
+          <div
+            className="flex h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-2xl border border-line/70 bg-panel/78 px-1.5 text-sm font-semibold text-ink shadow-soft backdrop-blur-xl md:max-w-[180px] md:justify-start md:px-2"
+            title={`${displayName} · ${t(content.labelKey)}`}
           >
-            <LogOut className="h-4 w-4" aria-hidden="true" />
-          </Button>
-        </form>
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-action/12 text-xs font-bold text-action">
+              {displayInitial}
+            </span>
+            <span className="hidden min-w-0 truncate md:block">
+              {displayName}
+            </span>
+          </div>
+          <form action={signOutAction} className="shrink-0">
+            <Button
+              aria-label={t("common.logout")}
+              size="icon"
+              type="submit"
+              variant="ghost"
+            >
+              <LogOut className="h-4 w-4" aria-hidden="true" />
+            </Button>
+          </form>
+        </div>
       </div>
+
+      {hasMultipleEvents ? (
+        <div
+          className="material-glass-subtle material-glass-readable liquid-edge pointer-events-auto min-w-0 rounded-[22px] border border-white/40 p-2 shadow-floating backdrop-blur-2xl backdrop-saturate-150 lg:hidden"
+          data-testid="mobile-event-switcher"
+        >
+          {renderEventSwitcher(
+            "active-event-select-mobile",
+            eventControlClassName
+          )}
+        </div>
+      ) : null}
     </div>
   );
 
@@ -345,17 +386,6 @@ export function RoleShell({ children, profile, role }: RoleShellProps) {
         eventId={activeEvent?.id ?? null}
         tables={realtimeTablesByRole[role]}
       />
-      <Button
-        aria-label={t("roles.openNavigation")}
-        className="fixed left-3 top-3 z-40 lg:hidden"
-        size="icon"
-        type="button"
-        variant="glass"
-        onClick={() => setIsMobileOpen(true)}
-      >
-        <Menu className="h-4 w-4" aria-hidden="true" />
-      </Button>
-
       {isMounted ? createPortal(desktopSidebar, document.body) : null}
 
       <div
@@ -364,7 +394,7 @@ export function RoleShell({ children, profile, role }: RoleShellProps) {
         }`}
       >
         <div className="mx-auto min-w-0 max-w-[1720px]">
-          <main className="w-full px-1 pb-10 pt-16 sm:px-0 lg:pt-0">
+          <main className="w-full px-1 pb-10 sm:px-0">
             {accountToolbar}
             {children}
           </main>
@@ -383,7 +413,7 @@ export function RoleShell({ children, profile, role }: RoleShellProps) {
             as="aside"
             aria-label={t("roles.openNavigation")}
             aria-modal="true"
-            className="absolute bottom-3 left-3 top-3 flex w-[min(320px,calc(100vw-1.5rem))] flex-col p-4"
+            className="!absolute bottom-3 left-3 top-3 flex w-[min(320px,calc(100vw-1.5rem))] flex-col p-4"
             material="prominent"
             role="dialog"
           >

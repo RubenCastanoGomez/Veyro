@@ -244,7 +244,10 @@ export default async function CoordinatorTransferDetailPage({
         </section>
       ) : null}
 
-      <section className="grid gap-3 material-elevated rounded-panel p-4">
+      <section
+        className="grid scroll-mt-28 gap-3 material-elevated rounded-panel p-4"
+        id="assignment"
+      >
         <div>
           <h3 className="text-base font-semibold text-ink">
             {t("transfer.autoAssignment")}
@@ -379,7 +382,10 @@ export default async function CoordinatorTransferDetailPage({
       </section>
 
       {transfer.status === "needs_attention" ? (
-        <section className="grid gap-3 material-elevated rounded-panel border border-danger/25 p-4">
+        <section
+          className="grid scroll-mt-28 gap-3 material-elevated rounded-panel border border-danger/25 p-4"
+          id="reject-transfer"
+        >
           <div>
             <h3 className="text-base font-semibold text-ink">
               {t("transfer.rejectThisTransfer")}

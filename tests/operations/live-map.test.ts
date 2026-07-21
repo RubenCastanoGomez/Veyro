@@ -265,6 +265,12 @@ describe("live map model", () => {
     );
 
     expect(component).toContain("pointer-events-none absolute inset-x-3 top-3");
+    expect(component).toContain('data-testid="map-type-controls"');
+    expect(component).toContain('data-testid="map-action-controls"');
+    expect(component).toContain("min-w-0 overflow-x-auto");
+    expect(component).toContain(
+      "flex min-w-0 flex-1 items-center gap-2 overflow-x-auto"
+    );
     expect(component).not.toContain("SearchField");
     expect(component).not.toContain("map.searchDriver");
     expect(component).toContain("select-none");

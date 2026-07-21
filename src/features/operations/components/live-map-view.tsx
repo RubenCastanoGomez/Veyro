@@ -711,68 +711,94 @@ export function LiveMapView({ model, providerStatus }: LiveMapViewProps) {
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
         >
-          <div className="pointer-events-none absolute inset-x-3 top-3 z-30 flex flex-wrap items-start gap-2 lg:inset-x-4 lg:top-4">
+          <div className="pointer-events-none absolute inset-x-3 top-3 z-30 grid gap-2 lg:inset-x-4 lg:top-4">
             <div
-              className="pointer-events-auto liquid-edge flex min-w-0 flex-1 flex-wrap items-center justify-center gap-2 rounded-[24px] border border-white/50 bg-panel/92 p-2 shadow-floating backdrop-blur-2xl backdrop-saturate-150"
+              className="pointer-events-auto liquid-edge min-w-0 overflow-x-auto rounded-[22px] border border-white/50 bg-panel/92 p-1.5 shadow-floating backdrop-blur-2xl backdrop-saturate-150"
+              data-testid="map-type-controls"
               onPointerDown={(event) => event.stopPropagation()}
             >
               <SegmentedControl
                 aria-label={t("map.mapType")}
+                className="min-w-max"
                 name="map-type"
                 options={mapTypeOptions}
                 value={mapType}
                 onChange={(value) => setMapType(value as LiveMapType)}
               />
-              <Button size="sm" variant="glass" onClick={recenterAll}>
-                <Crosshair className="h-4 w-4" aria-hidden="true" />
-                {t("map.recenter")}
-              </Button>
-              <Button size="sm" variant="glass" onClick={fitDrivers}>
-                <LocateFixed className="h-4 w-4" aria-hidden="true" />
-                {t("map.fitDrivers")}
-              </Button>
-              <Button
-                size="sm"
-                variant={activePanel === "filters" ? "primary" : "glass"}
-                onClick={() =>
-                  setActivePanel((current) =>
-                    current === "filters" ? null : "filters"
-                  )
-                }
-              >
-                {t("map.filters")}
-              </Button>
-              <Button
-                size="sm"
-                variant={activePanel === "drivers" ? "primary" : "glass"}
-                onClick={() =>
-                  setActivePanel((current) =>
-                    current === "drivers" ? null : "drivers"
-                  )
-                }
-              >
-                {t("map.drivers")} ({visibleDrivers.length})
-              </Button>
-              <Button
-                disabled={!selectedDriver}
-                size="sm"
-                variant={activePanel === "details" ? "primary" : "glass"}
-                onClick={() =>
-                  setActivePanel((current) =>
-                    current === "details" ? null : "details"
-                  )
-                }
-              >
-                {t("map.details")}
-              </Button>
             </div>
 
-            <div
-              className="pointer-events-auto material-glass-subtle shrink-0 rounded-2xl px-3 py-2 text-xs font-medium text-muted"
-              onPointerDown={(event) => event.stopPropagation()}
-            >
-              <Layers className="mr-1 inline h-3.5 w-3.5" aria-hidden="true" />
-              {t("map.realtimeActive")}
+            <div className="flex min-w-0 items-center gap-2">
+              <div
+                className="pointer-events-auto liquid-edge flex min-w-0 flex-1 items-center gap-2 overflow-x-auto rounded-[22px] border border-white/50 bg-panel/92 p-2 shadow-floating backdrop-blur-2xl backdrop-saturate-150"
+                data-testid="map-action-controls"
+                onPointerDown={(event) => event.stopPropagation()}
+              >
+                <Button
+                  className="shrink-0"
+                  size="sm"
+                  variant="glass"
+                  onClick={recenterAll}
+                >
+                  <Crosshair className="h-4 w-4" aria-hidden="true" />
+                  {t("map.recenter")}
+                </Button>
+                <Button
+                  className="shrink-0"
+                  size="sm"
+                  variant="glass"
+                  onClick={fitDrivers}
+                >
+                  <LocateFixed className="h-4 w-4" aria-hidden="true" />
+                  {t("map.fitDrivers")}
+                </Button>
+                <Button
+                  className="shrink-0"
+                  size="sm"
+                  variant={activePanel === "filters" ? "primary" : "glass"}
+                  onClick={() =>
+                    setActivePanel((current) =>
+                      current === "filters" ? null : "filters"
+                    )
+                  }
+                >
+                  {t("map.filters")}
+                </Button>
+                <Button
+                  className="shrink-0"
+                  size="sm"
+                  variant={activePanel === "drivers" ? "primary" : "glass"}
+                  onClick={() =>
+                    setActivePanel((current) =>
+                      current === "drivers" ? null : "drivers"
+                    )
+                  }
+                >
+                  {t("map.drivers")} ({visibleDrivers.length})
+                </Button>
+                <Button
+                  className="shrink-0"
+                  disabled={!selectedDriver}
+                  size="sm"
+                  variant={activePanel === "details" ? "primary" : "glass"}
+                  onClick={() =>
+                    setActivePanel((current) =>
+                      current === "details" ? null : "details"
+                    )
+                  }
+                >
+                  {t("map.details")}
+                </Button>
+              </div>
+
+              <div
+                className="pointer-events-auto material-glass-subtle flex h-11 shrink-0 items-center rounded-2xl px-3 text-xs font-medium text-muted"
+                onPointerDown={(event) => event.stopPropagation()}
+              >
+                <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+                <span className="ml-1 hidden sm:inline">
+                  {t("map.realtimeActive")}
+                </span>
+              </div>
             </div>
           </div>
 

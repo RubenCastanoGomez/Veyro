@@ -53,6 +53,14 @@ describe("role sidebar", () => {
     expect(shell).toContain('className="app-shell-bg min-h-screen text-ink"');
     expect(shell).toContain("roles.expandSidebar");
     expect(shell).toContain("roles.collapseSidebar");
+    expect(shell).toContain('data-testid="role-topbar"');
+    expect(shell).toContain('data-testid="mobile-event-switcher"');
+    expect(shell).toContain('"active-event-select-mobile"');
+    expect(shell).toContain("min-h-[60px]");
+    expect(shell).toContain("!absolute bottom-3 left-3 top-3");
+    expect(shell).not.toContain(
+      'className="fixed left-3 top-3 z-40 lg:hidden"'
+    );
     expect(shell).not.toContain("sticky top-4 hidden h-fit");
     expect(shell).not.toContain("className={`fixed left-4");
     expect(shell).not.toContain("fixed left-6 top-5");

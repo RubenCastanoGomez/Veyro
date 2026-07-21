@@ -141,7 +141,130 @@ export default async function CoordinatorTransfersPage({
         ))}
       </section>
 
-      <section className="table-surface">
+      <section
+        className="grid gap-3 xl:hidden"
+        data-testid="mobile-transfer-list"
+      >
+        {filteredTransfers.length === 0 ? (
+          <div className="material-elevated rounded-panel p-4 text-sm text-muted">
+            {t("transfer.emptyEvent")}
+          </div>
+        ) : (
+          filteredTransfers.map((transfer) => {
+            const origin = locationById.get(transfer.origin_location_id);
+            const destination = locationById.get(
+              transfer.destination_location_id
+            );
+            const canAssign = [
+              "requested",
+              "assigning",
+              "needs_attention"
+            ].includes(transfer.status);
+            const detailHref = `/coordinator/transfers/${transfer.id}`;
+
+            return (
+              <article
+                className="material-elevated grid min-w-0 gap-4 rounded-panel p-4"
+                key={transfer.id}
+              >
+                <div className="flex min-w-0 items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <h3 className="truncate text-base font-semibold text-ink">
+                      {transfer.passenger_reference}
+                    </h3>
+                    <p className="mt-1 line-clamp-2 text-sm leading-5 text-muted">
+                      {origin?.name ?? "--"} → {destination?.name ?? "--"}
+                    </p>
+                  </div>
+                  <div className="shrink-0">
+                    <TransferStatusPill status={transfer.status} />
+                  </div>
+                </div>
+
+                <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm sm:grid-cols-3">
+                  <div className="min-w-0">
+                    <dt className="font-medium text-muted">
+                      {t("operations.pickupTime")}
+                    </dt>
+                    <dd className="mt-1 text-ink">
+                      {formatDateTime(transfer.requested_pickup_at, locale)}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="font-medium text-muted">
+                      {t("operations.passengersShort")}
+                    </dt>
+                    <dd className="mt-1 text-ink">
+                      {transfer.passenger_count}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="font-medium text-muted">
+                      {t("operations.bags")}
+                    </dt>
+                    <dd className="mt-1 text-ink">{transfer.luggage_count}</dd>
+                  </div>
+                  <div className="min-w-0">
+                    <dt className="font-medium text-muted">
+                      {t("operations.flight")}
+                    </dt>
+                    <dd className="mt-1 truncate text-ink">
+                      {transfer.is_flight_related
+                        ? (transfer.flight_number ?? t("common.yes"))
+                        : "--"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="font-medium text-muted">
+                      {t("client.driverAssigned")}
+                    </dt>
+                    <dd className="mt-1 text-ink">
+                      {transfer.assigned_driver_id ? t("common.yes") : "--"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="font-medium text-muted">
+                      {t("transfer.etaPickup")}
+                    </dt>
+                    <dd className="mt-1 text-ink">
+                      {transfer.estimated_pickup_at
+                        ? formatDateTime(transfer.estimated_pickup_at, locale)
+                        : "--"}
+                    </dd>
+                  </div>
+                </dl>
+
+                <div className="flex flex-wrap gap-2 border-t border-line/70 pt-3">
+                  <Link
+                    className="focus-ring inline-flex h-11 items-center justify-center rounded-2xl border border-line bg-panel px-4 text-sm font-semibold text-ink shadow-soft"
+                    href={detailHref}
+                  >
+                    {t("common.details")}
+                  </Link>
+                  {canAssign ? (
+                    <Link
+                      className="focus-ring inline-flex h-11 items-center justify-center rounded-2xl border border-action/50 bg-action/10 px-4 text-sm font-semibold text-action"
+                      href={`${detailHref}#assignment`}
+                    >
+                      {t("assignment.assignTransfer")}
+                    </Link>
+                  ) : null}
+                  {transfer.status === "needs_attention" ? (
+                    <Link
+                      className="focus-ring inline-flex h-11 items-center justify-center rounded-2xl border border-danger/40 bg-rose-500/10 px-4 text-sm font-semibold text-danger"
+                      href={`${detailHref}#reject-transfer`}
+                    >
+                      {t("transfer.reject")}
+                    </Link>
+                  ) : null}
+                </div>
+              </article>
+            );
+          })
+        )}
+      </section>
+
+      <section className="table-surface hidden overflow-x-auto xl:block">
         <table className="w-full border-collapse text-left text-sm">
           <thead className="bg-surface text-muted">
             <tr>
