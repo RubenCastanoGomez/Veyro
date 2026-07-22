@@ -1529,8 +1529,55 @@ Next.js en la raíz:
 Los paquetes se compilan con una configuración sin DOM y tienen tests de
 frontera contra imports de Next, React, Supabase y `server-only`. El árbol de
 arquitectura futuro menciona `packages/test-utils`, pero no se crea en esta fase
-porque MOB-001 a MOB-005 solo requieren los cuatro paquetes anteriores. Tampoco
-se crea todavía `apps/mobile`; corresponde a MOB-006.
+porque MOB-001 a MOB-005 solo requieren los cuatro paquetes anteriores. En el
+cierre de esta fase todavía no existía `apps/mobile`; se añadió posteriormente
+como parte de MOB-006.
+
+### 23.3 Estado de la fase 0.2
+
+MOB-006 a MOB-008 se implementaron el 22 de julio de 2026 sin mover ni cambiar
+el comportamiento de la aplicación Next.js:
+
+- **MOB-006 completada:** `apps/mobile` contiene el shell Expo Router,
+  navegación estructural para Auth/evento/roles/estados, primitives mínimos,
+  tema del sistema y pruebas Jest + React Native Testing Library.
+- **MOB-007 preparada, pendiente de credenciales externas:** `app.config.ts`
+  separa las identidades development/staging/production y `eas.json` define
+  development, preview y production. El enlace a una organización Expo, el
+  project ID, Apple Developer, Google Play, APNs y FCM requieren intervención
+  manual y no se inventan en el repositorio.
+- **MOB-008 completada en el repositorio:** la CI valida web, paquetes y móvil
+  con instalación frozen, TypeScript, ESLint, Prettier, Vitest/Jest,
+  `expo-doctor`, resolución de config, export Android, escaneo básico de
+  secretos y build Next.js con Webpack. Su primera ejecución remota queda
+  pendiente del push de esta fase.
+
+Versiones efectivas: Expo SDK 57.0.8, Expo Router 57.0.8,
+React Native 0.86.0, React 19.2.3, TypeScript 6.0.3 y Node.js 22.16.0. Son
+compatibles con la línea estable SDK 57 y respetan el mínimo Node 22.13
+documentado por Expo.
+
+Desviaciones y decisiones de implementación:
+
+- el `tsconfig` móvil extiende `expo/tsconfig.base` en vez de
+  `tsconfig.shared.json`, porque la configuración compartida excluye
+  deliberadamente DOM/framework globals y Expo necesita sus tipos nativos; se
+  mantiene `strict: true` y no se añade un nuevo `skipLibCheck`;
+- Metro usa su configuración Expo por defecto, que detecta workspaces pnpm en
+  SDK 57, sin `watchFolders`, rutas absolutas ni aliases frágiles;
+- CNG es la fuente de verdad y `ios/` y `android/` permanecen ignorados;
+- la CI usa un export Android sin credenciales de store; el script local
+  `mobile:export` valida iOS y Android;
+- no se añaden Auth, Supabase, storage, Realtime, permisos, mapas ni negocio.
+
+Riesgos abiertos: los entornos EAS deben crearse antes del primer build remoto;
+el entorno personalizado `staging` requiere actualmente un plan Expo
+Production o Enterprise (en otro plan deberá mapearse al entorno EAS
+`preview` sin cambiar la identidad staging); las credenciales de Apple/Google
+deben pertenecer a la organización y cualquier cambio nativo futuro exigirá
+regenerar el Development Build. La validación local con EAS CLI queda bloqueada
+hasta enlazar una cuenta Expo o proporcionar un token, sin que se haya iniciado
+ningún build remoto.
 
 ## 24. Decisiones arquitectónicas (ADRs iniciales)
 

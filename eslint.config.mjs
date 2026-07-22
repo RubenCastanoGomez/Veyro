@@ -9,7 +9,8 @@ const eslintConfig = [
       ".next/**",
       "node_modules/**",
       "node_modules.broken-*/**",
-      "coverage/**"
+      "coverage/**",
+      "apps/mobile/**"
     ]
   }
 ];

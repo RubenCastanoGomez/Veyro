@@ -1076,5 +1076,29 @@
     "noRelatedTransfers": "No transfers use this location yet.",
     "pickup": "Pickup",
     "open": "Open"
+  },
+  "mobile": {
+    "bootstrap": {
+      "title": "Veyro mobile foundation",
+      "description": "Structural navigation for validating the mobile workspace. No account or business data is connected.",
+      "environment": "Environment: {environment}",
+      "apiVersion": "Prepared API contract: {version}",
+      "packagesReady": "Shared packages resolved. Default locale: {locale}"
+    },
+    "destinations": {
+      "auth": "Authentication",
+      "eventSelection": "Event selection",
+      "driver": "Driver",
+      "client": "Client",
+      "coordinator": "Coordinator",
+      "unauthorized": "Unauthorized",
+      "offline": "Offline",
+      "upgradeRequired": "Upgrade required",
+      "recovery": "Account recovery"
+    },
+    "shell": {
+      "notImplemented": "This route is a technical shell. Functional behavior arrives in the next mobile phase.",
+      "backToBootstrap": "Back to bootstrap"
+    }
   }
 }

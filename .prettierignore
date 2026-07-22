@@ -1,4 +1,9 @@
 .env*
 .next
+.expo
+.eas
+apps/mobile/android
+apps/mobile/ios
+apps/mobile/dist
 node_modules
 *.tsbuildinfo

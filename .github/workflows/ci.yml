@@ -1,0 +1,79 @@
+name: Workspace CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: workspace-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.16.0
+          cache: pnpm
+
+      - name: Install workspace
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck web
+        run: pnpm typecheck:web
+
+      - name: Typecheck shared packages
+        run: pnpm typecheck:packages
+
+      - name: Typecheck mobile
+        run: pnpm mobile:typecheck
+
+      - name: Lint web
+        run: pnpm lint:web
+
+      - name: Lint mobile
+        run: pnpm mobile:lint
+
+      - name: Check formatting
+        run: pnpm exec prettier --check .
+
+      - name: Test web
+        run: pnpm test:web
+
+      - name: Test shared package boundaries
+        run: pnpm test:packages
+
+      - name: Test mobile
+        run: pnpm mobile:test
+
+      - name: Validate Expo dependencies
+        run: pnpm mobile:doctor
+
+      - name: Resolve public Expo config
+        run: pnpm mobile:config
+
+      - name: Export Android bundle
+        run: pnpm --filter @veyro/mobile export:android
+
+      - name: Scan repository for secrets
+        run: pnpm secrets:check
+
+      - name: Build web with Webpack
+        run: pnpm exec next build --webpack
