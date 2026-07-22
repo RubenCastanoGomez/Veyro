@@ -3,11 +3,13 @@ import { notFound } from "next/navigation";
 
 import { CancelTransferButton } from "@/features/operations/components/cancel-transfer-button";
 import { TransferStatusPill } from "@/features/operations/components/transfer-status-pill";
+import { TransferNotesPanel } from "@/features/operations/components/transfer-notes-panel";
 import { ClientTransferLiveStatusCard } from "@/features/operations/components/client-transfer-live-status-card";
 import { getClientTransferLiveStatus } from "@/features/operations/client-transfer-live-status-server";
 import { getTransferDetailsContext } from "@/features/operations/queries";
+import { canClientEditTransferNotes } from "@/features/operations/transfer-notes";
 import { translate } from "@/i18n/dictionaries";
-import { priorityLabel } from "@/i18n/labels";
+import { priorityLabel, transferEventLabel } from "@/i18n/labels";
 import { getServerDictionary } from "@/i18n/server";
 
 type TransferDetailPageProps = {
@@ -160,6 +162,13 @@ export default async function TransferDetailPage({
         </dl>
       </section>
 
+      <TransferNotesPanel
+        canEdit={canClientEditTransferNotes(transfer.status)}
+        initialNotes={transfer.notes}
+        key={`${transfer.id}:${transfer.notes ?? ""}`}
+        transferId={transfer.id}
+      />
+
       {transfer.is_flight_related ? (
         <section className="grid gap-4 material-elevated rounded-panel p-4">
           <h3 className="text-base font-semibold text-ink">
@@ -255,7 +264,9 @@ export default async function TransferDetailPage({
                 className="rounded-panel border border-line bg-surface px-3 py-2 text-sm"
                 key={item.id}
               >
-                <p className="font-medium text-ink">{item.event_type}</p>
+                <p className="font-medium text-ink">
+                  {transferEventLabel(t, item.event_type)}
+                </p>
                 <p className="mt-1 text-muted">
                   {formatDateTime(item.created_at, locale)}
                 </p>

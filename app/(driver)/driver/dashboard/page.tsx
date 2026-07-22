@@ -294,6 +294,16 @@ export default async function DriverDashboardPage() {
                   </dd>
                 </div>
               ) : null}
+              {currentTransfer.notes ? (
+                <div className="sm:col-span-2">
+                  <dt className="font-medium text-muted">
+                    {t("transfer.serviceNotes")}
+                  </dt>
+                  <dd className="mt-1 whitespace-pre-wrap break-words rounded-panel border border-action/20 bg-action/8 p-3 leading-6 text-ink">
+                    {currentTransfer.notes}
+                  </dd>
+                </div>
+              ) : null}
             </dl>
             <DriverTransferActions transfer={currentTransfer} />
           </div>

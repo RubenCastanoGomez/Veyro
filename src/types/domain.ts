@@ -77,6 +77,7 @@ export type TransferEventType =
   | "transfer_completed"
   | "transfer_cancelled"
   | "transfer_rejected"
+  | "transfer_note_updated"
   | "transfer_reassigned"
   | "assignment_failed"
   | "coordinator_intervention";

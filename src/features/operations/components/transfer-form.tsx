@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { SelectField } from "@/components/ui/select-field";
 import { Textarea } from "@/components/ui/textarea";
 import { createTransferAction } from "@/features/operations/actions";
+import { TRANSFER_NOTES_MAX_LENGTH } from "@/features/operations/transfer-notes";
 import type { ActionResult, LocationRow } from "@/features/operations/types";
 import { useT } from "@/i18n/client";
 import { locationTypeLabel, priorityLabel } from "@/i18n/labels";
@@ -32,16 +33,19 @@ export function TransferForm({ eventId, locations }: TransferFormProps) {
   const router = useRouter();
   const [result, setResult] = useState<ActionResult | null>(null);
   const [isPending, startTransition] = useTransition();
-  const { control, handleSubmit, register, reset } = useForm<
-    TransferFormValues,
-    unknown,
-    TransferFormOutput
-  >({
+  const {
+    control,
+    formState: { errors },
+    handleSubmit,
+    register,
+    reset
+  } = useForm<TransferFormValues, unknown, TransferFormOutput>({
     defaultValues: {
       eventId,
       fitsStandardVehicle: "yes",
       isFlightRelated: false,
       luggageCount: 0,
+      notes: "",
       passengerCount: 1,
       pickupMode: "now",
       priority: "normal"
@@ -56,6 +60,10 @@ export function TransferForm({ eventId, locations }: TransferFormProps) {
     control,
     name: "isFlightRelated"
   });
+  const notes = useWatch({
+    control,
+    name: "notes"
+  });
 
   function onSubmit(values: TransferFormOutput) {
     startTransition(async () => {
@@ -68,6 +76,7 @@ export function TransferForm({ eventId, locations }: TransferFormProps) {
           fitsStandardVehicle: "yes",
           isFlightRelated: false,
           luggageCount: 0,
+          notes: "",
           passengerCount: 1,
           pickupMode: "now",
           priority: "normal"
@@ -199,11 +208,28 @@ export function TransferForm({ eventId, locations }: TransferFormProps) {
             />
           </>
         ) : null}
-        <Textarea
-          className="md:col-span-2"
-          label={t("transfer.notes")}
-          {...register("notes")}
-        />
+        <div className="grid gap-2 md:col-span-2">
+          <Textarea
+            error={
+              typeof errors.notes?.message === "string"
+                ? t(errors.notes.message)
+                : undefined
+            }
+            label={t("transfer.additionalNotes")}
+            maxLength={TRANSFER_NOTES_MAX_LENGTH}
+            placeholder={t("transfer.notesPlaceholder")}
+            {...register("notes")}
+          />
+          <div className="flex flex-col gap-1 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
+            <span>{t("transfer.notesDescription")}</span>
+            <span className="shrink-0">
+              {t("transfer.noteCharacterCount", {
+                count: typeof notes === "string" ? notes.length : 0,
+                max: TRANSFER_NOTES_MAX_LENGTH
+              })}
+            </span>
+          </div>
+        </div>
       </div>
 
       {!hasEnoughLocations ? (

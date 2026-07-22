@@ -508,6 +508,10 @@
     "transferCannotAssign": "This transfer can no longer be assigned.",
     "transferCannotCancel": "This transfer can no longer be cancelled.",
     "transferCannotReject": "Only transfers that need attention can be rejected.",
+    "transferNotesNotEditable": "This transfer's notes can no longer be edited.",
+    "transferNotesPermission": "You do not have permission to edit these transfer notes.",
+    "transferNotesUpdated": "Note updated successfully.",
+    "transferNotesUpdateFailed": "The note could not be updated.",
     "transferChainedAssigned": "Transfer chained and assigned automatically.",
     "transferInvalidLocations": "The transfer does not have valid locations.",
     "transferManuallyAssigned": "Transfer assigned manually.",
@@ -650,7 +654,8 @@
     "selectVehicle": "Select a vehicle.",
     "incidentDescriptionRequired": "Briefly describe what is happening.",
     "rejectionNoteRequired": "Add a client-facing rejection note of at least 3 characters.",
-    "rejectionNoteTooLong": "The rejection note cannot exceed 1000 characters."
+    "rejectionNoteTooLong": "The rejection note cannot exceed 1000 characters.",
+    "transferNotesTooLong": "The transfer note cannot exceed 2000 characters."
   },
   "invitations": {
     "acceptDescription": "{organization} invited you to join {event} as {role}.",
@@ -956,6 +961,17 @@
     "terminal": "Terminal",
     "flightOrigin": "Flight origin airport",
     "notes": "Notes",
+    "additionalNotes": "Additional notes or instructions",
+    "notesAndInstructions": "Notes and instructions",
+    "serviceNotes": "Service notes",
+    "notesDescription": "Add any information the driver should know.",
+    "notesPlaceholder": "E.g. two large suitcases, call on arrival, or use the north entrance.",
+    "noAdditionalNotes": "No additional notes.",
+    "editNote": "Edit note",
+    "saveNote": "Save note",
+    "savingNote": "Saving note...",
+    "hasInstructions": "Has instructions",
+    "noteCharacterCount": "{count}/{max} characters",
     "needsTwoLocations": "The event needs at least two active locations.",
     "requesting": "Requesting...",
     "cancel": "Cancel transfer",
@@ -1004,6 +1020,9 @@
       "operational_conflict": "Operational conflict",
       "other": "Other"
     }
+  },
+  "transferEvents": {
+    "transfer_note_updated": "Transfer note updated"
   },
   "locations": {
     "title": "Locations",

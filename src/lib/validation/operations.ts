@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { TRANSFER_NOTES_MAX_LENGTH } from "@/features/operations/transfer-notes";
 import type {
   DriverStatus,
   FitsStandardVehicle,
@@ -14,6 +15,13 @@ import type {
 const optionalText = z
   .string()
   .trim()
+  .nullish()
+  .transform((value) => (value ? value : null));
+
+export const transferNotesSchema = z
+  .string()
+  .trim()
+  .max(TRANSFER_NOTES_MAX_LENGTH, "validation.transferNotesTooLong")
   .nullish()
   .transform((value) => (value ? value : null));
 
@@ -264,7 +272,7 @@ export const createTransferSchema = z
     fitsStandardVehicle: fitsStandardVehicleSchema.default("yes"),
     isFlightRelated: booleanString,
     luggageCount: z.coerce.number().int().min(0).max(20).default(0),
-    notes: optionalText,
+    notes: transferNotesSchema,
     originLocationId: z.string().uuid("validation.selectOrigin"),
     passengerCount: z.coerce.number().int().min(1).max(99),
     passengerReference: z
@@ -287,6 +295,11 @@ export const createTransferSchema = z
     (value) => !value.isFlightRelated || Boolean(value.flightNumber),
     "validation.flightNumberRequired"
   );
+
+export const updateTransferNotesSchema = z.object({
+  notes: transferNotesSchema,
+  transferId: z.string().uuid()
+});
 
 export const cancelTransferSchema = z.object({
   transferId: z.string().uuid()

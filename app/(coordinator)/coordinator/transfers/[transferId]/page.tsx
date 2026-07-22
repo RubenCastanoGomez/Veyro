@@ -4,11 +4,12 @@ import { notFound } from "next/navigation";
 import { AutoAssignTransferButton } from "@/features/operations/components/auto-assign-transfer-button";
 import { ManualTransferAssignmentForm } from "@/features/operations/components/manual-transfer-assignment-form";
 import { RejectTransferButton } from "@/features/operations/components/reject-transfer-button";
+import { TransferNotesPanel } from "@/features/operations/components/transfer-notes-panel";
 import { TransferStatusPill } from "@/features/operations/components/transfer-status-pill";
 import { normalizeAssignmentFailureReason } from "@/features/operations/assignment-reasons";
 import { getTransferDetailsContext } from "@/features/operations/queries";
 import { translate } from "@/i18n/dictionaries";
-import { priorityLabel } from "@/i18n/labels";
+import { priorityLabel, transferEventLabel } from "@/i18n/labels";
 import { getServerDictionary } from "@/i18n/server";
 
 type CoordinatorTransferDetailPageProps = {
@@ -197,6 +198,13 @@ export default async function CoordinatorTransferDetailPage({
           </div>
         </dl>
       </section>
+
+      <TransferNotesPanel
+        canEdit
+        initialNotes={transfer.notes}
+        key={`${transfer.id}:${transfer.notes ?? ""}`}
+        transferId={transfer.id}
+      />
 
       {transfer.is_flight_related ? (
         <section className="grid gap-4 material-elevated rounded-panel p-4">
@@ -474,7 +482,9 @@ export default async function CoordinatorTransferDetailPage({
                 className="rounded-panel border border-line bg-surface px-3 py-2 text-sm"
                 key={item.id}
               >
-                <p className="font-medium text-ink">{item.event_type}</p>
+                <p className="font-medium text-ink">
+                  {transferEventLabel(t, item.event_type)}
+                </p>
                 <p className="mt-1 text-muted">
                   {formatDateTime(item.created_at, locale)}
                 </p>

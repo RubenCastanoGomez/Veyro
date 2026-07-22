@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 
 import { revalidatePath } from "next/cache";
 
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createDriverInvitationAction } from "@/features/invitations/actions";
 import {
@@ -26,7 +27,8 @@ import {
   driverTransferStatusSchema,
   manualTransferAssignmentSchema,
   updateIncidentStatusSchema,
-  updateLocationSchema
+  updateLocationSchema,
+  updateTransferNotesSchema
 } from "@/lib/validation/operations";
 import { getRequiredVehicleCapacity } from "@/lib/assignment-engine";
 import { getServerDictionary } from "@/i18n/server";
@@ -36,6 +38,7 @@ import type { ActionResult } from "./types";
 import { assignTransferAutomatically } from "./automatic-assignment";
 import { requiresTransferCapacityReview } from "./capacity";
 import { markDriverArrivedAtPickupAction } from "./driver-arrival";
+import { canClientEditTransferNotes } from "./transfer-notes";
 
 const activeDriverTransferStatuses = [
   "assigned",
@@ -1516,6 +1519,129 @@ export async function createTransferAction(
         : t("actions.transferRequestedNeedsAttention"),
     status: "success"
   };
+}
+
+export async function updateTransferNotesAction(
+  input: unknown
+): Promise<ActionResult> {
+  const t = await getActionTranslator();
+  const parsed = updateTransferNotesSchema.safeParse(input);
+
+  if (!parsed.success) {
+    return {
+      message: getValidationMessage(
+        parsed.error.issues[0]?.message,
+        t,
+        "actions.transferNotesUpdateFailed"
+      ),
+      status: "error"
+    };
+  }
+
+  const { error: authError, userId } = await getSignedInUserId();
+
+  if (authError || !userId) {
+    return {
+      message: authError ?? t("actions.signInRequired"),
+      status: "error"
+    };
+  }
+
+  const activeEventId = await getActiveEventIdFromCookie();
+
+  if (!activeEventId) {
+    return {
+      message: t("actions.eventContextRequired"),
+      status: "error"
+    };
+  }
+
+  const access = await getEventAccessForUser(userId, activeEventId);
+
+  if (access?.role !== "client" && access?.role !== "coordinator") {
+    return {
+      message: t("actions.transferNotesPermission"),
+      status: "error"
+    };
+  }
+
+  try {
+    const admin = createSupabaseAdminClient();
+    const { data: transfer, error: transferError } = await admin
+      .from("transfers")
+      .select("id, client_id, event_id, notes, status")
+      .eq("id", parsed.data.transferId)
+      .eq("event_id", activeEventId)
+      .maybeSingle();
+
+    if (transferError || !transfer) {
+      return {
+        message: t("actions.transferNotFound"),
+        status: "error"
+      };
+    }
+
+    if (
+      access.role === "client" &&
+      (transfer.client_id !== userId ||
+        !canClientEditTransferNotes(transfer.status))
+    ) {
+      return {
+        message:
+          transfer.client_id === userId
+            ? t("actions.transferNotesNotEditable")
+            : t("actions.transferNotesPermission"),
+        status: "error"
+      };
+    }
+
+    if (transfer.notes === parsed.data.notes) {
+      return {
+        message: t("actions.transferNotesUpdated"),
+        status: "success"
+      };
+    }
+
+    const { error: updateError } = await admin
+      .from("transfers")
+      .update({ notes: parsed.data.notes })
+      .eq("id", transfer.id)
+      .eq("event_id", activeEventId);
+
+    if (updateError) {
+      return {
+        message: t("actions.transferNotesUpdateFailed"),
+        status: "error"
+      };
+    }
+
+    await admin.from("transfer_events").insert({
+      actor_user_id: userId,
+      event_type: "transfer_note_updated",
+      metadata: {
+        actor_role: access.role,
+        has_note: Boolean(parsed.data.notes)
+      },
+      transfer_id: transfer.id
+    });
+
+    await revalidateClientTransfers();
+    await revalidateCoordinator();
+    revalidatePath(`/client/transfers/${transfer.id}`);
+    revalidatePath(`/coordinator/transfers/${transfer.id}`);
+    revalidatePath("/driver/dashboard");
+    revalidatePath("/driver/transfers");
+
+    return {
+      message: t("actions.transferNotesUpdated"),
+      status: "success"
+    };
+  } catch {
+    return {
+      message: t("actions.transferNotesUpdateFailed"),
+      status: "error"
+    };
+  }
 }
 
 export async function cancelTransferAction(

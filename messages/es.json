@@ -508,6 +508,10 @@
     "transferCannotAssign": "Este transfer ya no puede asignarse.",
     "transferCannotCancel": "Este transfer ya no puede cancelarse.",
     "transferCannotReject": "Solo se pueden rechazar transfers que requieren atención.",
+    "transferNotesNotEditable": "Las notas de este transfer ya no se pueden editar.",
+    "transferNotesPermission": "No tienes permisos para editar las notas de este transfer.",
+    "transferNotesUpdated": "Nota actualizada correctamente.",
+    "transferNotesUpdateFailed": "No se ha podido actualizar la nota.",
     "transferChainedAssigned": "Transfer encadenado y asignado automáticamente.",
     "transferInvalidLocations": "El transfer no tiene ubicaciones válidas.",
     "transferManuallyAssigned": "Transfer asignado manualmente.",
@@ -650,7 +654,8 @@
     "selectVehicle": "Selecciona un vehículo.",
     "incidentDescriptionRequired": "Describe brevemente qué ocurre.",
     "rejectionNoteRequired": "Añade una nota de rechazo para el cliente de al menos 3 caracteres.",
-    "rejectionNoteTooLong": "La nota de rechazo no puede superar los 1000 caracteres."
+    "rejectionNoteTooLong": "La nota de rechazo no puede superar los 1000 caracteres.",
+    "transferNotesTooLong": "La nota del transfer no puede superar los 2000 caracteres."
   },
   "invitations": {
     "acceptDescription": "{organization} te ha invitado a unirte a {event} como {role}.",
@@ -956,6 +961,17 @@
     "terminal": "Terminal",
     "flightOrigin": "Aeropuerto de origen",
     "notes": "Observaciones",
+    "additionalNotes": "Notas o indicaciones adicionales",
+    "notesAndInstructions": "Notas e indicaciones",
+    "serviceNotes": "Notas del servicio",
+    "notesDescription": "Añade cualquier información que el conductor deba conocer.",
+    "notesPlaceholder": "Ej.: Llevo dos maletas grandes, llamar al llegar o recoger en la entrada norte.",
+    "noAdditionalNotes": "No hay notas adicionales.",
+    "editNote": "Editar nota",
+    "saveNote": "Guardar nota",
+    "savingNote": "Guardando nota...",
+    "hasInstructions": "Tiene indicaciones",
+    "noteCharacterCount": "{count}/{max} caracteres",
     "needsTwoLocations": "El evento necesita al menos dos ubicaciones activas.",
     "requesting": "Solicitando...",
     "cancel": "Cancelar transfer",
@@ -1004,6 +1020,9 @@
       "operational_conflict": "Conflicto operativo",
       "other": "Otro"
     }
+  },
+  "transferEvents": {
+    "transfer_note_updated": "Nota del transfer actualizada"
   },
   "locations": {
     "title": "Ubicaciones",

@@ -25,6 +25,7 @@ They can:
 - generate client access links;
 - run automatic assignment or apply a permitted manual assignment;
 - inspect assignment explanations and transfers in `needs_attention`;
+- view, add, edit, or clear service notes for transfers in their active event;
 - reject a `needs_attention` transfer with a client-facing reason;
 - supervise current driver positions and active routes;
 - review active driver shifts, hours worked today, average duration, and recent
@@ -43,6 +44,7 @@ Drivers can:
 - start an idempotent recorded work shift, select standby, and share browser
   geolocation;
 - view their current and upcoming assigned transfers;
+- read the latest service notes for their assigned transfers;
 - see passenger, route, capacity, and manually entered airport/flight context;
 - confirm a service, go to pickup, mark pickup arrival, board the passenger,
   and complete the transfer;
@@ -56,6 +58,7 @@ Clients can:
 
 - register or sign in through an event-scoped client access link;
 - request immediate or scheduled standard/airport transfers;
+- add optional service instructions and edit them before service execution;
 - see only their own active transfers and history;
 - see assignment, rejection, progress, and completion states;
 - see a safe aggregate count of compatible nearby drivers;
@@ -224,6 +227,21 @@ The client sees the rejection and safe reason in Veyro. Email is attempted via
 the configured provider; failure does not roll back the rejection. Rejected
 transfers are excluded from automatic retries, manual assignment, driver work
 queues, and active client transfer lists.
+
+## Transfer Service Notes
+
+Each transfer has one optional shared `notes` field. A client can add service
+instructions during the request and edit them while the transfer is still in a
+pre-service state. Coordinators can add, edit, or clear notes for transfers in
+their active event. Assigned drivers receive the same current note as read-only
+context on the dashboard and transfer list.
+
+Updates are validated to 2,000 characters in the browser, Server Action, and
+database. The action derives the active event and actor on the server, checks
+client ownership or coordinator membership, and updates only the `notes`
+column. `transfer_events` records that a note changed and the actor role, but
+does not copy the note content into audit metadata. Existing transfer Realtime
+refreshes propagate changes without exposing notes from unrelated transfers.
 
 ## Client Live Transfer Status
 

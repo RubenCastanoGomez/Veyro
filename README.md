@@ -25,6 +25,8 @@ environment-specific sign-off.
   airport buffers, TomTom traffic-aware routing, fallback, and explanations.
 - Coordinator rejection of unresolved transfers with durable client state and
   transactional notification attempt.
+- Shared transfer service notes: clients add instructions when requesting,
+  coordinators can maintain them, and assigned drivers receive them read-only.
 - Safe client nearby-driver aggregate, assigned-driver ETA, and pickup-arrival
   notification.
 - English/Spanish UI, light/dark themes, responsive role surfaces, and shared

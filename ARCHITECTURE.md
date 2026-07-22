@@ -88,6 +88,14 @@ The current heuristic also considers luggage, capacity review, flight-related pi
 
 An unresolved `needs_attention` transfer can be moved atomically to `rejected` only by a coordinator in the active event. The transition stores a controlled reason, a client-facing note, actor, timestamp, and email delivery state. The client UI reads the same transfer row, so rejection remains visible even when SMTP is unavailable.
 
+Transfer service instructions reuse the nullable `transfers.notes` field. A
+single Server Action validates the authenticated actor and active event, lets a
+client update only their own pre-service transfer, lets a coordinator update
+only the active event, and denies drivers. The administrative database client
+then updates only `notes`; assigned-driver RLS remains read-only. Existing
+transfer Realtime refreshes all three role surfaces, and audit metadata records
+the actor role without duplicating note contents.
+
 The existing `driver_arrived` transition records `driver_arrived_at` and
 atomically creates one pending client notification. A conditional delivery
 claim prevents duplicate email on double click; email failure does not roll

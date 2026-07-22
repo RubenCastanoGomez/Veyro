@@ -88,8 +88,12 @@ function TransferCard({
         ) : null}
         {transfer.notes ? (
           <div className="sm:col-span-2 lg:col-span-4">
-            <dt className="font-medium text-muted">{t("transfer.notes")}</dt>
-            <dd className="mt-1 text-ink">{transfer.notes}</dd>
+            <dt className="font-medium text-muted">
+              {t("transfer.serviceNotes")}
+            </dt>
+            <dd className="mt-1 whitespace-pre-wrap break-words rounded-panel border border-action/20 bg-action/8 p-3 leading-6 text-ink">
+              {transfer.notes}
+            </dd>
           </div>
         ) : null}
       </dl>

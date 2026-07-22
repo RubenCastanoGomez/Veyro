@@ -48,6 +48,10 @@ no separate client-password or client-auth table.
 - `event_access_links` forces the role to `client`.
 - `event_locations` stores formatted address metadata, provider place ids, and `marker_adjusted` while keeping latitude/longitude for maps, ETA, assignment and future navigation.
 - `transfers.assignment_score`, routing fields, and `assignment_metadata` preserve the automatic decision without exposing provider payloads.
+- `transfers.notes` is nullable shared service context. It accepts at most
+  2,000 characters; client/coordinator updates run through an event-scoped
+  Server Action and assigned drivers retain read-only access through existing
+  transfer RLS.
 - Automatic assignment is claimed through a service-role-only transaction lock so concurrent requests cannot reserve the same driver for overlapping services.
 - `transfers.driver_arrived_at` records pickup arrival. Dedicated client-ready delivery fields make the email attempt idempotent without exposing driver-location rows.
 - Transfer rejection fields store coordinator actor, safe reason/note,

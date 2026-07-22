@@ -35,3 +35,7 @@ export function standbyModeLabel(t: Translate, mode: string | null) {
 
   return translatedOrHumanized(t, `standby.${mode}`, mode);
 }
+
+export function transferEventLabel(t: Translate, eventType: string) {
+  return translatedOrHumanized(t, `transferEvents.${eventType}`, eventType);
+}

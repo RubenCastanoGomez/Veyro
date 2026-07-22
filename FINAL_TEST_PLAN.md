@@ -59,6 +59,7 @@ Driver shift session checks: `V10`, `V13`, `V15`, `V17`.
 After these rows are complete, rerun `U01` through `U08`, confirm the working
 tree is clean, and update the totals above.
 
+<!-- prettier-ignore -->
 | ID  | Area                 | Role              | Test                           | Steps                                                                       | Expected result                                                          | Status                      | Notes                                                                             |
 | --- | -------------------- | ----------------- | ------------------------------ | --------------------------------------------------------------------------- | ------------------------------------------------------------------------ | --------------------------- | --------------------------------------------------------------------------------- |
 | A01 | Setup                | Technical         | Install dependencies           | Run `pnpm install` from the repository root                                 | Installation completes without lockfile drift or security-policy failure | Passed                      | QA 2026-07-17/18; see `FINAL_QA_REPORT.md`.                                       |
@@ -299,6 +300,19 @@ tree is clean, and update the totals above.
 | V16 | Driver shifts        | Security          | Cross-event start/end          | Call RPC with an event lacking driver membership                            | RPC returns membership error and creates no row                          | Passed                      | RPC resolves authenticated membership and never accepts driver ID.                |
 | V17 | Driver shifts        | Coordinator       | Coordinator event isolation    | Query shift history while another event is active                           | Only active-event rows are returned                                      | Pending manual validation   | Switch between demo events and compare metrics/history.                           |
 | V18 | Driver shifts        | Client/Anonymous  | No shift access                | Query `driver_shifts` as client and anon                                    | Zero rows/permission denial                                              | Passed                      | RLS exposes only owning drivers and same-event coordinators.                      |
+
+| W01 | Transfer notes | Client | Create without note | Submit a valid transfer and leave notes empty | Transfer is created with nullable notes and detail shows empty state | Pending manual validation | Verify against a new demo transfer. |
+| W02 | Transfer notes | Client | Create with note | Add multiline instructions while requesting a transfer | Note persists with line breaks and appears in client detail | Pending manual validation | Verify desktop and mobile textarea. |
+| W03 | Transfer notes | Client | Edit own note | Edit an owned pre-service transfer note | Only notes change; success feedback and Realtime refresh appear | Passed | Verified in-browser on an owned assigned demo transfer with remote persistence. |
+| W04 | Transfer notes | Security | Cross-client edit | Submit another client's transfer ID to the notes action | Server denies the update and data remains unchanged | Passed | Covered by ownership/event checks in `tests/operations/transfer-notes.test.ts`. |
+| W05 | Transfer notes | Coordinator | Add/edit/clear note | Open active-event transfer detail; save, change, then clear the note | Each operation succeeds without modifying other transfer fields | Passed | Browser and remote DB verified updates plus metadata-only audit events. |
+| W06 | Transfer notes | Security | Cross-event coordinator | Attempt an update while another event is active | Transfer is not found/updated outside the active event | Passed | Event ID is derived server-side and included in the update predicate. |
+| W07 | Transfer notes | Driver | Assigned read-only note | Open assigned transfer after client/coordinator update | Current multiline service note is visible and no edit action exists | Pending manual validation | Read-only rendering passed; simultaneous Realtime observation remains. |
+| W08 | Transfer notes | Security | Foreign driver access | Request a transfer assigned to another driver | Existing RLS returns no transfer or note | Passed | Assigned-driver transfer SELECT policy remains unchanged. |
+| W09 | Transfer notes | Validation | Character limit | Submit 2,001 characters through action/schema | Safe translated validation error; database also rejects oversized notes | Passed | Covered by schema and migration contract tests. |
+| W10 | Transfer notes | i18n | English and Spanish | Switch language across create/detail/driver views | All labels, empty/success/error states are translated | Passed | Dictionary assertions and browser checks cover the principal workflow strings. |
+| W11 | Transfer notes | Responsive | Phone/tablet/desktop | Create and edit multiline note at required breakpoints | Textarea, counter, actions, wrapping and focus remain usable | Pending physical validation | Emulation passed at 390, 768 and 1440 px with no horizontal overflow; touch remains physical QA. |
+| W12 | Transfer notes | Technical | Legacy compatibility | Open transfers created before the note workflow | Nullable notes render as `No additional notes` without errors | Passed | Existing nullable field is reused; no backfill or destructive change. |
 
 ## QA Completion Rules
 
