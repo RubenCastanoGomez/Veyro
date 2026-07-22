@@ -1511,6 +1511,27 @@ El siguiente trabajo no es “crear pantallas”. Debe ejecutarse en este orden:
 4. MOB-012 a MOB-018: sesión, evento, storage, cache y Realtime.
 5. Solo entonces MOB-021 en adelante.
 
+### 23.2 Estado de la fase 0.1
+
+MOB-001 a MOB-005 se implementaron el 22 de julio de 2026 manteniendo la web
+Next.js en la raíz:
+
+- `pnpm-workspace.yaml` reconoce `apps/*` y `packages/*` sin mover la web;
+- `packages/domain` es la fuente canónica de tipos de dominio y
+  `src/types/domain.ts` conserva un reexport temporal;
+- `packages/validation` contiene los schemas Zod runtime-neutral y las rutas web
+  existentes conservan reexports de compatibilidad;
+- `packages/i18n` expone diccionarios, tipos y helpers puros manteniendo
+  `messages/en.json` y `messages/es.json` como fuente canónica;
+- `packages/api-contracts` define versionado, errores y DTOs iniciales, pero no
+  implementa endpoints.
+
+Los paquetes se compilan con una configuración sin DOM y tienen tests de
+frontera contra imports de Next, React, Supabase y `server-only`. El árbol de
+arquitectura futuro menciona `packages/test-utils`, pero no se crea en esta fase
+porque MOB-001 a MOB-005 solo requieren los cuatro paquetes anteriores. Tampoco
+se crea todavía `apps/mobile`; corresponde a MOB-006.
+
 ## 24. Decisiones arquitectónicas (ADRs iniciales)
 
 ### ADR-001 — Monorepo gradual

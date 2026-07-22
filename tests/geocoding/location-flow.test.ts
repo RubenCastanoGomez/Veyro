@@ -48,7 +48,7 @@ describe("location geocoding workflow", () => {
 
   it("rechecks active-event permissions and duplicate warnings on the server", () => {
     const actions = readProjectFile("src/features/operations/actions.ts");
-    const schema = readProjectFile("src/lib/validation/operations.ts");
+    const schema = readProjectFile("packages/validation/operations.ts");
     const rls = readProjectFile(
       "supabase/migrations/20260629120000_initial_schema.sql"
     );

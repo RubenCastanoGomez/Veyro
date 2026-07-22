@@ -16,6 +16,18 @@ importers:
       "@supabase/supabase-js":
         specifier: ^2.108.2
         version: 2.108.2
+      "@veyro/api-contracts":
+        specifier: workspace:*
+        version: link:packages/api-contracts
+      "@veyro/domain":
+        specifier: workspace:*
+        version: link:packages/domain
+      "@veyro/i18n":
+        specifier: workspace:*
+        version: link:packages/i18n
+      "@veyro/validation":
+        specifier: workspace:*
+        version: link:packages/validation
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
@@ -86,6 +98,25 @@ importers:
       vitest:
         specifier: ^4.1.9
         version: 4.1.9(@types/node@26.0.1)(vite@8.1.0(@types/node@26.0.1)(jiti@2.7.0))
+
+  packages/api-contracts:
+    dependencies:
+      "@veyro/domain":
+        specifier: workspace:*
+        version: link:../domain
+
+  packages/domain: {}
+
+  packages/i18n: {}
+
+  packages/validation:
+    dependencies:
+      "@veyro/domain":
+        specifier: workspace:*
+        version: link:../domain
+      zod:
+        specifier: ^4.4.3
+        version: 4.4.3
 
 packages:
   "@alloc/quick-lru@5.2.0":

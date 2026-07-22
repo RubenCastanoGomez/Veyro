@@ -82,7 +82,7 @@ describe("transfer notes", () => {
 
   it("authorizes updates in the server action without trusting event or client ids", () => {
     const action = read("src/features/operations/actions.ts");
-    const schema = read("src/lib/validation/operations.ts");
+    const schema = read("packages/validation/operations.ts");
     const noteAction = action.slice(
       action.indexOf("export async function updateTransferNotesAction"),
       action.indexOf("export async function cancelTransferAction")

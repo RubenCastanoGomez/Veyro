@@ -1,0 +1,31 @@
+{
+  "name": "@veyro/api-contracts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "types": "./index.ts",
+  "exports": {
+    ".": {
+      "types": "./index.ts",
+      "default": "./index.ts"
+    },
+    "./contracts": {
+      "types": "./contracts.ts",
+      "default": "./contracts.ts"
+    },
+    "./errors": {
+      "types": "./errors.ts",
+      "default": "./errors.ts"
+    },
+    "./version": {
+      "types": "./version.ts",
+      "default": "./version.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@veyro/domain": "workspace:*"
+  }
+}
