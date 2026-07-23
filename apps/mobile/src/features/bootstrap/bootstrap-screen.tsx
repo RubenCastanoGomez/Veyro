@@ -3,7 +3,11 @@ import { StyleSheet, View } from "react-native";
 import { MOBILE_API_VERSION } from "@veyro/api-contracts";
 
 import { AppButton, AppCard, AppText, Screen } from "@mobile/components";
-import { publicConfig, sharedPackageProbe } from "@mobile/config";
+import {
+  hasRequiredServiceConfiguration,
+  publicConfig,
+  sharedPackageProbe
+} from "@mobile/config";
 
 import {
   navigationDestinations,
@@ -38,6 +42,17 @@ export function BootstrapScreen({ onNavigate }: BootstrapScreenProps) {
           {mobileText("bootstrap.packagesReady", {
             locale: sharedPackageProbe.defaultLocale
           })}
+        </AppText>
+        <AppText
+          testID="service-configuration-status"
+          tone={hasRequiredServiceConfiguration ? "muted" : "danger"}
+          variant="caption"
+        >
+          {mobileText(
+            hasRequiredServiceConfiguration
+              ? "bootstrap.configurationReady"
+              : "bootstrap.configurationIncomplete"
+          )}
         </AppText>
       </AppCard>
 

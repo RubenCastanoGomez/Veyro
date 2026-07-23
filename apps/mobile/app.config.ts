@@ -31,7 +31,9 @@ function resolveAppEnvironment(value: string | undefined): AppEnvironment {
 }
 
 export default ({ config }: ConfigContext): ExpoConfig => {
-  const appEnvironment = resolveAppEnvironment(process.env.VEYRO_APP_ENV);
+  const appEnvironment = resolveAppEnvironment(
+    process.env.EXPO_PUBLIC_APP_ENV ?? process.env.VEYRO_APP_ENV
+  );
   const environmentConfig = appEnvironments[appEnvironment];
 
   return {
@@ -46,6 +48,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     userInterfaceStyle: "automatic",
     runtimeVersion: {
       policy: "fingerprint"
+    },
+    updates: {
+      url: `https://u.expo.dev/${easProjectId}`
     },
     ios: {
       supportsTablet: true,
@@ -83,7 +88,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       apiBaseUrl: process.env.EXPO_PUBLIC_API_BASE_URL ?? "",
       supabaseUrl: process.env.EXPO_PUBLIC_SUPABASE_URL ?? "",
       supabasePublishableKey:
-        process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "",
+        process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
+        process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ??
+        "",
       eas: {
         projectId: easProjectId
       }

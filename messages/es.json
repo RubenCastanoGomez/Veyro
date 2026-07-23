@@ -1083,7 +1083,9 @@
       "description": "Navegación estructural para validar el workspace móvil. No hay cuentas ni datos de negocio conectados.",
       "environment": "Entorno: {environment}",
       "apiVersion": "Contrato API preparado: {version}",
-      "packagesReady": "Paquetes compartidos resueltos. Idioma por defecto: {locale}"
+      "packagesReady": "Paquetes compartidos resueltos. Idioma por defecto: {locale}",
+      "configurationReady": "La configuración pública de servicios está disponible.",
+      "configurationIncomplete": "La configuración de servicios está incompleta. La base técnica sigue disponible."
     },
     "destinations": {
       "auth": "Autenticación",

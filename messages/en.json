@@ -1083,7 +1083,9 @@
       "description": "Structural navigation for validating the mobile workspace. No account or business data is connected.",
       "environment": "Environment: {environment}",
       "apiVersion": "Prepared API contract: {version}",
-      "packagesReady": "Shared packages resolved. Default locale: {locale}"
+      "packagesReady": "Shared packages resolved. Default locale: {locale}",
+      "configurationReady": "Public service configuration is available.",
+      "configurationIncomplete": "Service configuration is incomplete. The technical shell remains available."
     },
     "destinations": {
       "auth": "Authentication",

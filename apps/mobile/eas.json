@@ -11,6 +11,7 @@
       "environment": "development",
       "channel": "development",
       "env": {
+        "EXPO_PUBLIC_APP_ENV": "development",
         "VEYRO_APP_ENV": "development"
       }
     },
@@ -19,6 +20,7 @@
       "environment": "staging",
       "channel": "staging",
       "env": {
+        "EXPO_PUBLIC_APP_ENV": "staging",
         "VEYRO_APP_ENV": "staging"
       }
     },
@@ -28,6 +30,7 @@
       "channel": "production",
       "autoIncrement": true,
       "env": {
+        "EXPO_PUBLIC_APP_ENV": "production",
         "VEYRO_APP_ENV": "production"
       }
     }

@@ -14,6 +14,11 @@ describe("BootstrapScreen", () => {
 
     expect(view.getByTestId("bootstrap-screen")).toBeOnTheScreen();
     expect(view.getByText("Veyro mobile foundation")).toBeOnTheScreen();
+    expect(
+      view.getByText(
+        "Service configuration is incomplete. The technical shell remains available."
+      )
+    ).toBeOnTheScreen();
 
     await fireEvent.press(view.getByRole("button", { name: "Driver" }));
 

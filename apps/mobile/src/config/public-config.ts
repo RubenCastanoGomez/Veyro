@@ -21,3 +21,9 @@ export const publicConfig: MobilePublicConfig = {
       : "",
   supabaseUrl: typeof extra?.supabaseUrl === "string" ? extra.supabaseUrl : ""
 };
+
+export const hasRequiredServiceConfiguration = Boolean(
+  publicConfig.apiBaseUrl &&
+  publicConfig.supabasePublishableKey &&
+  publicConfig.supabaseUrl
+);

@@ -40,11 +40,22 @@ pnpm mobile:export
 
 Expo Development Builds are the primary development environment. Expo Go is not supported as the main Veyro runtime because future phases require native capabilities and controlled native dependency versions.
 
-1. Run `pnpm mobile:ios` or `pnpm mobile:android` once to install a local development build.
-2. Start Metro with `pnpm mobile:start:dev-client`.
-3. Open the installed Veyro development client.
+Create the remote Android development client from `apps/mobile`:
+
+```bash
+pnpm dlx eas-cli@21.0.3 build --platform android --profile development
+```
+
+After installing the EAS-provided APK on a device or emulator:
+
+1. Start Metro with `pnpm mobile:start:dev-client`.
+2. Open the installed Veyro Dev client.
+3. Use the same local network or start Expo with `--tunnel` when LAN discovery is unavailable.
 
 The current shell opens at `/bootstrap` and provides structural links to Auth, event selection, Driver, Client, Coordinator, Unauthorized, Offline and Upgrade Required route trees. These routes do not implement authentication or business behavior.
+
+The complete clean-clone, installation, Metro and troubleshooting checklist is
+in [MOBILE_DEVELOPMENT_BUILD.md](../../docs/MOBILE_DEVELOPMENT_BUILD.md).
 
 ## Structure
 
@@ -61,7 +72,8 @@ The app imports domain types, validation, translations and mobile API contracts 
 
 ## Environments
 
-Set `VEYRO_APP_ENV` to select an identity:
+Set `VEYRO_APP_ENV` and the matching `EXPO_PUBLIC_APP_ENV` to select an
+identity:
 
 | Environment | Name          | iOS / Android identifier | Scheme          |
 | ----------- | ------------- | ------------------------ | --------------- |
@@ -70,6 +82,9 @@ Set `VEYRO_APP_ENV` to select an identity:
 | production  | Veyro         | `com.veyro.app`          | `veyro`         |
 
 Copy `.env.example` to a local ignored environment file when public configuration is needed. Every `EXPO_PUBLIC_*` value is embedded in the client and must be safe to expose. Never add service-role keys, routing secrets, mail credentials, APNs credentials or FCM service accounts.
+
+The shell remains navigable when API and Supabase public values are empty and
+shows a controlled configuration-incomplete status instead of crashing.
 
 ## EAS
 
@@ -83,6 +98,10 @@ The app is linked to the public EAS project
 `@rubencastano/veyro-mobile`. Its non-secret project ID and owner are stored in
 `app.config.ts`.
 
+The first Android Development Build completed successfully on 23 July 2026.
+See its reproducible record and installation instructions in
+[MOBILE_DEVELOPMENT_BUILD.md](../../docs/MOBILE_DEVELOPMENT_BUILD.md).
+
 Manual setup still required:
 
 1. Configure Apple Developer team, App Store Connect and signing.
@@ -91,7 +110,8 @@ Manual setup still required:
 4. Create the development, staging and production EAS environments with their public values.
 5. Transfer the EAS project to the organization account before production governance requires it.
 
-No EAS build or store submission is run by Phase 0.2.
+Development Builds are manual. CI validates Expo config, Expo Doctor and an
+Android export but does not request remote EAS builds or store submissions.
 
 The EAS environment named `staging` is a custom environment and currently
 requires an Expo Production or Enterprise plan. On accounts without custom

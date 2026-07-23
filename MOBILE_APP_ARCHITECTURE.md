@@ -1555,9 +1555,9 @@ el comportamiento de la aplicación Next.js:
   pendiente del push de esta fase.
 
 Versiones efectivas: Expo SDK 57.0.8, Expo Router 57.0.8,
-React Native 0.86.0, React 19.2.3, TypeScript 6.0.3 y Node.js 22.16.0. Son
-compatibles con la línea estable SDK 57 y respetan el mínimo Node 22.13
-documentado por Expo.
+Expo Dev Client 57.0.9, Expo Updates 57.0.10, React Native 0.86.0,
+React 19.2.3, TypeScript 6.0.3 y Node.js 22.16.0. Son compatibles con la línea
+estable SDK 57 y respetan el mínimo Node 22.13 documentado por Expo.
 
 Desviaciones y decisiones de implementación:
 
@@ -1580,7 +1580,43 @@ remoto; el entorno personalizado `staging` requiere actualmente un plan Expo
 Production o Enterprise (en otro plan deberá mapearse al entorno EAS `preview`
 sin cambiar la identidad staging); las credenciales de Apple/Google deben
 pertenecer a la organización y cualquier cambio nativo futuro exigirá regenerar
-el Development Build. No se ha iniciado ningún build remoto.
+el Development Build. Android ya dispone de un Development Build interno; iOS
+sigue pendiente de tooling y credenciales Apple.
+
+### 23.4 Estado de la fase 0.3
+
+El primer Android Development Build se generó correctamente el 23 de julio de
+2026 mediante EAS CLI 21.0.3:
+
+- proyecto EAS conservado: `@rubencastano/veyro-mobile`;
+- build ID: `4f06bc17-2630-4988-8bb8-76da10fffec5`;
+- perfil y canal: `development`;
+- app `0.1.0`, version code `1`, Expo SDK `57.0.0`;
+- Android package: `com.veyro.app.dev`;
+- distribución interna y credenciales Android gestionadas remotamente por EAS;
+- runtime fingerprint:
+  `3574f6b5dfc6ba69891171d6dc5294044f5ca26f`;
+- artefacto APK válido con ABI física y de emulador, verificado fuera del
+  repositorio y no versionado.
+
+Durante el primer intento EAS detectó que los perfiles declaraban canales sin
+`expo-updates`. Se añadió el módulo compatible con SDK 57 y la URL pública de
+Updates del project ID existente. Expo Doctor requirió actualizar únicamente
+`expo-dev-client` de 57.0.8 a 57.0.9. No se cambiaron owner, slug, project ID,
+identidades staging/production ni dependencias de la web.
+
+Metro arrancó en modo Development Client y respondió localmente; el export
+Android resolvió Expo Router y los cuatro paquetes `@veyro/*`. No se pudo
+instalar el APK ni ejecutar Fast Refresh o el smoke test dentro de Android
+porque este entorno no dispone de `adb`, emulador ni dispositivo conectado.
+Esas comprobaciones quedan pendientes de dispositivo real/emulador.
+
+iOS permanece preparado pero no generado: el Mac solo tiene seleccionado
+Command Line Tools y no se confirmó una cuenta Apple Developer, certificados,
+provisioning profile ni dispositivo registrado. El próximo paso es instalar el
+APK Android, ejecutar el checklist nativo de
+`docs/MOBILE_DEVELOPMENT_BUILD.md` y, después, comenzar el bootstrap real de
+sesión descrito por MOB-012 a MOB-014.
 
 ## 24. Decisiones arquitectónicas (ADRs iniciales)
 
