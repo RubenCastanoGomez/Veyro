@@ -79,14 +79,17 @@ Copy `.env.example` to a local ignored environment file when public configuratio
 - `preview`: internal release-like build using staging
 - `production`: store build with remote version auto-increment
 
+The app is linked to the public EAS project
+`@rubencastano/veyro-mobile`. Its non-secret project ID and owner are stored in
+`app.config.ts`.
+
 Manual setup still required:
 
-1. Choose and provision the organization-owned Expo account.
-2. Run EAS project initialization and place the resulting public project ID in the environment configuration.
-3. Configure Apple Developer team, App Store Connect and signing.
-4. Configure Google Play Console and Android signing.
-5. Configure APNs and FCM in the later push-notification phase.
-6. Create the development, staging and production EAS environments with their public values.
+1. Configure Apple Developer team, App Store Connect and signing.
+2. Configure Google Play Console and Android signing.
+3. Configure APNs and FCM in the later push-notification phase.
+4. Create the development, staging and production EAS environments with their public values.
+5. Transfer the EAS project to the organization account before production governance requires it.
 
 No EAS build or store submission is run by Phase 0.2.
 

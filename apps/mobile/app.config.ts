@@ -1,5 +1,7 @@
 import type { ConfigContext, ExpoConfig } from "expo/config";
 
+const easProjectId = "7c713559-756e-4a23-a32c-f3be883aebf0";
+
 const appEnvironments = {
   development: {
     name: "Veyro Dev",
@@ -31,11 +33,11 @@ function resolveAppEnvironment(value: string | undefined): AppEnvironment {
 export default ({ config }: ConfigContext): ExpoConfig => {
   const appEnvironment = resolveAppEnvironment(process.env.VEYRO_APP_ENV);
   const environmentConfig = appEnvironments[appEnvironment];
-  const easProjectId = process.env.EXPO_PUBLIC_EAS_PROJECT_ID;
 
   return {
     ...config,
     name: environmentConfig.name,
+    owner: "rubencastano",
     slug: "veyro-mobile",
     version: "0.1.0",
     orientation: "portrait",
@@ -82,7 +84,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       supabaseUrl: process.env.EXPO_PUBLIC_SUPABASE_URL ?? "",
       supabasePublishableKey:
         process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "",
-      ...(easProjectId ? { eas: { projectId: easProjectId } } : {})
+      eas: {
+        projectId: easProjectId
+      }
     }
   };
 };

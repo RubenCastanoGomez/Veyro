@@ -1541,11 +1541,13 @@ el comportamiento de la aplicación Next.js:
 - **MOB-006 completada:** `apps/mobile` contiene el shell Expo Router,
   navegación estructural para Auth/evento/roles/estados, primitives mínimos,
   tema del sistema y pruebas Jest + React Native Testing Library.
-- **MOB-007 preparada, pendiente de credenciales externas:** `app.config.ts`
-  separa las identidades development/staging/production y `eas.json` define
-  development, preview y production. El enlace a una organización Expo, el
-  project ID, Apple Developer, Google Play, APNs y FCM requieren intervención
-  manual y no se inventan en el repositorio.
+- **MOB-007 preparada y enlazada con EAS:** `app.config.ts` separa las
+  identidades development/staging/production y `eas.json` define development,
+  preview y production. El 23 de julio de 2026 se creó y enlazó el proyecto
+  público `@rubencastano/veyro-mobile`; su owner y project ID no secreto quedan
+  declarados en la configuración dinámica. Apple Developer, Google Play, APNs,
+  FCM y los valores públicos de cada entorno siguen requiriendo configuración
+  manual.
 - **MOB-008 completada en el repositorio:** la CI valida web, paquetes y móvil
   con instalación frozen, TypeScript, ESLint, Prettier, Vitest/Jest,
   `expo-doctor`, resolución de config, export Android, escaneo básico de
@@ -1570,14 +1572,15 @@ Desviaciones y decisiones de implementación:
   `mobile:export` valida iOS y Android;
 - no se añaden Auth, Supabase, storage, Realtime, permisos, mapas ni negocio.
 
-Riesgos abiertos: los entornos EAS deben crearse antes del primer build remoto;
-el entorno personalizado `staging` requiere actualmente un plan Expo
-Production o Enterprise (en otro plan deberá mapearse al entorno EAS
-`preview` sin cambiar la identidad staging); las credenciales de Apple/Google
-deben pertenecer a la organización y cualquier cambio nativo futuro exigirá
-regenerar el Development Build. La validación local con EAS CLI queda bloqueada
-hasta enlazar una cuenta Expo o proporcionar un token, sin que se haya iniciado
-ningún build remoto.
+Riesgos abiertos: el proyecto EAS se ha enlazado inicialmente a la cuenta
+personal `rubencastano` por decisión del propietario para simplificar el
+arranque; antes de producción deberá transferirse a
+`veyro-technologies-sl`. Los entornos EAS deben crearse antes del primer build
+remoto; el entorno personalizado `staging` requiere actualmente un plan Expo
+Production o Enterprise (en otro plan deberá mapearse al entorno EAS `preview`
+sin cambiar la identidad staging); las credenciales de Apple/Google deben
+pertenecer a la organización y cualquier cambio nativo futuro exigirá regenerar
+el Development Build. No se ha iniciado ningún build remoto.
 
 ## 24. Decisiones arquitectónicas (ADRs iniciales)
 
