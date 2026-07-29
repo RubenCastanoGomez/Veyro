@@ -1606,10 +1606,13 @@ Updates del project ID existente. Expo Doctor requirió actualizar únicamente
 identidades staging/production ni dependencias de la web.
 
 Metro arrancó en modo Development Client y respondió localmente; el export
-Android resolvió Expo Router y los cuatro paquetes `@veyro/*`. No se pudo
-instalar el APK ni ejecutar Fast Refresh o el smoke test dentro de Android
-porque este entorno no dispone de `adb`, emulador ni dispositivo conectado.
-Esas comprobaciones quedan pendientes de dispositivo real/emulador.
+Android resolvió Expo Router y los cuatro paquetes `@veyro/*`. El 29 de julio
+de 2026 se instaló el APK validado en un emulador Android API 36 mediante
+`adb`, se conectó a Metro y se completó el smoke test nativo. Bootstrap, login,
+recovery, selección de evento, Driver, Client, Coordinator, Unauthorized,
+Offline y Upgrade Required cargaron sin crashes; también pasaron deep linking,
+navegación Back, reinicio con reconexión y adaptación light/dark. El menú del
+Development Client confirmó Fast Refresh habilitado.
 
 iOS permanece preparado pero no generado: el Mac solo tiene seleccionado
 Command Line Tools y no se confirmó una cuenta Apple Developer, certificados,

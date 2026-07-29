@@ -212,10 +212,13 @@ supports physical Android devices and compatible emulators. The APK was not
 added to Git or uploaded to GitHub.
 
 Metro was started in Development Client mode and responded successfully on its
-local status endpoint. Installation, Fast Refresh and the in-app native smoke
-test were not executed because no Android SDK, emulator or connected device was
-available in this environment. Those checks remain manual and must not be
-reported as passed until the APK is installed.
+local status endpoint. On 29 July 2026, the validated APK was installed through
+`adb` on an Android API 36 emulator. The Development Client connected to Metro,
+loaded the Expo Router bundle and exposed Fast Refresh as enabled. Bootstrap,
+login, recovery, event selection, Driver, Client, Coordinator, Unauthorized,
+Offline and Upgrade Required rendered without crashes. Deep linking, Back
+navigation, app restart with Metro reconnection and system light/dark themes
+also passed. Physical-device behavior remains a separate validation.
 
 iOS was not requested. This Mac currently has only the Xcode Command Line Tools
 selected, not a complete Xcode toolchain, and Apple Developer credentials and a
