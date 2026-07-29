@@ -3,6 +3,7 @@ import {
   getActiveEventIdFromCookie,
   getEventAccessForUser
 } from "@/features/event-context/server";
+import { privateJsonResponse } from "@/lib/security/private-response";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -131,16 +132,19 @@ export async function requireCoordinatorGeocodingAccess() {
 
 export function geocodingErrorResponse(error: unknown) {
   if (error instanceof GeocodingError) {
-    return Response.json(
+    return privateJsonResponse(
       {
         code: error.code,
         message: error.code
       },
-      { status: error.status }
+      {
+        headers: error.status === 429 ? { "Retry-After": "60" } : undefined,
+        status: error.status
+      }
     );
   }
 
-  return Response.json(
+  return privateJsonResponse(
     {
       code: "geocoding_unavailable",
       message: "geocoding_unavailable"

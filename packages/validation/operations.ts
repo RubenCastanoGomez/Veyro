@@ -104,6 +104,7 @@ export const createEventSchema = z
     timezone: z.string().trim().min(1).default("Europe/Madrid"),
     status: eventStatusSchema.default("active")
   })
+  .strict()
   .refine(
     (value) =>
       !value.startsAt ||
@@ -122,34 +123,36 @@ export const locationTypeSchema = z.enum([
   "other"
 ] satisfies [LocationType, ...LocationType[]]);
 
-export const createLocationSchema = z.object({
-  eventId: z.string().uuid(),
-  name: z.string().trim().min(2, "validation.locationNameRequired"),
-  address: z.string().trim().min(2, "validation.addressRequired"),
-  formattedAddress: selectedAddressSchema,
-  latitude: coordinateSchema({
-    max: 90,
-    min: -90,
-    rangeMessage: "validation.invalidLatitude"
-  }),
-  longitude: coordinateSchema({
-    max: 180,
-    min: -180,
-    rangeMessage: "validation.invalidLongitude"
-  }),
-  city: optionalText,
-  region: optionalText,
-  postalCode: optionalText,
-  country: optionalText,
-  countryCode: optionalText,
-  placeId: optionalText,
-  geocodingProvider: geocodingProviderSchema,
-  markerAdjusted: z.coerce.boolean().default(false),
-  allowDuplicate: z.coerce.boolean().default(false),
-  type: locationTypeSchema.default("other"),
-  instructions: optionalText,
-  isActive: z.coerce.boolean().default(true)
-});
+export const createLocationSchema = z
+  .object({
+    eventId: z.string().uuid(),
+    name: z.string().trim().min(2, "validation.locationNameRequired"),
+    address: z.string().trim().min(2, "validation.addressRequired"),
+    formattedAddress: selectedAddressSchema,
+    latitude: coordinateSchema({
+      max: 90,
+      min: -90,
+      rangeMessage: "validation.invalidLatitude"
+    }),
+    longitude: coordinateSchema({
+      max: 180,
+      min: -180,
+      rangeMessage: "validation.invalidLongitude"
+    }),
+    city: optionalText,
+    region: optionalText,
+    postalCode: optionalText,
+    country: optionalText,
+    countryCode: optionalText,
+    placeId: optionalText,
+    geocodingProvider: geocodingProviderSchema,
+    markerAdjusted: z.coerce.boolean().default(false),
+    allowDuplicate: z.coerce.boolean().default(false),
+    type: locationTypeSchema.default("other"),
+    instructions: optionalText,
+    isActive: z.coerce.boolean().default(true)
+  })
+  .strict();
 
 export const updateLocationSchema = createLocationSchema.extend({
   locationId: z.string().uuid()
@@ -163,15 +166,17 @@ export const vehicleStatusSchema = z.enum([
   "out_of_service"
 ] satisfies [VehicleStatus, ...VehicleStatus[]]);
 
-export const createVehicleSchema = z.object({
-  eventId: z.string().uuid(),
-  plate: z.string().trim().min(2, "validation.plateRequired"),
-  make: z.string().trim().min(2, "validation.makeRequired"),
-  model: z.string().trim().min(1, "validation.modelRequired"),
-  capacity: z.coerce.number().int().min(1).max(99),
-  category: z.string().trim().min(2).default("standard"),
-  status: vehicleStatusSchema.default("available")
-});
+export const createVehicleSchema = z
+  .object({
+    eventId: z.string().uuid(),
+    plate: z.string().trim().min(2, "validation.plateRequired"),
+    make: z.string().trim().min(2, "validation.makeRequired"),
+    model: z.string().trim().min(1, "validation.modelRequired"),
+    capacity: z.coerce.number().int().min(1).max(99),
+    category: z.string().trim().min(2).default("standard"),
+    status: vehicleStatusSchema.default("available")
+  })
+  .strict();
 
 export const driverStatusSchema = z.enum([
   "off_shift",
@@ -192,56 +197,68 @@ export const standbyModeSchema = z.enum([
   "shuttle_rotation"
 ] satisfies [StandbyMode, ...StandbyMode[]]);
 
-export const addDriverSchema = z.object({
-  email: z.string().trim().email("validation.emailRequired"),
-  eventId: z.string().uuid(),
-  firstName: z.string().trim().min(1, "validation.firstNameRequired"),
-  internalCode: optionalText,
-  lastName: z.string().trim().min(1, "validation.lastNameRequired"),
-  notes: optionalText,
-  phone: optionalText,
-  preferredLocale: z.enum(["en", "es"]).default("en"),
-  status: driverStatusSchema.default("off_shift"),
-  shiftStartedAt: optionalDateTime,
-  shiftEndsAt: optionalDateTime,
-  assignedVehicleId: optionalText,
-  standbyLocationId: optionalText,
-  standbyMode: standbyModeSchema.default("general_availability"),
-  standbyRouteDescription: optionalText,
-  standbyFrequencyMinutes: optionalPositiveInteger,
-  standbyInstructions: optionalText
-});
+export const addDriverSchema = z
+  .object({
+    email: z.string().trim().email("validation.emailRequired"),
+    eventId: z.string().uuid(),
+    firstName: z.string().trim().min(1, "validation.firstNameRequired"),
+    internalCode: optionalText,
+    lastName: z.string().trim().min(1, "validation.lastNameRequired"),
+    notes: optionalText,
+    phone: optionalText,
+    preferredLocale: z.enum(["en", "es"]).default("en"),
+    status: driverStatusSchema.default("off_shift"),
+    shiftStartedAt: optionalDateTime,
+    shiftEndsAt: optionalDateTime,
+    assignedVehicleId: optionalText,
+    standbyLocationId: optionalText,
+    standbyMode: standbyModeSchema.default("general_availability"),
+    standbyRouteDescription: optionalText,
+    standbyFrequencyMinutes: optionalPositiveInteger,
+    standbyInstructions: optionalText
+  })
+  .strict();
 
-export const assignDriverVehicleSchema = z.object({
-  eventId: z.string().uuid(),
-  driverId: z.string().uuid(),
-  vehicleId: optionalText
-});
+export const assignDriverVehicleSchema = z
+  .object({
+    eventId: z.string().uuid(),
+    driverId: z.string().uuid(),
+    vehicleId: optionalText
+  })
+  .strict();
 
-export const assignDriverStandbySchema = z.object({
-  eventId: z.string().uuid(),
-  driverId: z.string().uuid(),
-  standbyLocationId: optionalText
-});
+export const assignDriverStandbySchema = z
+  .object({
+    eventId: z.string().uuid(),
+    driverId: z.string().uuid(),
+    standbyLocationId: optionalText
+  })
+  .strict();
 
-export const driverShiftSchema = z.object({
-  driverId: z.string().uuid()
-});
+export const driverShiftSchema = z
+  .object({
+    driverId: z.string().uuid()
+  })
+  .strict();
 
-export const driverStandbySelectionSchema = z.object({
-  driverId: z.string().uuid(),
-  standbyLocationId: z.string().uuid(),
-  standbyMode: standbyModeSchema.default("general_availability")
-});
+export const driverStandbySelectionSchema = z
+  .object({
+    driverId: z.string().uuid(),
+    standbyLocationId: z.string().uuid(),
+    standbyMode: standbyModeSchema.default("general_availability")
+  })
+  .strict();
 
-export const driverLocationSchema = z.object({
-  accuracyMeters: z.coerce.number().min(0).max(100000).nullish(),
-  driverId: z.string().uuid(),
-  eventId: z.string().uuid(),
-  latitude: z.coerce.number().min(-90).max(90),
-  longitude: z.coerce.number().min(-180).max(180),
-  recordedAt: optionalDateTime
-});
+export const driverLocationSchema = z
+  .object({
+    accuracyMeters: z.coerce.number().min(0).max(100000).nullish(),
+    driverId: z.string().uuid(),
+    eventId: z.string().uuid(),
+    latitude: z.coerce.number().min(-90).max(90),
+    longitude: z.coerce.number().min(-180).max(180),
+    recordedAt: optionalDateTime
+  })
+  .strict();
 
 export const transferPrioritySchema = z.enum([
   "normal",
@@ -284,6 +301,7 @@ export const createTransferSchema = z
     priority: transferPrioritySchema.default("normal"),
     requestedPickupAt: optionalDateTime
   })
+  .strict()
   .refine(
     (value) => value.originLocationId !== value.destinationLocationId,
     "validation.originDestinationDifferent"
@@ -297,14 +315,18 @@ export const createTransferSchema = z
     "validation.flightNumberRequired"
   );
 
-export const updateTransferNotesSchema = z.object({
-  notes: transferNotesSchema,
-  transferId: z.string().uuid()
-});
+export const updateTransferNotesSchema = z
+  .object({
+    notes: transferNotesSchema,
+    transferId: z.string().uuid()
+  })
+  .strict();
 
-export const cancelTransferSchema = z.object({
-  transferId: z.string().uuid()
-});
+export const cancelTransferSchema = z
+  .object({
+    transferId: z.string().uuid()
+  })
+  .strict();
 
 export const transferRejectionReasonSchema = z.enum([
   "no_available_driver",
@@ -315,38 +337,46 @@ export const transferRejectionReasonSchema = z.enum([
   "other"
 ]);
 
-export const rejectTransferSchema = z.object({
-  note: z
-    .string()
-    .trim()
-    .min(3, "validation.rejectionNoteRequired")
-    .max(1000, "validation.rejectionNoteTooLong"),
-  reason: transferRejectionReasonSchema,
-  transferId: z.string().uuid()
-});
+export const rejectTransferSchema = z
+  .object({
+    note: z
+      .string()
+      .trim()
+      .min(3, "validation.rejectionNoteRequired")
+      .max(1000, "validation.rejectionNoteTooLong"),
+    reason: transferRejectionReasonSchema,
+    transferId: z.string().uuid()
+  })
+  .strict();
 
-export const manualTransferAssignmentSchema = z.object({
-  driverId: z.string().uuid("validation.selectDriver"),
-  eventId: z.string().uuid(),
-  transferId: z.string().uuid(),
-  vehicleId: z.string().uuid("validation.selectVehicle")
-});
+export const manualTransferAssignmentSchema = z
+  .object({
+    driverId: z.string().uuid("validation.selectDriver"),
+    eventId: z.string().uuid(),
+    transferId: z.string().uuid(),
+    vehicleId: z.string().uuid("validation.selectVehicle")
+  })
+  .strict();
 
-export const driverTransferStatusSchema = z.object({
-  nextStatus: z.enum([
-    "confirmed",
-    "driver_en_route",
-    "driver_arrived",
-    "passenger_on_board",
-    "completed"
-  ] satisfies [TransferStatus, ...TransferStatus[]]),
-  transferId: z.string().uuid()
-});
+export const driverTransferStatusSchema = z
+  .object({
+    nextStatus: z.enum([
+      "confirmed",
+      "driver_en_route",
+      "driver_arrived",
+      "passenger_on_board",
+      "completed"
+    ] satisfies [TransferStatus, ...TransferStatus[]]),
+    transferId: z.string().uuid()
+  })
+  .strict();
 
-export const autoAssignTransferSchema = z.object({
-  eventId: z.string().uuid(),
-  transferId: z.string().uuid()
-});
+export const autoAssignTransferSchema = z
+  .object({
+    eventId: z.string().uuid(),
+    transferId: z.string().uuid()
+  })
+  .strict();
 
 export const incidentTypeSchema = z.enum([
   "delay",
@@ -357,26 +387,30 @@ export const incidentTypeSchema = z.enum([
   "other"
 ]);
 
-export const createIncidentSchema = z.object({
-  description: z
-    .string()
-    .trim()
-    .min(8, "validation.incidentDescriptionRequired")
-    .max(1000),
-  driverId: z.string().uuid(),
-  eventId: z.string().uuid(),
-  transferId: optionalUuid,
-  type: incidentTypeSchema.default("other")
-});
+export const createIncidentSchema = z
+  .object({
+    description: z
+      .string()
+      .trim()
+      .min(8, "validation.incidentDescriptionRequired")
+      .max(1000),
+    driverId: z.string().uuid(),
+    eventId: z.string().uuid(),
+    transferId: optionalUuid,
+    type: incidentTypeSchema.default("other")
+  })
+  .strict();
 
-export const updateIncidentStatusSchema = z.object({
-  eventId: z.string().uuid(),
-  incidentId: z.string().uuid(),
-  status: z.enum(["open", "under_review", "resolved", "dismissed"] satisfies [
-    IncidentStatus,
-    ...IncidentStatus[]
-  ])
-});
+export const updateIncidentStatusSchema = z
+  .object({
+    eventId: z.string().uuid(),
+    incidentId: z.string().uuid(),
+    status: z.enum(["open", "under_review", "resolved", "dismissed"] satisfies [
+      IncidentStatus,
+      ...IncidentStatus[]
+    ])
+  })
+  .strict();
 
 export type CreateEventInput = z.infer<typeof createEventSchema>;
 export type CreateLocationInput = z.infer<typeof createLocationSchema>;

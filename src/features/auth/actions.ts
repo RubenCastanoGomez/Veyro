@@ -70,8 +70,27 @@ export async function signInAction(
     };
   }
 
+  const normalizedEmail = normalizeEmail(parsed.data.email);
+  const rateLimit = checkRateLimit({
+    key: `sign-in:${normalizedEmail}`,
+    limit: 10,
+    windowMs: 15 * 60 * 1000
+  });
+
+  if (rateLimit.limited) {
+    return {
+      message: t("auth.rateLimited", {
+        seconds: rateLimit.retryAfterSeconds
+      }),
+      status: "error"
+    };
+  }
+
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  const { error } = await supabase.auth.signInWithPassword({
+    email: normalizedEmail,
+    password: parsed.data.password
+  });
 
   if (error) {
     return {

@@ -4,6 +4,7 @@ import {
   getLiveDriverRoute,
   liveRouteErrorResponse
 } from "@/features/operations/live-route-server";
+import { privateJsonResponse } from "@/lib/security/private-response";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +16,7 @@ export async function GET(request: NextRequest) {
       transferId: searchParams.get("transferId")
     });
 
-    return Response.json({ route });
+    return privateJsonResponse({ route });
   } catch (error) {
     return liveRouteErrorResponse(error);
   }

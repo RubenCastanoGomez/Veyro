@@ -206,7 +206,10 @@ describe("client transfer live status", () => {
     expect(service).toContain("checkRateLimit");
     expect(service).toContain("nearbyAvailableDriversCount");
     expect(service).not.toContain("nearbyDrivers:");
-    expect(route).toContain('"Cache-Control": "private, no-store"');
+    expect(route).toContain("privateJsonResponse");
+    expect(read("src/lib/security/private-response.ts")).toContain(
+      '"Cache-Control": "private, no-store"'
+    );
     expect(component).toContain("refreshIntervalMs = 30_000");
     expect(component).not.toContain("TOMTOM_API_KEY");
     expect(component).not.toContain("driver_locations");

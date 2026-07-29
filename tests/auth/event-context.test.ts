@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
@@ -27,18 +27,26 @@ describe("event context", () => {
     expect(actions).toContain('redirect("/select-event")');
   });
 
-  it("provides a selector and activation route for zero, one and multiple events", () => {
+  it("provides a selector and POST activation action for zero, one and multiple events", () => {
     const page = readProjectFile("app/select-event/page.tsx");
-    const route = readProjectFile("app/select-event/activate/route.ts");
+    const autoActivate = readProjectFile(
+      "src/features/event-context/components/auto-activate-event.tsx"
+    );
+    const actions = readProjectFile("src/features/event-context/actions.ts");
 
     expect(page).toContain("availableEvents.length === 1");
-    expect(page).toContain("/select-event/activate?eventId=");
+    expect(page).toContain("AutoActivateEvent");
     expect(page).toContain("selectActiveEventAction");
     expect(page).toContain("eventContext.noEventsTitle");
     expect(page).toContain("eventContext.openEvent");
-    expect(route).toContain("getEventAccessForUser(user.id, eventId)");
-    expect(route).toContain("response.cookies.set");
-    expect(route).toContain("dashboardPathForEventRole(access.role)");
+    expect(autoActivate).toContain("selectActiveEventAction");
+    expect(autoActivate).toContain("requestSubmit()");
+    expect(actions).toContain("getEventAccessForUser(user.id, eventId)");
+    expect(actions).toContain("cookieStore.set(");
+    expect(actions).toContain("getActiveEventCookieOptions()");
+    expect(existsSync(join(root, "app/select-event/activate/route.ts"))).toBe(
+      false
+    );
   });
 
   it("keeps Events out of coordinator operations and blocks operational creation", () => {

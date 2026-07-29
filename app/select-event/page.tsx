@@ -1,11 +1,11 @@
 import { ArrowRight, CalendarDays, LogOut, RefreshCw } from "lucide-react";
-import { redirect } from "next/navigation";
 
 import { Wordmark } from "@/components/brand/wordmark";
 import { GlassCard } from "@/components/ui/glass-card";
 import { StatusPill } from "@/components/ui/status-pill";
 import { signOutAction } from "@/features/auth/actions";
 import { requireAuth } from "@/features/auth/guards";
+import { AutoActivateEvent } from "@/features/event-context/components/auto-activate-event";
 import { selectActiveEventAction } from "@/features/event-context/actions";
 import { getAvailableEventAccessForUser } from "@/features/event-context/server";
 import { LanguageSwitcher } from "@/i18n/client";
@@ -68,7 +68,12 @@ export default async function SelectEventPage({
   const availableEvents = await getAvailableEventAccessForUser(profile.id);
 
   if (availableEvents.length === 1) {
-    redirect(`/select-event/activate?eventId=${availableEvents[0].event.id}`);
+    return (
+      <AutoActivateEvent
+        eventId={availableEvents[0].event.id}
+        label={t("eventContext.loadingEvents")}
+      />
+    );
   }
 
   return (

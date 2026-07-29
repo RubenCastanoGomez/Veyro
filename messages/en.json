@@ -501,6 +501,7 @@
     "signInRequired": "You need to sign in.",
     "standbyUpdated": "Standby updated.",
     "startShiftBeforeChooseStandby": "Start the shift before choosing standby.",
+    "startShiftBeforeLocation": "Start your shift before sharing location.",
     "startShiftBeforeStandby": "Start the shift before marking standby.",
     "statusUpdated": "Status updated.",
     "transferAutomaticallyAssigned": "Transfer assigned automatically.",

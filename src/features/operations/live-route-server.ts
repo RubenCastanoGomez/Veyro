@@ -14,6 +14,7 @@ import {
   type GeoPoint,
   type RouteGeometryProvider
 } from "@/lib/assignment-engine";
+import { privateJsonResponse } from "@/lib/security/private-response";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -23,10 +24,12 @@ import {
   type LiveDriverRoute
 } from "./live-route-shared";
 
-const liveRouteRequestSchema = z.object({
-  driverId: z.string().uuid(),
-  transferId: z.string().uuid()
-});
+const liveRouteRequestSchema = z
+  .object({
+    driverId: z.string().uuid(),
+    transferId: z.string().uuid()
+  })
+  .strict();
 
 type LiveRouteErrorCode =
   | "active_event_required"
@@ -313,11 +316,15 @@ export function liveRouteErrorResponse(error: unknown) {
       ? error
       : new LiveRouteError("routing_unavailable", 503);
 
-  return Response.json(
+  return privateJsonResponse(
     {
       code: liveRouteError.code,
       message: liveRouteError.code
     },
-    { status: liveRouteError.status }
+    {
+      headers:
+        liveRouteError.status === 429 ? { "Retry-After": "60" } : undefined,
+      status: liveRouteError.status
+    }
   );
 }

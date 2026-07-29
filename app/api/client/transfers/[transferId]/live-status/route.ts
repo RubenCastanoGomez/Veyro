@@ -1,9 +1,8 @@
-import { NextResponse } from "next/server";
-
 import {
   ClientTransferLiveStatusError,
   getClientTransferLiveStatus
 } from "@/features/operations/client-transfer-live-status-server";
+import { privateJsonResponse } from "@/lib/security/private-response";
 
 export const dynamic = "force-dynamic";
 
@@ -15,9 +14,7 @@ export async function GET(
 
   try {
     const status = await getClientTransferLiveStatus(transferId);
-    return NextResponse.json(status, {
-      headers: { "Cache-Control": "private, no-store" }
-    });
+    return privateJsonResponse(status);
   } catch (error) {
     if (error instanceof ClientTransferLiveStatusError) {
       const status =
@@ -30,10 +27,16 @@ export async function GET(
               : error.code === "forbidden"
                 ? 403
                 : 404;
-      return NextResponse.json({ error: error.code }, { status });
+      return privateJsonResponse(
+        { error: error.code },
+        {
+          headers: status === 429 ? { "Retry-After": "60" } : undefined,
+          status
+        }
+      );
     }
 
-    return NextResponse.json(
+    return privateJsonResponse(
       { error: "live_status_unavailable" },
       { status: 503 }
     );

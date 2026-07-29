@@ -206,6 +206,9 @@ and execution rules.
 - [INTERNATIONALIZATION.md](./INTERNATIONALIZATION.md): English/Spanish behavior.
 - [RESPONSIVE_GUIDELINES.md](./RESPONSIVE_GUIDELINES.md): viewport expectations.
 - [AUTH_SECURITY.md](./AUTH_SECURITY.md): auth/token hardening.
+- [SECURITY.md](./SECURITY.md): vulnerability reporting and security policy.
+- [SEC-001 security audit](./docs/security/SECURITY_AUDIT.md): findings,
+  implemented controls, residual risk, and deployment verification.
 
 ## MVP Boundary
 

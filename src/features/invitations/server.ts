@@ -430,71 +430,33 @@ export async function activateClientMembershipFromAccessLink({
   userId: string;
 }) {
   const admin = createSupabaseAdminClient();
+  const { data: result, error } = await admin.rpc(
+    "consume_client_access_link",
+    {
+      target_access_link_id: accessLink.id,
+      target_user_id: userId
+    }
+  );
 
-  if (accessLink.status === "revoked") {
+  if (error || result === "invalid" || result === "expired") {
+    return { error: "expired" as const };
+  }
+
+  if (result === "revoked") {
     return { error: "revoked" as const };
   }
 
-  if (
-    accessLink.status === "expired" ||
-    (accessLink.expires_at && isExpired(accessLink.expires_at))
-  ) {
-    await admin
-      .from("event_access_links")
-      .update({ status: "expired" })
-      .eq("id", accessLink.id)
-      .eq("status", "active");
-
-    return { error: "expired" as const };
-  }
-
-  if (accessLink.max_uses && accessLink.use_count >= accessLink.max_uses) {
-    return { error: "expired" as const };
-  }
-
-  const { data: existingMembership } = await admin
-    .from("event_memberships")
-    .select("*")
-    .eq("event_id", accessLink.event_id)
-    .eq("user_id", userId)
-    .eq("role", "client")
-    .maybeSingle();
-
-  if (
-    existingMembership?.status === "disabled" ||
-    existingMembership?.status === "revoked"
-  ) {
+  if (result === "membership_blocked") {
     return { error: "membership_blocked" as const };
   }
 
-  if (existingMembership?.status === "active") {
+  if (result === "already_active") {
     return { error: null };
   }
 
-  const joinedAt = existingMembership?.joined_at ?? new Date().toISOString();
-
-  if (existingMembership) {
-    await admin
-      .from("event_memberships")
-      .update({
-        joined_at: joinedAt,
-        status: "active"
-      })
-      .eq("id", existingMembership.id);
-  } else {
-    await admin.from("event_memberships").insert({
-      event_id: accessLink.event_id,
-      joined_at: joinedAt,
-      role: "client",
-      status: "active",
-      user_id: userId
-    });
+  if (result !== "accepted") {
+    return { error: "expired" as const };
   }
-
-  await admin
-    .from("event_access_links")
-    .update({ use_count: accessLink.use_count + 1 })
-    .eq("id", accessLink.id);
 
   await auditAuthEvent({
     action: "join_link.accepted",

@@ -34,6 +34,11 @@ import { getRequiredVehicleCapacity } from "@/lib/assignment-engine";
 import { getServerDictionary } from "@/i18n/server";
 import { translate } from "@/i18n/dictionaries";
 import { normalizeAssignmentFailureReason } from "./assignment-reasons";
+import {
+  getInternalErrorMessage,
+  getSafeActionErrorMessage
+} from "@/lib/security/safe-error";
+import { checkRateLimit } from "@/lib/security/rate-limit";
 import type { ActionResult } from "./types";
 import { assignTransferAutomatically } from "./automatic-assignment";
 import { requiresTransferCapacityReview } from "./capacity";
@@ -50,14 +55,10 @@ const activeDriverTransferStatuses = [
 ] as const;
 
 function parseError(
-  error: unknown,
+  _error: unknown,
   t?: (key: string, params?: Record<string, string | number>) => string
 ): string {
-  if (error && typeof error === "object" && "message" in error) {
-    return String(error.message);
-  }
-
-  return t ? t("system.operationFailed") : "Operation could not be completed.";
+  return getSafeActionErrorMessage(t);
 }
 
 async function getActionTranslator() {
@@ -181,7 +182,7 @@ function getShiftActionError(
   t: (key: string, params?: Record<string, string | number>) => string,
   fallbackKey: "actions.shiftStartFailed" | "actions.shiftEndFailed"
 ) {
-  const message = parseError(error);
+  const message = getInternalErrorMessage(error);
 
   if (message.includes("active_transfer_exists")) {
     return t("actions.endShiftBlocked");
@@ -823,11 +824,9 @@ export async function standbyShiftAction(
     };
   }
 
-  const {
-    driver,
-    error: authError,
-    supabase
-  } = await getAuthorizedDriver(parsed.data.driverId);
+  const { driver, error: authError } = await getAuthorizedDriver(
+    parsed.data.driverId
+  );
 
   if (authError || !driver) {
     return {
@@ -843,7 +842,8 @@ export async function standbyShiftAction(
     };
   }
 
-  const { error } = await supabase
+  const admin = createSupabaseAdminClient();
+  const { error } = await admin
     .from("drivers")
     .update({ status: "standby" })
     .eq("id", driver.id)
@@ -929,7 +929,8 @@ export async function selectDriverStandbyAction(
     };
   }
 
-  const { error } = await supabase
+  const admin = createSupabaseAdminClient();
+  const { error } = await admin
     .from("drivers")
     .update({
       standby_location_id: location.id,
@@ -1073,6 +1074,46 @@ export async function updateDriverLocationAction(
   if (driverError || !driver || driver.id !== parsed.data.driverId) {
     return {
       message: t("actions.updateDriverLocationDenied"),
+      status: "error"
+    };
+  }
+
+  const { data: activeShift } = await supabase
+    .from("driver_shifts")
+    .select("id")
+    .eq("event_id", activeEventId)
+    .eq("driver_id", driver.id)
+    .eq("status", "active")
+    .maybeSingle();
+
+  if (!activeShift) {
+    return {
+      message: t("actions.startShiftBeforeLocation"),
+      status: "error"
+    };
+  }
+
+  if (
+    parsed.data.recordedAt &&
+    new Date(parsed.data.recordedAt).getTime() > Date.now() + 5 * 60 * 1000
+  ) {
+    return {
+      message: t("actions.reviewLocation"),
+      status: "error"
+    };
+  }
+
+  const rateLimit = checkRateLimit({
+    key: `driver-location:${activeEventId}:${driver.id}`,
+    limit: 60,
+    windowMs: 60_000
+  });
+
+  if (rateLimit.limited) {
+    return {
+      message: t("auth.rateLimited", {
+        seconds: rateLimit.retryAfterSeconds
+      }),
       status: "error"
     };
   }
@@ -1405,6 +1446,21 @@ export async function createTransferAction(
     };
   }
 
+  const rateLimit = checkRateLimit({
+    key: `transfer-create:${parsed.data.eventId}:${userId}`,
+    limit: 10,
+    windowMs: 10 * 60 * 1000
+  });
+
+  if (rateLimit.limited) {
+    return {
+      message: t("auth.rateLimited", {
+        seconds: rateLimit.retryAfterSeconds
+      }),
+      status: "error"
+    };
+  }
+
   const requestedPickupAt =
     parsed.data.pickupMode === "now"
       ? new Date().toISOString()
@@ -1434,12 +1490,13 @@ export async function createTransferAction(
   }
 
   const transferId = randomUUID();
+  const admin = createSupabaseAdminClient();
   const requiresCapacityReview = requiresTransferCapacityReview({
     fitsStandardVehicle: parsed.data.fitsStandardVehicle,
     luggageCount: parsed.data.luggageCount,
     passengerCount: parsed.data.passengerCount
   });
-  const { error: transferError } = await supabase.from("transfers").insert({
+  const { error: transferError } = await admin.from("transfers").insert({
     id: transferId,
     airline: parsed.data.airline,
     client_id: userId,
@@ -1469,7 +1526,7 @@ export async function createTransferAction(
     };
   }
 
-  await supabase.from("transfer_events").insert({
+  await admin.from("transfer_events").insert({
     actor_user_id: userId,
     event_type: "transfer_created",
     metadata: {
@@ -1498,7 +1555,7 @@ export async function createTransferAction(
       errorName: error instanceof Error ? error.name : "unknown",
       transferId
     });
-    await supabase
+    await admin
       .from("transfers")
       .update({
         reassignment_reason: "assignment_service_unavailable",
@@ -1657,7 +1714,7 @@ export async function cancelTransferAction(
     };
   }
 
-  const { error: authError, supabase, userId } = await getSignedInUserId();
+  const { error: authError, userId } = await getSignedInUserId();
 
   if (authError || !userId) {
     return {
@@ -1666,10 +1723,40 @@ export async function cancelTransferAction(
     };
   }
 
-  const { data: transfer, error: transferReadError } = await supabase
+  const activeEventId = await getActiveEventIdFromCookie();
+  const access = activeEventId
+    ? await getEventAccessForUser(userId, activeEventId)
+    : null;
+
+  if (!activeEventId || access?.role !== "client") {
+    return {
+      message: t("actions.transferNotFound"),
+      status: "error"
+    };
+  }
+
+  const rateLimit = checkRateLimit({
+    key: `transfer-cancel:${activeEventId}:${userId}`,
+    limit: 20,
+    windowMs: 10 * 60 * 1000
+  });
+
+  if (rateLimit.limited) {
+    return {
+      message: t("auth.rateLimited", {
+        seconds: rateLimit.retryAfterSeconds
+      }),
+      status: "error"
+    };
+  }
+
+  const admin = createSupabaseAdminClient();
+  const { data: transfer, error: transferReadError } = await admin
     .from("transfers")
-    .select("id, status")
+    .select("id, client_id, event_id, status")
     .eq("id", parsed.data.transferId)
+    .eq("event_id", activeEventId)
+    .eq("client_id", userId)
     .maybeSingle();
 
   if (transferReadError || !transfer) {
@@ -1690,19 +1777,24 @@ export async function cancelTransferAction(
     };
   }
 
-  const { error } = await supabase
+  const { data: cancelledTransfer, error } = await admin
     .from("transfers")
     .update({ status: "cancelled" })
-    .eq("id", parsed.data.transferId);
+    .eq("id", parsed.data.transferId)
+    .eq("event_id", activeEventId)
+    .eq("client_id", userId)
+    .in("status", ["requested", "assigning", "assigned", "confirmed"])
+    .select("id")
+    .maybeSingle();
 
-  if (error) {
+  if (error || !cancelledTransfer) {
     return {
       message: parseError(error, t),
       status: "error"
     };
   }
 
-  await supabase.from("transfer_events").insert({
+  await admin.from("transfer_events").insert({
     actor_user_id: userId,
     event_type: "transfer_cancelled",
     metadata: {},

@@ -1,14 +1,18 @@
 import { z } from "zod";
 
-export const signInSchema = z.object({
-  email: z.string().email("validation.emailRequired"),
-  password: z.string().min(6, "validation.passwordMin"),
-  next: z.string().optional()
-});
+export const signInSchema = z
+  .object({
+    email: z.string().email("validation.emailRequired"),
+    password: z.string().min(6, "validation.passwordMin"),
+    next: z.string().optional()
+  })
+  .strict();
 
-export const resetPasswordSchema = z.object({
-  email: z.string().email("validation.emailRequired")
-});
+export const resetPasswordSchema = z
+  .object({
+    email: z.string().email("validation.emailRequired")
+  })
+  .strict();
 
 export const passwordSchema = z
   .string()
@@ -41,6 +45,7 @@ export const registerSchema = z
     password: passwordSchema,
     passwordConfirmation: z.string()
   })
+  .strict()
   .refine((value) => value.password === value.passwordConfirmation, {
     message: "validation.passwordConfirmation",
     path: ["passwordConfirmation"]
@@ -51,6 +56,7 @@ export const updatePasswordSchema = z
     password: passwordSchema,
     passwordConfirmation: z.string()
   })
+  .strict()
   .refine((value) => value.password === value.passwordConfirmation, {
     message: "validation.passwordConfirmation",
     path: ["passwordConfirmation"]

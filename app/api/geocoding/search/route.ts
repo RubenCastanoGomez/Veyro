@@ -7,6 +7,7 @@ import {
 } from "@/features/geocoding/server";
 import { parseGeocodingSearchParams } from "@/features/geocoding/request";
 import { GeocodingError } from "@/features/geocoding/types";
+import { privateJsonResponse } from "@/lib/security/private-response";
 
 export const dynamic = "force-dynamic";
 
@@ -19,10 +20,10 @@ export async function GET(request: NextRequest) {
     const provider = getGeocodingProvider();
     const results = await provider.searchAddresses(input);
 
-    return Response.json({ results });
+    return privateJsonResponse({ results });
   } catch (error) {
     if (error instanceof GeocodingError && error.code === "address_not_found") {
-      return Response.json({ results: [] });
+      return privateJsonResponse({ results: [] });
     }
 
     return geocodingErrorResponse(error);

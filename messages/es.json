@@ -501,6 +501,7 @@
     "signInRequired": "Necesitas iniciar sesión.",
     "standbyUpdated": "Standby actualizado.",
     "startShiftBeforeChooseStandby": "Inicia el turno antes de elegir standby.",
+    "startShiftBeforeLocation": "Inicia el turno antes de compartir la ubicación.",
     "startShiftBeforeStandby": "Inicia el turno antes de marcar standby.",
     "statusUpdated": "Estado actualizado.",
     "transferAutomaticallyAssigned": "Transfer asignado automáticamente.",

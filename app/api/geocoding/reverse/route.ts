@@ -6,6 +6,7 @@ import {
   requireCoordinatorGeocodingAccess
 } from "@/features/geocoding/server";
 import { parseReverseGeocodingParams } from "@/features/geocoding/request";
+import { privateJsonResponse } from "@/lib/security/private-response";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +19,7 @@ export async function GET(request: NextRequest) {
     const provider = getGeocodingProvider();
     const result = await provider.reverseGeocode(input);
 
-    return Response.json({ result });
+    return privateJsonResponse({ result });
   } catch (error) {
     return geocodingErrorResponse(error);
   }

@@ -581,6 +581,13 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      consume_client_access_link: {
+        Args: {
+          target_access_link_id: string;
+          target_user_id: string;
+        };
+        Returns: string;
+      };
       has_global_role: {
         Args: { required_role: AppRole };
         Returns: boolean;
