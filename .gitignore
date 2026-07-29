@@ -16,5 +16,6 @@ apps/mobile/web-build
 apps/mobile/expo-env.d.ts
 node_modules
 node_modules.broken-*
+/Veryo/
 supabase/.branches
 supabase/.temp
