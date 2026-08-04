@@ -29,7 +29,7 @@ export function AppButton({
             : theme.colors.surface,
           borderColor: isPrimary ? theme.colors.primary : theme.colors.border,
           borderRadius: theme.radius.lg,
-          opacity: state.pressed ? 0.72 : 1
+          opacity: props.disabled ? 0.5 : state.pressed ? 0.72 : 1
         },
         typeof style === "function" ? style(state) : style
       ]}

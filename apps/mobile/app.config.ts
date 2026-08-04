@@ -47,7 +47,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     icon: "./assets/icon.png",
     userInterfaceStyle: "automatic",
     runtimeVersion: {
-      policy: "fingerprint"
+      policy: "appVersion"
     },
     updates: {
       url: `https://u.expo.dev/${easProjectId}`
@@ -68,6 +68,12 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       "expo-router",
       "expo-dev-client",
       [
+        "expo-secure-store",
+        {
+          configureAndroidBackup: true
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           image: "./assets/splash-icon.png",
@@ -85,12 +91,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     },
     extra: {
       appEnvironment,
-      apiBaseUrl: process.env.EXPO_PUBLIC_API_BASE_URL ?? "",
-      supabaseUrl: process.env.EXPO_PUBLIC_SUPABASE_URL ?? "",
-      supabasePublishableKey:
-        process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
-        process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ??
-        "",
+      appScheme: environmentConfig.scheme,
       eas: {
         projectId: easProjectId
       }

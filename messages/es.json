@@ -1080,13 +1080,88 @@
   },
   "mobile": {
     "bootstrap": {
-      "title": "Base móvil de Veyro",
-      "description": "Navegación estructural para validar el workspace móvil. No hay cuentas ni datos de negocio conectados.",
+      "title": "Veyro",
+      "description": "Preparando tu espacio de trabajo de forma segura.",
       "environment": "Entorno: {environment}",
       "apiVersion": "Contrato API preparado: {version}",
       "packagesReady": "Paquetes compartidos resueltos. Idioma por defecto: {locale}",
       "configurationReady": "La configuración pública de servicios está disponible.",
-      "configurationIncomplete": "La configuración de servicios está incompleta. La base técnica sigue disponible."
+      "configurationIncomplete": "La configuración de servicios está incompleta. La base técnica sigue disponible.",
+      "states": {
+        "initializing": "Restaurando tu sesión segura…",
+        "missing_configuration": "Falta la configuración pública de autenticación. Añade los valores de desarrollo y reinicia la app.",
+        "unauthenticated": "Abriendo el inicio de sesión…",
+        "loading_profile": "Cargando tu perfil…",
+        "loading_memberships": "Cargando tus eventos autorizados…",
+        "selecting_event": "Elige un evento para continuar.",
+        "ready": "Abriendo tu espacio de trabajo…",
+        "offline": "La aplicación no tiene conexión.",
+        "unauthorized": "No hay acceso autorizado a ningún evento.",
+        "upgrade_required": "Debes actualizar esta versión para continuar.",
+        "error": "Veyro no pudo completar el arranque. Inténtalo de nuevo."
+      }
+    },
+    "auth": {
+      "fields": {
+        "email": "Email",
+        "password": "Contraseña"
+      },
+      "actions": {
+        "signIn": "Iniciar sesión",
+        "signingIn": "Iniciando sesión…",
+        "signOut": "Cerrar sesión",
+        "forgotPassword": "¿Has olvidado la contraseña?",
+        "showPassword": "Mostrar contraseña",
+        "hidePassword": "Ocultar contraseña",
+        "sendRecovery": "Enviar instrucciones de recuperación",
+        "sendingRecovery": "Enviando…",
+        "backToLogin": "Volver a iniciar sesión"
+      },
+      "login": {
+        "title": "Bienvenido de nuevo",
+        "description": "Inicia sesión con tu cuenta de Veyro."
+      },
+      "recovery": {
+        "title": "Recuperar acceso",
+        "description": "Introduce tu email para solicitar instrucciones seguras de recuperación.",
+        "genericSuccess": "Si existe una cuenta asociada a este email, recibirás instrucciones para recuperar el acceso.",
+        "linkReady": "El enlace de recuperación es válido. El cambio de contraseña se completará en la siguiente fase segura de recuperación.",
+        "linkInvalid": "Este enlace de recuperación no es válido o ha caducado. Solicita uno nuevo."
+      },
+      "validation": {
+        "email": "Introduce un email válido.",
+        "password": "Introduce tu contraseña."
+      },
+      "errors": {
+        "invalidCredentials": "El email o la contraseña son incorrectos.",
+        "missingConfiguration": "La autenticación no está configurada en esta build.",
+        "network": "No hay conexión. Revisa la red e inténtalo de nuevo.",
+        "rateLimited": "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
+        "sessionExpired": "Tu sesión ha caducado. Inicia sesión de nuevo.",
+        "unexpected": "Veyro no pudo iniciar la sesión. Inténtalo de nuevo."
+      }
+    },
+    "common": {
+      "refresh": "Actualizar",
+      "retry": "Reintentar"
+    },
+    "events": {
+      "title": "Elige un evento",
+      "description": "Tu rol y acceso se verifican de nuevo para el evento seleccionado.",
+      "organizationUnknown": "Organización no disponible",
+      "role": "Rol: {role}",
+      "startsAt": "Empieza el {date}",
+      "select": "Abrir evento",
+      "selecting": "Abriendo…",
+      "change": "Cambiar evento",
+      "errors": {
+        "refresh": "No se pudo actualizar la lista de eventos."
+      }
+    },
+    "roles": {
+      "client": "Cliente",
+      "driver": "Driver",
+      "coordinator": "Coordinador"
     },
     "destinations": {
       "auth": "Autenticación",
@@ -1101,7 +1176,28 @@
     },
     "shell": {
       "notImplemented": "Esta ruta es una base técnica. El comportamiento funcional llegará en la siguiente fase móvil.",
-      "backToBootstrap": "Volver al inicio técnico"
+      "backToBootstrap": "Volver al inicio técnico",
+      "authenticatedPlaceholder": "La autenticación y el acceso al evento están activos. Las funciones operativas llegan en la siguiente fase.",
+      "profileNameUnavailable": "Usuario de Veyro",
+      "roleTitle": {
+        "client": "Cliente",
+        "driver": "Driver",
+        "coordinator": "Coordinador"
+      }
+    },
+    "status": {
+      "offline": {
+        "title": "Estás sin conexión",
+        "description": "Veyro no autoriza datos privados desde una sesión local antigua. Reconecta e inténtalo de nuevo."
+      },
+      "unauthorized": {
+        "title": "Acceso no disponible",
+        "description": "Tu cuenta no tiene una membresía activa o el acceso seleccionado ha sido revocado."
+      },
+      "upgradeRequired": {
+        "title": "Actualización necesaria",
+        "description": "Instala una versión compatible de Veyro para continuar."
+      }
     }
   }
 }

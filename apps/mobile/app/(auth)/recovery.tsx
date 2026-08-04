@@ -1,5 +1,5 @@
-import { StructuralShellRoute } from "@mobile/features/shell";
+import { RecoveryScreen } from "@mobile/features/auth";
 
 export default function RecoveryRoute() {
-  return <StructuralShellRoute destinationKey="recovery" />;
+  return <RecoveryScreen />;
 }

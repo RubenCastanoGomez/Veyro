@@ -1,5 +1,11 @@
 import { Stack } from "expo-router";
 
+import { RoleGuard } from "@mobile/features/navigation";
+
 export default function CoordinatorLayout() {
-  return <Stack screenOptions={{ headerShown: false }} />;
+  return (
+    <RoleGuard role="coordinator">
+      <Stack screenOptions={{ headerShown: false }} />
+    </RoleGuard>
+  );
 }

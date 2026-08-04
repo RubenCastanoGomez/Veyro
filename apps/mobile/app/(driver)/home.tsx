@@ -1,5 +1,5 @@
-import { StructuralShellRoute } from "@mobile/features/shell";
+import { AuthenticatedShellScreen } from "@mobile/features/shell";
 
 export default function DriverHomeRoute() {
-  return <StructuralShellRoute destinationKey="driver" />;
+  return <AuthenticatedShellScreen />;
 }

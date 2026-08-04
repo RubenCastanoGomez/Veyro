@@ -1080,13 +1080,88 @@
   },
   "mobile": {
     "bootstrap": {
-      "title": "Veyro mobile foundation",
-      "description": "Structural navigation for validating the mobile workspace. No account or business data is connected.",
+      "title": "Veyro",
+      "description": "Securely preparing your workspace.",
       "environment": "Environment: {environment}",
       "apiVersion": "Prepared API contract: {version}",
       "packagesReady": "Shared packages resolved. Default locale: {locale}",
       "configurationReady": "Public service configuration is available.",
-      "configurationIncomplete": "Service configuration is incomplete. The technical shell remains available."
+      "configurationIncomplete": "Service configuration is incomplete. The technical shell remains available.",
+      "states": {
+        "initializing": "Restoring your secure session…",
+        "missing_configuration": "Public authentication configuration is missing. Add the development values and restart the app.",
+        "unauthenticated": "Opening sign in…",
+        "loading_profile": "Loading your profile…",
+        "loading_memberships": "Loading your authorized events…",
+        "selecting_event": "Choose an event to continue.",
+        "ready": "Opening your workspace…",
+        "offline": "The app is offline.",
+        "unauthorized": "No authorized event access is available.",
+        "upgrade_required": "This version must be updated before continuing.",
+        "error": "Veyro could not finish startup. Try again."
+      }
+    },
+    "auth": {
+      "fields": {
+        "email": "Email",
+        "password": "Password"
+      },
+      "actions": {
+        "signIn": "Sign in",
+        "signingIn": "Signing in…",
+        "signOut": "Sign out",
+        "forgotPassword": "Forgot password?",
+        "showPassword": "Show password",
+        "hidePassword": "Hide password",
+        "sendRecovery": "Send recovery instructions",
+        "sendingRecovery": "Sending…",
+        "backToLogin": "Back to sign in"
+      },
+      "login": {
+        "title": "Welcome back",
+        "description": "Sign in with your Veyro account."
+      },
+      "recovery": {
+        "title": "Recover access",
+        "description": "Enter your email to request secure recovery instructions.",
+        "genericSuccess": "If an account is associated with this email, you will receive recovery instructions.",
+        "linkReady": "The recovery link is valid. Password replacement will be completed in the next secure recovery phase.",
+        "linkInvalid": "This recovery link is invalid or has expired. Request a new one."
+      },
+      "validation": {
+        "email": "Enter a valid email address.",
+        "password": "Enter your password."
+      },
+      "errors": {
+        "invalidCredentials": "The email or password is incorrect.",
+        "missingConfiguration": "Authentication is not configured on this build.",
+        "network": "There is no connection. Check your network and try again.",
+        "rateLimited": "Too many attempts. Wait a moment and try again.",
+        "sessionExpired": "Your session has expired. Sign in again.",
+        "unexpected": "Veyro could not sign you in. Try again."
+      }
+    },
+    "common": {
+      "refresh": "Refresh",
+      "retry": "Try again"
+    },
+    "events": {
+      "title": "Choose an event",
+      "description": "Your role and access are verified again for the selected event.",
+      "organizationUnknown": "Organization unavailable",
+      "role": "Role: {role}",
+      "startsAt": "Starts {date}",
+      "select": "Open event",
+      "selecting": "Opening…",
+      "change": "Change event",
+      "errors": {
+        "refresh": "The event list could not be refreshed."
+      }
+    },
+    "roles": {
+      "client": "Client",
+      "driver": "Driver",
+      "coordinator": "Coordinator"
     },
     "destinations": {
       "auth": "Authentication",
@@ -1101,7 +1176,28 @@
     },
     "shell": {
       "notImplemented": "This route is a technical shell. Functional behavior arrives in the next mobile phase.",
-      "backToBootstrap": "Back to bootstrap"
+      "backToBootstrap": "Back to bootstrap",
+      "authenticatedPlaceholder": "Authentication and event access are active. Operational features arrive in the next phase.",
+      "profileNameUnavailable": "Veyro user",
+      "roleTitle": {
+        "client": "Client",
+        "driver": "Driver",
+        "coordinator": "Coordinator"
+      }
+    },
+    "status": {
+      "offline": {
+        "title": "You are offline",
+        "description": "Veyro will not authorize private data from an old local session. Reconnect and try again."
+      },
+      "unauthorized": {
+        "title": "Access unavailable",
+        "description": "Your account does not have an active event membership, or the selected access was revoked."
+      },
+      "upgradeRequired": {
+        "title": "Update required",
+        "description": "Install a supported Veyro version to continue."
+      }
     }
   }
 }

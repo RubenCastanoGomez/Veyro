@@ -1,14 +1,5 @@
-import { type Href, router } from "expo-router";
+import { BootstrapRoute } from "@mobile/features/bootstrap";
 
-import {
-  BootstrapScreen,
-  type StructuralRoute
-} from "@mobile/features/bootstrap";
-
-export default function BootstrapRoute() {
-  function navigate(route: StructuralRoute) {
-    router.push(route as Href);
-  }
-
-  return <BootstrapScreen onNavigate={navigate} />;
+export default function BootstrapPage() {
+  return <BootstrapRoute />;
 }
