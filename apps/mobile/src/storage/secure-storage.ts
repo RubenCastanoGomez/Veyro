@@ -6,6 +6,7 @@ const MANIFEST_PREFIX = "veyro-secure-v1:";
 
 type ChunkManifest = {
   chunks: number;
+  generation: string | null;
 };
 
 export class SecureStorageError extends Error {
@@ -18,8 +19,17 @@ export class SecureStorageError extends Error {
   }
 }
 
-function chunkKey(key: string, index: number) {
-  return `${key}.chunk.${index}`;
+let generationCounter = 0;
+
+function createGeneration() {
+  generationCounter += 1;
+  return `${Date.now().toString(36)}-${generationCounter.toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+function chunkKey(key: string, index: number, generation: string | null) {
+  return generation
+    ? `${key}.generation.${generation}.chunk.${index}`
+    : `${key}.chunk.${index}`;
 }
 
 function parseManifest(value: string | null): ChunkManifest | null {
@@ -30,6 +40,7 @@ function parseManifest(value: string | null): ChunkManifest | null {
   try {
     const parsed = JSON.parse(value.slice(MANIFEST_PREFIX.length)) as {
       chunks?: unknown;
+      generation?: unknown;
     };
 
     if (
@@ -41,16 +52,27 @@ function parseManifest(value: string | null): ChunkManifest | null {
       return null;
     }
 
-    return { chunks: parsed.chunks };
+    if (
+      parsed.generation !== undefined &&
+      (typeof parsed.generation !== "string" || parsed.generation.length === 0)
+    ) {
+      return null;
+    }
+
+    return {
+      chunks: parsed.chunks,
+      generation:
+        typeof parsed.generation === "string" ? parsed.generation : null
+    };
   } catch {
     return null;
   }
 }
 
-async function removeChunks(key: string, count: number) {
+async function removeChunks(key: string, manifest: ChunkManifest) {
   await Promise.all(
-    Array.from({ length: count }, (_, index) =>
-      SecureStore.deleteItemAsync(chunkKey(key, index))
+    Array.from({ length: manifest.chunks }, (_, index) =>
+      SecureStore.deleteItemAsync(chunkKey(key, index, manifest.generation))
     )
   );
 }
@@ -77,12 +99,12 @@ export const secureStorage = {
 
       const chunks = await Promise.all(
         Array.from({ length: manifest.chunks }, (_, index) =>
-          SecureStore.getItemAsync(chunkKey(key, index))
+          SecureStore.getItemAsync(chunkKey(key, index, manifest.generation))
         )
       );
 
       if (chunks.some((chunk) => chunk === null)) {
-        await removeChunks(key, manifest.chunks);
+        await removeChunks(key, manifest);
         await SecureStore.deleteItemAsync(key);
         return null;
       }
@@ -99,7 +121,7 @@ export const secureStorage = {
       const manifest = parseManifest(storedValue);
 
       if (manifest) {
-        await removeChunks(key, manifest.chunks);
+        await removeChunks(key, manifest);
       }
 
       await SecureStore.deleteItemAsync(key);
@@ -127,32 +149,35 @@ export const secureStorage = {
     try {
       const previousValue = await SecureStore.getItemAsync(key);
       const previousManifest = parseManifest(previousValue);
+      const generation = createGeneration();
+      const nextManifest = { chunks: chunks.length, generation };
 
-      await Promise.all(
-        chunks.map((chunk, index) =>
-          SecureStore.setItemAsync(chunkKey(key, index), chunk)
-        )
-      );
-      await SecureStore.setItemAsync(
-        key,
-        `${MANIFEST_PREFIX}${JSON.stringify({ chunks: chunks.length })}`
-      );
-
-      if (previousManifest && previousManifest.chunks > chunks.length) {
+      try {
         await Promise.all(
-          Array.from(
-            { length: previousManifest.chunks - chunks.length },
-            (_, index) =>
-              SecureStore.deleteItemAsync(chunkKey(key, chunks.length + index))
+          chunks.map((chunk, index) =>
+            SecureStore.setItemAsync(chunkKey(key, index, generation), chunk)
           )
         );
+        await SecureStore.setItemAsync(
+          key,
+          `${MANIFEST_PREFIX}${JSON.stringify(nextManifest)}`
+        );
+      } catch {
+        await removeChunks(key, nextManifest).catch(() => {});
+        throw new SecureStorageError(
+          "Secure data could not be saved.",
+          "write"
+        );
       }
-    } catch {
-      await Promise.allSettled(
-        chunks.map((_, index) =>
-          SecureStore.deleteItemAsync(chunkKey(key, index))
-        )
-      );
+
+      if (previousManifest) {
+        await removeChunks(key, previousManifest).catch(() => {});
+      }
+    } catch (error) {
+      if (error instanceof SecureStorageError) {
+        throw error;
+      }
+
       throw new SecureStorageError("Secure data could not be saved.", "write");
     }
   }

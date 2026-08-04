@@ -47,9 +47,11 @@ development so a local Supabase stack can be used safely.
 ## Secure session storage
 
 The Supabase session uses the key `veyro.auth.session.v1`. SecureStore values
-are split into 1,800-character encrypted chunks with a small versioned
-manifest. The adapter supports up to 32 chunks and fails closed if the manifest
-or any chunk is corrupt.
+are split into 1,800-character encrypted, generation-specific chunks with a
+small versioned manifest. A replacement generation is committed only after all
+of its chunks have been written, so a failed token rotation retains the last
+valid session. The adapter supports up to 32 chunks and fails closed if the
+manifest or any chunk is corrupt.
 
 The adapter handles missing values, read/write/remove failures, stale chunks
 and logout. Tokens are not copied to AsyncStorage, SQLite, files, logs, query
@@ -126,6 +128,7 @@ Only active memberships whose event is also active are offered. The selector:
 - restores a saved event ID only if it is still authorized;
 - clears an invalid or revoked preference;
 - never stores the role as authority;
+- bypasses the query stale window when authorization is explicitly refreshed;
 - invalidates event-scoped in-memory queries when selection changes.
 
 When several roles exist in the same event, Veyro uses the same deterministic

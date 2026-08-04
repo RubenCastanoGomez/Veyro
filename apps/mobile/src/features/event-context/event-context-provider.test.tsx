@@ -115,7 +115,11 @@ async function renderEventProvider() {
       client={
         new QueryClient({
           defaultOptions: {
-            queries: { gcTime: Number.POSITIVE_INFINITY, retry: false }
+            queries: {
+              gcTime: Number.POSITIVE_INFINITY,
+              retry: false,
+              staleTime: 30_000
+            }
           }
         })
       }
@@ -225,5 +229,22 @@ describe("EventProvider", () => {
     await waitFor(() =>
       expect(view.getByTestId("status")).toHaveTextContent("ready")
     );
+  });
+
+  it("bypasses cached authorization data during an explicit refresh", async () => {
+    const view = await renderEventProvider();
+
+    await waitFor(() =>
+      expect(view.getByTestId("status")).toHaveTextContent("ready")
+    );
+    expect(mockFetchMemberships).toHaveBeenCalledTimes(1);
+
+    mockFetchMemberships.mockResolvedValueOnce([]);
+    await fireEvent.press(view.getByRole("button", { name: "refresh" }));
+
+    await waitFor(() =>
+      expect(view.getByTestId("status")).toHaveTextContent("unauthorized")
+    );
+    expect(mockFetchMemberships).toHaveBeenCalledTimes(2);
   });
 });

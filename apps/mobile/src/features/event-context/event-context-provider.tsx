@@ -101,7 +101,8 @@ export function EventProvider({ children, client }: EventProviderProps) {
       setStatus("loading_profile");
       const nextProfile = await queryClient.fetchQuery({
         queryFn: () => fetchMobileProfile(supabase, user.id),
-        queryKey: ["mobile", "profile", user.id]
+        queryKey: ["mobile", "profile", user.id],
+        staleTime: 0
       });
 
       if (requestId !== requestIdRef.current) {
@@ -113,7 +114,8 @@ export function EventProvider({ children, client }: EventProviderProps) {
       setStatus("loading_memberships");
       const nextMemberships = await queryClient.fetchQuery({
         queryFn: () => fetchMobileMemberships(supabase, user.id),
-        queryKey: ["mobile", "memberships", user.id]
+        queryKey: ["mobile", "memberships", user.id],
+        staleTime: 0
       });
 
       if (requestId !== requestIdRef.current) {
