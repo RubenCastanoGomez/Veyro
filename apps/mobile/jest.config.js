@@ -6,6 +6,8 @@ module.exports = {
   moduleNameMapper: {
     "^@mobile/(.*)$": "<rootDir>/src/$1",
     "^@veyro/api-contracts$": "<rootDir>/../../packages/api-contracts/index.ts",
+    "^@veyro/database-types$":
+      "<rootDir>/../../packages/database-types/index.ts",
     "^@veyro/domain$": "<rootDir>/../../packages/domain/index.ts",
     "^@veyro/i18n$": "<rootDir>/../../packages/i18n/index.ts",
     "^@veyro/validation$": "<rootDir>/../../packages/validation/index.ts"

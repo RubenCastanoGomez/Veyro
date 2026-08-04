@@ -1,5 +1,5 @@
-import { StructuralShellRoute } from "@mobile/features/shell";
+import { StatusScreen } from "@mobile/features/bootstrap";
 
 export default function UpgradeRequiredRoute() {
-  return <StructuralShellRoute destinationKey="upgradeRequired" />;
+  return <StatusScreen kind="upgradeRequired" />;
 }

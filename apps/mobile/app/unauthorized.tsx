@@ -1,5 +1,5 @@
-import { StructuralShellRoute } from "@mobile/features/shell";
+import { StatusScreen } from "@mobile/features/bootstrap";
 
 export default function UnauthorizedRoute() {
-  return <StructuralShellRoute destinationKey="unauthorized" />;
+  return <StatusScreen kind="unauthorized" />;
 }

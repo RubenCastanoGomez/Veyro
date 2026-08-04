@@ -1240,7 +1240,8 @@ Campos permitidos: timestamp, environment, release, platform, OS, device class, 
 ### 19.3 Versionado, flags y rollback
 
 - SemVer de app visible + `ios.buildNumber`/`android.versionCode` monotónicos.
-- `runtimeVersion` con policy `fingerprint` para compatibilidad OTA.
+- `runtimeVersion` con policy estable `appVersion`; cada cambio nativo que pueda
+  romper compatibilidad debe incrementar la versión antes de publicar OTA.
 - Canales EAS separados: development, preview/staging, production.
 - OTA solo JS/assets compatibles; permisos, SDK, config plugin o código nativo requieren binary de store.
 - Rollout gradual y rollback de update; conservar una versión estable anterior.
@@ -1554,8 +1555,8 @@ el comportamiento de la aplicación Next.js:
   secretos y build Next.js con Webpack. Su primera ejecución remota queda
   pendiente del push de esta fase.
 
-Versiones efectivas: Expo SDK 57.0.8, Expo Router 57.0.8,
-Expo Dev Client 57.0.9, Expo Updates 57.0.10, React Native 0.86.0,
+Versiones efectivas: Expo SDK 57.0.10, Expo Router 57.0.10,
+Expo Dev Client 57.0.10, Expo Updates 57.0.12, React Native 0.86.2,
 React 19.2.3, TypeScript 6.0.3 y Node.js 22.16.0. Son compatibles con la línea
 estable SDK 57 y respetan el mínimo Node 22.13 documentado por Expo.
 
@@ -1617,9 +1618,73 @@ Development Client confirmó Fast Refresh habilitado.
 iOS permanece preparado pero no generado: el Mac solo tiene seleccionado
 Command Line Tools y no se confirmó una cuenta Apple Developer, certificados,
 provisioning profile ni dispositivo registrado. El próximo paso es instalar el
-APK Android, ejecutar el checklist nativo de
-`docs/MOBILE_DEVELOPMENT_BUILD.md` y, después, comenzar el bootstrap real de
-sesión descrito por MOB-012 a MOB-014.
+APK Android y ejecutar el checklist nativo de
+`docs/MOBILE_DEVELOPMENT_BUILD.md`. Ese smoke test ya se completó; el bootstrap
+real de sesión descrito por MOB-012 a MOB-014 se implementó en la fase 1.0.
+
+### 23.5 Estado de la fase 1.0
+
+MOB-012, MOB-013 y MOB-014 se implementaron y validaron en Android el 4 de
+agosto de 2026. MOB-015
+queda parcialmente cubierto por la base i18n/accesibilidad existente y MOB-017
+queda parcialmente cubierto por TanStack Query en memoria, sin persistencia ni
+repositories de negocio:
+
+- un único cliente Supabase móvil tipado usa PKCE, `processLock`, sesión
+  persistida y auto-refresh ligado al lifecycle y a conectividad confirmada;
+- `expo-secure-store` almacena la sesión en fragmentos cifrados y falla de
+  forma cerrada ante datos corruptos;
+- Auth Provider restaura sesión, procesa eventos Auth sin trabajo asíncrono
+  dentro del callback, ofrece login/recovery/refresh/logout y limpia todo el
+  contexto privado;
+- Event Provider carga perfil y membresías activas, valida la preferencia de
+  evento y deriva el rol autorizado;
+- Expo Router bloquea árboles incompatibles aunque se use un deep link;
+- los estados de red `unknown` y `offline` no inician refresh ni consultas
+  privadas; offline no autoriza datos privados desde una sesión local antigua;
+- el control de versión queda preparado, pero por defecto no bloquea porque no
+  existe aún una fuente remota de versión mínima;
+- `packages/database-types` pasa a ser la fuente runtime-neutral del tipo
+  Supabase y `src/types/database.ts` conserva un reexport compatible con la web;
+- el contrato Zod de bootstrap no admite sesión, tokens ni metadata Auth.
+
+La auditoría de RLS confirmó que `profiles`, `event_memberships`, `events` y
+`organizations` permiten las lecturas mínimas de bootstrap para el usuario
+autenticado. Por ello, esta fase usa Supabase directo para esos DTOs. No se
+añadieron migrations, grants ni policies. MOB-009 y MOB-010 siguen pendientes
+para operaciones combinadas/sensibles y no bloquean este bootstrap limitado:
+transfers, ubicación, routing, assignment, métricas y agregados continuarán
+pasando por el BFF/RPC correspondiente.
+
+El esquema actual de `profiles` no contiene idioma preferido ni avatar. El DTO
+móvil usa `null`, luego aplica idioma del dispositivo y finalmente inglés. Si
+hay varias membresías activas para el mismo evento se conserva la precedencia
+ya usada por la web: Coordinator, Driver y Client.
+
+Se añadieron dependencias nativas (`expo-secure-store` y
+`@react-native-community/netinfo`). El nuevo Android Development Build
+`d85d314f-147a-425f-9942-edc45a3fe44c` finalizó en EAS, se instaló en un
+emulador API 36 y cargó el bundle mediante Metro. La solicitud de recovery y el
+parsing seguro del callback quedan implementados; el formulario final para
+cambiar contraseña se mantiene explícitamente fuera de esta fase.
+
+Tras aplicar las versiones patch finales de Expo SDK 57, CNG regeneró el
+proyecto Android ignorado y Gradle compiló correctamente un Development Build
+local con Expo 57.0.10, Expo Router/Dev Client 57.0.10 y React Native 0.86.2.
+El APK se instaló en el emulador API 36 y volvió a verificar login Driver real,
+resolución del evento/rol y restauración cifrada tras reinicio en frío. Ni el
+APK ni los directorios nativos generados se versionan.
+
+El smoke nativo verificó credenciales inválidas, Coordinator multievento,
+Driver y Client, selección y persistencia de evento, restauración cifrada tras
+reinicio en frío, logout, recovery genérico, reconexión offline y light/dark.
+Durante la prueba se corrigieron dos incompatibilidades detectadas en runtime:
+los contratos aceptan ahora offsets ISO válidos de PostgreSQL `timestamptz`, y
+el bootstrap vuelve a aplicar su destino cuando recupera foco. El APK firmado
+por EAS quedó fuera del repositorio.
+
+La arquitectura, matriz directa/BFF, seguridad, pruebas y acciones manuales de
+Supabase se documentan en `docs/mobile/MOBILE_AUTH_BOOTSTRAP.md`.
 
 ## 24. Decisiones arquitectónicas (ADRs iniciales)
 

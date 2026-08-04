@@ -2,6 +2,12 @@ import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import { AuthProvider } from "@mobile/features/auth";
+import { EventProvider } from "@mobile/features/event-context";
+import { MobileI18nProvider } from "@mobile/features/i18n";
+import { NetworkProvider } from "@mobile/features/network";
+import { UpgradeProvider } from "@mobile/features/upgrade";
+import { MobileQueryProvider } from "@mobile/services/query-client";
 import { MobileThemeProvider, useMobileTheme } from "@mobile/theme";
 
 export const unstable_settings = {
@@ -28,7 +34,19 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <MobileThemeProvider>
-        <RootNavigator />
+        <MobileI18nProvider>
+          <NetworkProvider>
+            <MobileQueryProvider>
+              <AuthProvider>
+                <EventProvider>
+                  <UpgradeProvider>
+                    <RootNavigator />
+                  </UpgradeProvider>
+                </EventProvider>
+              </AuthProvider>
+            </MobileQueryProvider>
+          </NetworkProvider>
+        </MobileI18nProvider>
       </MobileThemeProvider>
     </SafeAreaProvider>
   );

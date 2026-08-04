@@ -7,8 +7,10 @@ import {
   ACTIVE_EVENT_HEADER,
   MOBILE_API_BASE_PATH,
   MOBILE_API_VERSION,
+  mobileEventMembershipSchema,
   type MobileApiError
 } from "@veyro/api-contracts";
+import type { Database } from "@veyro/database-types";
 import type { AppRole, TransferStatus } from "@veyro/domain";
 import {
   dictionaries,
@@ -24,7 +26,13 @@ import {
 } from "@veyro/validation";
 
 const root = process.cwd();
-const packageNames = ["domain", "validation", "i18n", "api-contracts"];
+const packageNames = [
+  "domain",
+  "validation",
+  "i18n",
+  "api-contracts",
+  "database-types"
+];
 
 function collectObjectPaths(value: unknown, prefix = ""): string[] {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
@@ -48,6 +56,19 @@ describe("shared runtime-neutral packages", () => {
     expect(role).toBe("driver");
     expect(status).toBe("assigned");
     expect(compatibilityModule).toContain('export * from "@veyro/domain"');
+  });
+
+  it("exposes database types through a runtime-neutral compatibility module", () => {
+    const tableName: keyof Database["public"]["Tables"] = "profiles";
+    const compatibilityModule = readFileSync(
+      join(root, "src/types/database.ts"),
+      "utf8"
+    );
+
+    expect(tableName).toBe("profiles");
+    expect(compatibilityModule).toContain(
+      'export * from "@veyro/database-types"'
+    );
   });
 
   it("keeps auth, location and transfer-note validation portable", () => {
@@ -97,6 +118,24 @@ describe("shared runtime-neutral packages", () => {
     expect(MOBILE_API_BASE_PATH).toBe("/api/mobile/v1");
     expect(ACTIVE_EVENT_HEADER).toBe("x-veyro-event-id");
     expect(error.code).toBe("validation_failed");
+  });
+
+  it("accepts PostgreSQL timestamptz offsets in mobile event contracts", () => {
+    expect(
+      mobileEventMembershipSchema.safeParse({
+        endsAt: "2026-08-04T18:00:00.000+00:00",
+        eventId: "11111111-1111-4111-8111-111111111111",
+        eventName: "Veyro demo",
+        eventStatus: "active",
+        membershipId: "22222222-2222-4222-8222-222222222222",
+        organizationId: "33333333-3333-4333-8333-333333333333",
+        organizationName: "Veyro",
+        role: "coordinator",
+        startsAt: "2026-08-04T08:00:00.000+00:00",
+        status: "active",
+        timezone: "Europe/Madrid"
+      }).success
+    ).toBe(true);
   });
 
   it("keeps every shared package free from platform dependencies", () => {

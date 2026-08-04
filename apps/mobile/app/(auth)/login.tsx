@@ -1,5 +1,5 @@
-import { StructuralShellRoute } from "@mobile/features/shell";
+import { LoginScreen } from "@mobile/features/auth";
 
 export default function LoginRoute() {
-  return <StructuralShellRoute destinationKey="auth" />;
+  return <LoginScreen />;
 }

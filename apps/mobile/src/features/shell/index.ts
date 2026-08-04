@@ -1,2 +1,1 @@
-export * from "./shell-screen";
-export * from "./structural-shell-route";
+export * from "./authenticated-shell-screen";

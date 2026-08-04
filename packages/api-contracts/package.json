@@ -13,6 +13,10 @@
       "types": "./contracts.ts",
       "default": "./contracts.ts"
     },
+    "./bootstrap": {
+      "types": "./bootstrap.ts",
+      "default": "./bootstrap.ts"
+    },
     "./errors": {
       "types": "./errors.ts",
       "default": "./errors.ts"
@@ -26,6 +30,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@veyro/domain": "workspace:*"
+    "@veyro/domain": "workspace:*",
+    "zod": "^4.4.3"
   }
 }

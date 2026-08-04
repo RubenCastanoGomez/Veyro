@@ -1,8 +1,9 @@
 # Veyro Mobile Development Build
 
 Reproducible checklist for generating and running the Veyro Mobile native
-development client. This process builds the technical shell only; it does not
-connect authentication, Supabase data or business features.
+development client. The current client includes Phase 1.0 authentication,
+encrypted session restoration and event/role bootstrap, but no operational
+business features.
 
 ## Project identity
 
@@ -223,3 +224,41 @@ also passed. Physical-device behavior remains a separate validation.
 iOS was not requested. This Mac currently has only the Xcode Command Line Tools
 selected, not a complete Xcode toolchain, and Apple Developer credentials and a
 registered test device were not confirmed.
+
+## Phase 1.0 build record
+
+The native Auth replacement build completed on 4 August 2026:
+
+| Field             | Result                                                                                                                                     |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Status            | `FINISHED`                                                                                                                                 |
+| Build page        | [Android Auth Development Build](https://expo.dev/accounts/rubencastano/projects/veyro-mobile/builds/d85d314f-147a-425f-9942-edc45a3fe44c) |
+| Build ID          | `d85d314f-147a-425f-9942-edc45a3fe44c`                                                                                                     |
+| Platform          | Android                                                                                                                                    |
+| Profile/channel   | `development` / `development`                                                                                                              |
+| Distribution      | Internal                                                                                                                                   |
+| App/build version | `0.1.0` / `1`                                                                                                                              |
+| SDK               | Expo `57.0.0`                                                                                                                              |
+| Runtime version   | `0.1.0` (`appVersion` policy)                                                                                                              |
+| Source commit     | `690e7b0` plus the Phase 1.0 working tree uploaded by EAS                                                                                  |
+| Completed         | `2026-08-04T10:31:19Z`                                                                                                                     |
+| Artifact          | APK, 255,516,252 bytes, installed successfully on Android API 36                                                                           |
+| APK SHA-256       | `05d41e10608385887c5b304875c947a0d03ec0540c6b666b4efab53eed6b734d`                                                                         |
+
+The EAS-signed APK connected to Metro through `adb reverse` and loaded the
+current Expo Router bundle. Native smoke coverage included invalid and valid
+login, Coordinator event selection, Driver and Client role shells, encrypted
+session restoration after a cold process restart, logout, generic recovery,
+offline startup and reconnection, and system light/dark themes. The APK remains
+outside the repository. iOS remains pending confirmed Apple Developer access,
+signing and a registered test device.
+
+After the final Expo SDK 57 patch updates, CNG regenerated the ignored Android
+project and a clean local Gradle build completed successfully with Expo 57.0.10,
+Expo Router 57.0.10, Expo Dev Client 57.0.10 and React Native 0.86.2. The build
+produced a 255,483,384-byte development APK with SHA-256
+`0b7ce14c4477356f930793a51fe03d74ad26dff88abf100ae20aa21c8fc82e21`.
+It was installed on the Android API 36 emulator, loaded 1,653 modules from
+Metro, completed a real Driver login, resolved the authorized event and role,
+and restored the encrypted session and event after a cold process restart. The
+generated `android/` tree and APK remain ignored and untracked.

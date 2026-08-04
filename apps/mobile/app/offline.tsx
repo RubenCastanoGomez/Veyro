@@ -1,5 +1,5 @@
-import { StructuralShellRoute } from "@mobile/features/shell";
+import { StatusScreen } from "@mobile/features/bootstrap";
 
 export default function OfflineRoute() {
-  return <StructuralShellRoute destinationKey="offline" />;
+  return <StatusScreen kind="offline" />;
 }
