@@ -315,7 +315,7 @@ La selección se basa en la documentación oficial consultada el 22 de julio de 
 | Persistencia       | `expo-sqlite` con SQLCipher                                          | cache y outbox estructurados y cifrados; requiere development build/prebuild  |
 | Secretos pequeños  | `expo-secure-store`                                                  | clave de cifrado y material de sesión pequeño; no almacenar datasets          |
 | Supabase           | `@supabase/supabase-js` móvil                                        | Auth/Data/Realtime oficiales con `processLock` y lifecycle `AppState`         |
-| Mapas              | `react-native-maps` detrás de `MapDisplayProvider`                   | madurez iOS/Android, markers/polylines y compatibilidad Expo                  |
+| Mapas              | MapLibre Native detrás de `MapDisplayProvider`                       | renderer abierto, markers/polylines y ausencia de API key de plataforma       |
 | Ubicación          | `expo-location` + `expo-task-manager`                                | foreground/background con config plugin y task top-level                      |
 | Push               | `expo-notifications`; Expo Push Service inicialmente                 | API unificada, migrable a FCM/APNs directos sin cambiar contratos de dominio  |
 | Deep links         | Expo Router + `expo-linking` + Universal/App Links                   | auth, invitaciones y destinos desde push                                      |
@@ -326,7 +326,7 @@ La selección se basa en la documentación oficial consultada el 22 de julio de 
 | Unit/component     | Vitest para paquetes; Jest + React Native Testing Library en app     | mantiene tests puros y prueba render nativo                                   |
 | E2E                | Maestro como base; Detox solo si aparecen casos nativos no cubiertos | flujos legibles multi-plataforma con menor coste inicial                      |
 
-`react-native-maps` no sustituye TomTom. El primero dibuja el mapa; `RoutingProvider` calcula rutas y ETA en servidor. En iOS puede usarse Apple Maps como base. En Android, Google Maps SDK necesita una clave pública de plataforma restringida por package/SHA y puede implicar billing; debe presupuestarse antes de publicar. Si la política de proveedor cambia, el adapter permite evaluar MapLibre sin tocar dominio.
+MapLibre no sustituye al `RoutingProvider`: el primero dibuja el mapa y el segundo calcula rutas y ETA en servidor. La base inicial usa el estilo Liberty de OpenFreeMap, sin API key, sobre datos OpenStreetMap. El adapter permite sustituir la instancia pública por tiles propios sin tocar dominio.
 
 ## 5. Arquitectura funcional por rol
 
@@ -912,7 +912,7 @@ Presentar action sheet con Apple Maps (iOS), Google Maps y Waze si están instal
 
 - TomTom: mantener key server-side, caching, rate limit y monitorización de cuota.
 - iOS Apple Maps: sujeto a términos de Apple y plataforma.
-- Android Google Maps SDK: key pública restringida por application id y firma; revisar billing/cuota vigente antes de release.
+- MapLibre/OpenFreeMap: conservar atribución OpenStreetMap y prever tiles propios si el servicio público deja de ofrecer disponibilidad suficiente.
 - OSM/Esri/CARTO web no se asumen automáticamente válidos para una app móvil de alto tráfico.
 - Mapas offline completos quedan fuera: licencias y almacenamiento requieren un proyecto propio.
 
@@ -1502,6 +1502,20 @@ Las tareas siguientes están diseñadas para convertirse en prompts independient
 | MOB-039 Store compliance          | Privacy, Data Safety, screenshots, review           | docs/config/stores                      | 037-038            | submissions completas                        | release checklist            | P0 release | alto     |
 | MOB-040 CarPlay discovery ADR     | Validar categoría, entitlement y alcance del spike  | docs/native spike futuro                | producción estable | decisión Apple y no bloqueo                  | simulator research           | P2         | muy alto |
 
+Estado del cierre Driver Mobile (17 de agosto de 2026):
+
+- `MOB-021`, `MOB-022`, `MOB-023`, `MOB-024`, `MOB-025` y `MOB-026`: completadas
+  funcionalmente y validadas mediante tests, RPC remota y Development Build
+  Android API 36. El seguimiento background prolongado sigue sujeto al soak de
+  dispositivo real previsto en `MOB-038`; la mutación offline de incidencias se
+  mantiene dentro de `MOB-027`, no de `MOB-026`.
+- `MOB-019` y `MOB-020`: base funcional completada (registro/revocación,
+  preferencias, outbox, entregas y worker). La entrega push real necesita
+  credenciales APNs/FCM, scheduler y dispositivo físico.
+- `MOB-027`: pendiente. El último punto GPS offline tiene una cola acotada
+  específica, pero no existe todavía la outbox general cifrada con resolución
+  de conflictos definida por esta tarea.
+
 ### 23.1 Primer bloque recomendado
 
 El siguiente trabajo no es “crear pantallas”. Debe ejecutarse en este orden:
@@ -1712,9 +1726,9 @@ Supabase se documentan en `docs/mobile/MOBILE_AUTH_BOOTSTRAP.md`.
 
 **Contexto:** transfers/notes/contacto son sensibles y la cobertura es irregular. **Opciones:** AsyncStorage, SQLite plano, SQLCipher. **Ventajas:** consultas/transacciones, cifrado y migrations. **Inconvenientes:** native config, clave y testing más complejos. **Decisión:** Expo SQLite + SQLCipher, key SecureStore. **Consecuencias:** development builds obligatorios y plan de migraciones local.
 
-### ADR-007 — `react-native-maps` detrás de adapter
+### ADR-007 — MapLibre Native detrás de adapter
 
-**Contexto:** markers/polylines en iOS/Android sin reutilizar renderer web. **Opciones:** expo-maps, react-native-maps, MapLibre. **Ventajas:** madurez cross-platform y soporte Expo. **Inconvenientes:** proveedor/base maps y billing Android; styling distinto. **Decisión:** react-native-maps inicial con adapter. **Consecuencias:** Routing sigue server-side; proveedor puede cambiar sin tocar dominio.
+**Contexto:** markers/polylines en iOS/Android sin reutilizar renderer web y sin una API de mapa de pago. **Opciones:** expo-maps, react-native-maps, MapLibre. **Ventajas:** renderer abierto, soporte cross-platform y estilos independientes del proveedor. **Inconvenientes:** requiere Development Build y la instancia pública no ofrece SLA. **Decisión:** MapLibre Native con OpenFreeMap Liberty detrás de adapter. **Consecuencias:** Routing sigue server-side; los tiles pueden migrarse a infraestructura propia sin tocar dominio.
 
 ### ADR-008 — Tracking ligado a turno
 
@@ -1837,8 +1851,62 @@ Consultadas el 22 de julio de 2026; deben revalidarse al iniciar implementación
 - [Apple efficient location](https://developer.apple.com/documentation/xcode/accessing-the-device-s-location-efficiently)
 - [Apple CarPlay](https://developer.apple.com/carplay/)
 - [Apple CarPlay HIG](https://developer.apple.com/design/human-interface-guidelines/carplay/)
-- [Expo react-native-maps](https://docs.expo.dev/versions/latest/sdk/map-view/)
+- [MapLibre React Native with Expo](https://maplibre.org/maplibre-react-native/docs/setup/expo/)
+- [OpenFreeMap quick start](https://openfreemap.org/quick_start/)
 - [TomTom Routing API](https://developer.tomtom.com/routing-api/documentation/tomtom-maps/calculate-route)
+
+## 28.1. Estado de implementación de Driver Mobile
+
+Implementado en la rama `feature/mobile-driver-complete` con Expo 57.0.14,
+React Native 0.86.2, Expo Router 57.0.14, Expo Location/TaskManager 57.0.11,
+Expo Notifications 57.0.12 y MapLibre React Native 11.3.6.
+
+La fase añade recuperación completa, Home Driver, turnos mediante RPC existente,
+transfers paginados y detalle, comandos de lifecycle server-side, incidencias,
+Realtime acotado, tracking background sin histórico, installation/sequence,
+último punto offline, mapa/ruta/ETA mediante BFF, navegación externa y base push
+con outbox. La migración fuente es
+`20260817160212_mobile_driver_operations.sql`.
+
+Android API 36 compiló mediante CNG/Gradle y cargó datos Driver reales en el
+Development Build. El 17 de agosto de 2026 se completó un smoke nativo con
+sesión y evento restaurados, start/end shift, permisos, tracking y actualización
+remota de `driver_locations`; Home, transfer detail, ciclo completo
+`assigned -> completed`, incidencia, Service Map MapLibre/OpenFreeMap, ruta azul,
+ETA, selector de navegación externa y conservación de la última ubicación. El
+mapa devolvió una ETA observada de 20 minutos en esa ejecución y no mostró blank
+screen ni crash. Los permisos nativos incluyen background location y foreground
+service.
+
+La RPC se probó también contra Supabase para off-shift, punto válido, replay,
+segunda instalación, coordenadas inválidas y timestamps futuro/caducado. Los
+fixtures temporales del smoke se eliminaron y el estado previo se restauró. El
+bloqueo de end shift con transfer activo queda verificado por RPC y tests; no se
+creó un segundo fixture remoto después de que la operación adicional no fuese
+autorizada. Expo Doctor y export Android/iOS pasan. iOS físico,
+batería/background prolongado, entrega push real y pérdida de red prolongada
+siguen siendo validaciones de dispositivo, no afirmaciones de esta fase.
+
+Los advisors de Supabase mantienen avisos históricos de rendimiento y el aviso
+de leaked-password protection desactivado. Las RPC móviles `SECURITY DEFINER`
+son endpoints intencionales para `authenticated`: fijan `search_path`, revocan
+`PUBLIC`/`anon` y validan `auth.uid()`, membership, evento, ownership, turno y
+estado dentro de PostgreSQL. Las tablas privadas de receipts/outbox/deliveries
+mantienen RLS sin policies de usuario y grants exclusivos a `service_role`.
+
+La auditoría de producción mantiene dos avisos `high` sobre
+`image-size@2.0.2`, dependencia transitiva de Expo/Metro. El advisory señala
+`2.0.3` como versión corregida, pero esa versión no está publicada en el
+registro a fecha de esta validación. No se fuerza una resolución inexistente:
+debe actualizarse Expo/Metro o añadirse el parche oficial cuando esté
+disponible. Los avisos transitivos corregibles de `js-yaml` y `nanoid` quedan
+resueltos mediante overrides compatibles del workspace.
+
+El dispatcher push requiere invocar
+`POST /api/internal/mobile-notifications` con `CRON_SECRET`. Vercel Hobby no
+ofrece frecuencia suficiente para alertas operativas; producción debe usar un
+scheduler protegido o un plan compatible. Los documentos operativos viven en
+`docs/mobile/MOBILE_DRIVER_*.md`.
 
 ## 29. Conclusión ejecutiva
 

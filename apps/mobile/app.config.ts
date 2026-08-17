@@ -35,7 +35,6 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     process.env.EXPO_PUBLIC_APP_ENV ?? process.env.VEYRO_APP_ENV
   );
   const environmentConfig = appEnvironments[appEnvironment];
-
   return {
     ...config,
     name: environmentConfig.name,
@@ -54,10 +53,21 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     },
     ios: {
       supportsTablet: true,
-      bundleIdentifier: environmentConfig.bundleIdentifier
+      bundleIdentifier: environmentConfig.bundleIdentifier,
+      infoPlist: {
+        UIBackgroundModes: ["location", "remote-notification"]
+      }
     },
     android: {
       package: environmentConfig.bundleIdentifier,
+      permissions: [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_BACKGROUND_LOCATION",
+        "FOREGROUND_SERVICE",
+        "FOREGROUND_SERVICE_LOCATION",
+        "POST_NOTIFICATIONS"
+      ],
       predictiveBackGestureEnabled: false,
       adaptiveIcon: {
         foregroundImage: "./assets/adaptive-icon.png",
@@ -67,6 +77,27 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     plugins: [
       "expo-router",
       "expo-dev-client",
+      "expo-font",
+      "@maplibre/maplibre-react-native",
+      [
+        "expo-location",
+        {
+          isAndroidBackgroundLocationEnabled: true,
+          isAndroidForegroundServiceEnabled: true,
+          isIosBackgroundLocationEnabled: true,
+          locationAlwaysAndWhenInUsePermission:
+            "Allow Veyro to use your location during an active driver shift.",
+          locationWhenInUsePermission:
+            "Allow Veyro to use your location to coordinate your active transfer."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          color: "#2563EB",
+          defaultChannel: "driver-operations"
+        }
+      ],
       [
         "expo-secure-store",
         {

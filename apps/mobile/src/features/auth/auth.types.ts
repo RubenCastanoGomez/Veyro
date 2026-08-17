@@ -1,5 +1,5 @@
 import type { Session, User } from "@supabase/supabase-js";
-import type { SignInInput } from "@veyro/validation";
+import type { SignInInput, UpdatePasswordInput } from "@veyro/validation";
 
 export type AuthStatus =
   "authenticated" | "error" | "initializing" | "refreshing" | "unauthenticated";
@@ -17,6 +17,7 @@ export type AuthResult = { ok: true } | { code: AuthErrorCode; ok: false };
 export type RecoveryLinkStatus = "idle" | "invalid" | "processing" | "ready";
 
 export type AuthContextValue = {
+  cancelRecovery: () => Promise<void>;
   errorCode: AuthErrorCode | null;
   recoveryLinkStatus: RecoveryLinkStatus;
   refreshSession: () => Promise<AuthResult>;
@@ -25,5 +26,6 @@ export type AuthContextValue = {
   signIn: (input: SignInInput) => Promise<AuthResult>;
   signOut: () => Promise<void>;
   status: AuthStatus;
+  updateRecoveredPassword: (input: UpdatePasswordInput) => Promise<AuthResult>;
   user: User | null;
 };

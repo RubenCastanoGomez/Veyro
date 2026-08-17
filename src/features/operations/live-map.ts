@@ -6,6 +6,10 @@ import type {
   VehicleStatus
 } from "@/types/domain";
 import {
+  getDriverLocationFreshness,
+  type DriverLocationFreshness
+} from "@veyro/domain";
+import {
   estimateTravelMinutes,
   haversineDistanceKm
 } from "@/lib/assignment-engine/distance";
@@ -94,6 +98,7 @@ export type LiveMapDriver = {
   lastKnownLatitude: number | null;
   lastKnownLongitude: number | null;
   lastLocationLabel: string;
+  locationFreshness: DriverLocationFreshness;
   nextDestinationName: string;
   status: DriverStatus;
   tone: MapTone;
@@ -124,7 +129,6 @@ export type BuildLiveMapModelInput = {
   drivers: LiveMapDriverInput[];
   locations: LiveMapLocationInput[];
   now?: Date;
-  staleLocationMinutes?: number;
   transfers: LiveMapTransferInput[];
   vehicles: LiveMapVehicleInput[];
 };
@@ -182,23 +186,11 @@ function shortId(value: string) {
   return `${value.slice(0, 8)}...`;
 }
 
-function isStale(
-  lastLocationUpdatedAt: string | null,
-  now: Date,
-  staleLocationMinutes: number
-) {
-  if (!lastLocationUpdatedAt) {
-    return true;
-  }
-
-  return (
-    (now.getTime() - new Date(lastLocationUpdatedAt).getTime()) / 60000 >
-    staleLocationMinutes
-  );
-}
-
-function driverTone(status: DriverStatus, stale: boolean): MapTone {
-  if (status === "incident" || stale) {
+function driverTone(
+  status: DriverStatus,
+  freshness: DriverLocationFreshness
+): MapTone {
+  if (status === "incident" || freshness !== "fresh") {
     return "danger";
   }
 
@@ -296,7 +288,6 @@ export function buildLiveMapModel({
   drivers,
   locations,
   now = new Date(),
-  staleLocationMinutes = 20,
   transfers,
   vehicles
 }: BuildLiveMapModelInput): LiveMapModel {
@@ -313,8 +304,9 @@ export function buildLiveMapModel({
     (driver) =>
       driver.lastKnownLatitude === null || driver.lastKnownLongitude === null
   ).length;
-  const staleDrivers = activeDrivers.filter((driver) =>
-    isStale(driver.lastLocationUpdatedAt, now, staleLocationMinutes)
+  const staleDrivers = activeDrivers.filter(
+    (driver) =>
+      getDriverLocationFreshness(driver.lastLocationUpdatedAt, now) !== "fresh"
   ).length;
 
   const rawLocationMarkers: Omit<LiveMapMarker, "x" | "y">[] = locations.map(
@@ -334,10 +326,9 @@ export function buildLiveMapModel({
         driver.lastKnownLatitude !== null && driver.lastKnownLongitude !== null
     )
     .map((driver) => {
-      const stale = isStale(
+      const freshness = getDriverLocationFreshness(
         driver.lastLocationUpdatedAt,
-        now,
-        staleLocationMinutes
+        now
       );
 
       return {
@@ -347,7 +338,7 @@ export function buildLiveMapModel({
         latitude: driver.lastKnownLatitude ?? 0,
         longitude: driver.lastKnownLongitude ?? 0,
         status: driver.status,
-        tone: driverTone(driver.status, stale)
+        tone: driverTone(driver.status, freshness)
       };
     });
   const normalizedMarkers = normalizeMarkers([
@@ -438,10 +429,9 @@ export function buildLiveMapModel({
       (marker) => !locationMarkerIds.has(marker.id)
     ),
     drivers: activeDrivers.map((driver) => {
-      const stale = isStale(
+      const locationFreshness = getDriverLocationFreshness(
         driver.lastLocationUpdatedAt,
-        now,
-        staleLocationMinutes
+        now
       );
       const vehicle = driver.assignedVehicleId
         ? vehicleById.get(driver.assignedVehicleId)
@@ -485,9 +475,10 @@ export function buildLiveMapModel({
           driver.lastLocationUpdatedAt,
           now
         ),
+        locationFreshness,
         nextDestinationName: nextDestinationName ?? "--",
         status: driver.status,
-        tone: driverTone(driver.status, stale),
+        tone: driverTone(driver.status, locationFreshness),
         transferStatus: activeTransfer?.status ?? "none",
         userLabel: shortId(driver.userId),
         vehicleLabel: vehicle?.label ?? "--",

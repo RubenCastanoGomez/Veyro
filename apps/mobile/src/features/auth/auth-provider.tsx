@@ -13,7 +13,7 @@ import {
 } from "react";
 
 import type { Database } from "@veyro/database-types";
-import type { SignInInput } from "@veyro/validation";
+import type { SignInInput, UpdatePasswordInput } from "@veyro/validation";
 
 import { publicConfig } from "@mobile/config";
 import { useNetwork } from "@mobile/features/network";
@@ -43,7 +43,7 @@ type AuthProviderProps = PropsWithChildren<{
 }>;
 
 function recoveryRedirectUrl() {
-  return Linking.createURL("/recovery", {
+  return Linking.createURL("/reset-password", {
     scheme: publicConfig.appScheme
   });
 }
@@ -302,6 +302,34 @@ export function AuthProvider({ children, client }: AuthProviderProps) {
     [resolveClient]
   );
 
+  const updateRecoveredPassword = useCallback(
+    async (input: UpdatePasswordInput): Promise<AuthResult> => {
+      if (recoveryLinkStatus !== "ready") {
+        return { code: "session_expired", ok: false };
+      }
+
+      try {
+        const { error } = await resolveClient().auth.updateUser({
+          password: input.password
+        });
+        if (error) return { code: mapAuthError(error), ok: false };
+        await resolveClient().auth.signOut({ scope: "local" });
+        await clearPrivateState();
+        return { ok: true };
+      } catch (error) {
+        return { code: mapAuthError(error), ok: false };
+      }
+    },
+    [clearPrivateState, recoveryLinkStatus, resolveClient]
+  );
+
+  const cancelRecovery = useCallback(async () => {
+    await resolveClient()
+      .auth.signOut({ scope: "local" })
+      .catch(() => {});
+    await clearPrivateState();
+  }, [clearPrivateState, resolveClient]);
+
   const refreshSession = useCallback(async (): Promise<AuthResult> => {
     setStatus("refreshing");
 
@@ -350,6 +378,7 @@ export function AuthProvider({ children, client }: AuthProviderProps) {
 
   const value = useMemo<AuthContextValue>(
     () => ({
+      cancelRecovery,
       errorCode,
       recoveryLinkStatus,
       refreshSession,
@@ -358,9 +387,11 @@ export function AuthProvider({ children, client }: AuthProviderProps) {
       signIn,
       signOut,
       status,
+      updateRecoveredPassword,
       user: session?.user ?? null
     }),
     [
+      cancelRecovery,
       errorCode,
       recoveryLinkStatus,
       refreshSession,
@@ -368,7 +399,8 @@ export function AuthProvider({ children, client }: AuthProviderProps) {
       session,
       signIn,
       signOut,
-      status
+      status,
+      updateRecoveredPassword
     ]
   );
 

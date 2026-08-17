@@ -254,6 +254,9 @@ export type Database = {
           ended_location_longitude: number | null;
           created_at: string;
           updated_at: string;
+          tracking_installation_id: string | null;
+          tracking_last_sequence: number | null;
+          tracking_started_at: string | null;
         },
         {
           id?: string;
@@ -270,6 +273,9 @@ export type Database = {
           ended_location_longitude?: number | null;
           created_at?: string;
           updated_at?: string;
+          tracking_installation_id?: string | null;
+          tracking_last_sequence?: number | null;
+          tracking_started_at?: string | null;
         }
       >;
       driver_vehicle_assignments: TableDefinition<
@@ -300,6 +306,11 @@ export type Database = {
           latitude: number;
           longitude: number;
           accuracy_meters: number | null;
+          heading_degrees: number | null;
+          speed_mps: number | null;
+          source: "foreground" | "background" | null;
+          installation_id: string | null;
+          sequence: number | null;
           recorded_at: string;
           created_at: string;
           updated_at: string;
@@ -311,6 +322,11 @@ export type Database = {
           latitude: number;
           longitude: number;
           accuracy_meters?: number | null;
+          heading_degrees?: number | null;
+          speed_mps?: number | null;
+          source?: "foreground" | "background" | null;
+          installation_id?: string | null;
+          sequence?: number | null;
           recorded_at?: string;
           created_at?: string;
           updated_at?: string;
@@ -558,6 +574,138 @@ export type Database = {
           updated_at?: string;
         }
       >;
+      mobile_driver_command_receipts: TableDefinition<
+        {
+          id: string;
+          user_id: string;
+          event_id: string;
+          command_type: string;
+          idempotency_key: string;
+          entity_id: string | null;
+          response: Json;
+          created_at: string;
+        },
+        {
+          id?: string;
+          user_id: string;
+          event_id: string;
+          command_type: string;
+          idempotency_key: string;
+          entity_id?: string | null;
+          response?: Json;
+          created_at?: string;
+        }
+      >;
+      device_installations: TableDefinition<
+        {
+          id: string;
+          user_id: string;
+          installation_id: string;
+          platform: "android" | "ios";
+          expo_push_token: string | null;
+          app_version: string;
+          locale: "en" | "es";
+          enabled: boolean;
+          last_seen_at: string;
+          created_at: string;
+          updated_at: string;
+        },
+        {
+          id?: string;
+          user_id: string;
+          installation_id: string;
+          platform: "android" | "ios";
+          expo_push_token?: string | null;
+          app_version: string;
+          locale?: "en" | "es";
+          enabled?: boolean;
+          last_seen_at?: string;
+          created_at?: string;
+          updated_at?: string;
+        }
+      >;
+      notification_preferences: TableDefinition<
+        {
+          id: string;
+          user_id: string;
+          event_id: string;
+          driver_updates_enabled: boolean;
+          created_at: string;
+          updated_at: string;
+        },
+        {
+          id?: string;
+          user_id: string;
+          event_id: string;
+          driver_updates_enabled?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        }
+      >;
+      notification_outbox: TableDefinition<
+        {
+          id: string;
+          event_id: string;
+          target_user_id: string;
+          notification_type: string;
+          entity_type: string;
+          entity_id: string;
+          dedupe_key: string;
+          title_key: string;
+          body_key: string;
+          data: Json;
+          status: "pending" | "processing" | "sent" | "failed";
+          attempt_count: number;
+          available_at: string;
+          processed_at: string | null;
+          last_error_code: string | null;
+          created_at: string;
+          updated_at: string;
+        },
+        {
+          id?: string;
+          event_id: string;
+          target_user_id: string;
+          notification_type: string;
+          entity_type: string;
+          entity_id: string;
+          dedupe_key: string;
+          title_key: string;
+          body_key: string;
+          data?: Json;
+          status?: "pending" | "processing" | "sent" | "failed";
+          attempt_count?: number;
+          available_at?: string;
+          processed_at?: string | null;
+          last_error_code?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        }
+      >;
+      notification_deliveries: TableDefinition<
+        {
+          id: string;
+          outbox_id: string;
+          installation_id: string | null;
+          provider: string;
+          provider_receipt_id: string | null;
+          status: "queued" | "sent" | "failed" | "invalid_token";
+          error_code: string | null;
+          created_at: string;
+          updated_at: string;
+        },
+        {
+          id?: string;
+          outbox_id: string;
+          installation_id?: string | null;
+          provider?: string;
+          provider_receipt_id?: string | null;
+          status: "queued" | "sent" | "failed" | "invalid_token";
+          error_code?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        }
+      >;
       auth_audit_logs: TableDefinition<
         {
           id: string;
@@ -581,6 +729,10 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      claim_mobile_notification_outbox: {
+        Args: { target_limit?: number };
+        Returns: Database["public"]["Tables"]["notification_outbox"]["Row"][];
+      };
       consume_client_access_link: {
         Args: {
           target_access_link_id: string;
@@ -603,6 +755,59 @@ export type Database = {
       is_event_member: {
         Args: { target_event_id: string };
         Returns: boolean;
+      };
+      register_mobile_device_installation: {
+        Args: {
+          target_installation_id: string;
+          target_platform: "android" | "ios";
+          target_expo_push_token: string;
+          target_app_version: string;
+          target_locale: "en" | "es";
+        };
+        Returns: Json;
+      };
+      disable_mobile_device_installation: {
+        Args: { target_installation_id: string };
+        Returns: boolean;
+      };
+      update_current_driver_location: {
+        Args: {
+          target_event_id: string;
+          target_installation_id: string;
+          target_sequence: number;
+          target_latitude: number;
+          target_longitude: number;
+          target_accuracy_meters: number | null;
+          target_heading_degrees: number | null;
+          target_speed_mps: number | null;
+          target_recorded_at: string;
+          target_source: "foreground" | "background";
+        };
+        Returns: Json;
+      };
+      mobile_driver_transition_transfer: {
+        Args: {
+          target_event_id: string;
+          target_transfer_id: string;
+          expected_status: TransferStatus;
+          next_status: TransferStatus;
+          target_idempotency_key: string;
+        };
+        Returns: Database["public"]["Tables"]["transfers"]["Row"];
+      };
+      mobile_driver_create_incident: {
+        Args: {
+          target_event_id: string;
+          target_transfer_id: string | null;
+          target_type: string;
+          target_description: string;
+          target_idempotency_key: string;
+        };
+        Returns: Database["public"]["Tables"]["incidents"]["Row"];
+      };
+      driver_allowed_transfer_actions: {
+        Args: { target_event_id: string; target_transfer_id: string };
+        Returns: string[];
       };
       driver_update_transfer_status: {
         Args: { target_transfer_id: string; next_status: TransferStatus };

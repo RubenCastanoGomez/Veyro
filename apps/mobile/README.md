@@ -1,9 +1,9 @@
 # Veyro Mobile
 
-Expo application for Veyro. Phase 1.0 connects the technical shell to Supabase
-Auth, restores encrypted sessions, loads the signed-in user's profile and event
-memberships, and enforces event-role route guards. Operational business features
-are still intentionally deferred.
+Expo application for Veyro. Phase 2 keeps the encrypted Supabase Auth and
+event-role bootstrap from Phase 1 and implements the operational Driver app:
+shifts, transfers, state transitions, incidents, background current-location
+tracking, service maps/ETA, Realtime and privacy-safe push notifications.
 
 ## Requirements
 
@@ -67,11 +67,15 @@ in [MOBILE_DEVELOPMENT_BUILD.md](../../docs/MOBILE_DEVELOPMENT_BUILD.md).
 
 - `app/`: Expo Router route files and role groups
 - `src/components/`: small React Native primitives
-- `src/features/auth/`: Supabase Auth provider, login and recovery
+- `src/features/auth/`: Supabase Auth, recovery and password replacement
 - `src/features/event-context/`: profile, memberships and active event
+- `src/features/driver/`: Driver Home, transfers, incidents and Realtime
+- `src/features/location/`: top-level background task, permissions and policy
+- `src/features/maps/`: map adapter, route query and external navigation
+- `src/features/notifications/`: installation registration and push deep links
 - `src/features/network/`: connectivity state
 - `src/features/navigation/`: role guards
-- `src/features/`: bootstrap, controlled status screens and role shells
+- `src/features/`: bootstrap and controlled status screens
 - `src/config/`: environment and public configuration
 - `src/theme/`: system light/dark tokens
 - `src/services/`: Supabase singleton, lifecycle, Query Client and safe logger
@@ -106,7 +110,8 @@ EXPO_PUBLIC_SUPABASE_URL=https://example.supabase.co
 EXPO_PUBLIC_SUPABASE_ANON_KEY=public-anon-or-publishable-key
 ```
 
-`EXPO_PUBLIC_API_BASE_URL` remains optional until the mobile BFF is introduced.
+`EXPO_PUBLIC_API_BASE_URL` is optional for Auth-only startup, but is required
+to load the authenticated Driver road route and ETA endpoint.
 Missing or malformed Supabase values produce a controlled configuration state
 instead of a crash. HTTP is accepted only for `localhost`/`127.0.0.1` in
 development.
@@ -180,9 +185,10 @@ Workspace CI runs those checks together with shared-package boundaries, formatti
   SQLite, logs or route parameters.
 - TanStack Query holds profile and membership query data in memory only and is
   cleared on logout.
-- Profile and active membership reads go directly to Supabase because their DTOs
-  are minimal and existing RLS restricts them. Operations, maps, ETA and other
-  sensitive aggregate data remain assigned to the future authenticated BFF.
+- Profile, active membership and explicitly scoped Driver reads use Supabase
+  under RLS. Sensitive commands use authenticated RPCs; route geometry and ETA
+  use the authenticated `/api/mobile/v1` BFF so provider credentials remain on
+  the server.
 - A saved event ID is only a convenience preference. Membership and role are
   revalidated on every bootstrap.
 - When one event is available it is selected automatically. With multiple
@@ -195,19 +201,40 @@ Workspace CI runs those checks together with shared-package boundaries, formatti
 - Upgrade infrastructure currently defaults to supported because no trusted
   minimum-version source exists yet.
 
-Recovery sends a generic response and validates only the configured app scheme
-and recovery route. The link can establish a recovery session, but changing the
-password is intentionally deferred to the next secure recovery task.
+Recovery sends a generic response, validates the configured app scheme and
+requires a real `PASSWORD_RECOVERY` session before opening reset-password. The
+new password is validated and submitted through Supabase Auth; invalid/expired
+links fail closed and recovery state is cleared without logging tokens.
 
 See [MOBILE_AUTH_BOOTSTRAP.md](../../docs/mobile/MOBILE_AUTH_BOOTSTRAP.md) for
 the architecture, RLS classification, testing and Supabase Dashboard checklist.
 
-## Deferred Work
+## Driver operations
 
-There is no open registration, completed password replacement, MFA, business
-BFF, Realtime, SQLite, persistent offline cache, push notification, map,
-location, tracking, transfer, shift or incident behavior in this phase. The
-Driver, Client and Coordinator destinations remain authenticated role shells
-until their respective feature phases.
+The Driver role is implemented end to end in source. Deploy migration
+`20260817160212_mobile_driver_operations.sql` before exercising secure location,
+state commands and push in a target Supabase project. Detailed references:
+
+- [Driver operations](../../docs/mobile/MOBILE_DRIVER_OPERATIONS.md)
+- [Location and tracking](../../docs/mobile/MOBILE_DRIVER_LOCATION.md)
+- [Maps and ETA](../../docs/mobile/MOBILE_DRIVER_MAPS.md)
+- [Push notifications](../../docs/mobile/MOBILE_PUSH_NOTIFICATIONS.md)
+
+Android API 36 compiles and runs through a local Development Build. iOS config
+and export pass, but physical iOS background tracking remains unverified. The
+17 August 2026 native smoke covered restored auth/event context, shifts,
+foreground tracking, a real current-location upsert, transfer detail and full
+lifecycle, incident creation/detail, MapLibre/OpenFreeMap route rendering, ETA,
+external-navigation selection and clean end-shift shutdown. Temporary QA rows
+were removed afterward. Physical screen-off/background soak, long network loss,
+real push delivery and iOS native execution remain external/device validation.
+Client and Coordinator business trees, general encrypted offline cache/outbox,
+MFA and store publication remain future phases.
+
+`pnpm audit --prod` currently reports two upstream `image-size@2.0.2`
+advisories through Expo/Metro. The registry does not yet publish the `2.0.3`
+version identified as patched, so the project records the risk instead of
+forcing a nonexistent dependency. Re-run the audit when Expo/Metro or the
+official package patch becomes available.
 
 See [MOBILE_APP_ARCHITECTURE.md](../../MOBILE_APP_ARCHITECTURE.md) for the authoritative mobile architecture and phase sequence.

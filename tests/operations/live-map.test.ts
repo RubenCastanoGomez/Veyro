@@ -55,7 +55,7 @@ function driver(overrides: Partial<LiveMapDriverInput>): LiveMapDriverInput {
     id: "driver-1",
     lastKnownLatitude: 39.57,
     lastKnownLongitude: 2.65,
-    lastLocationUpdatedAt: "2026-06-29T11:55:00.000Z",
+    lastLocationUpdatedAt: "2026-06-29T11:59:30.000Z",
     status: "available",
     userId: "22222222-2222-4222-8222-222222222222",
     ...overrides
@@ -116,6 +116,7 @@ describe("live map model", () => {
     expect(model.driverMarkers).toHaveLength(1);
     expect(model.driversWithoutLocation).toBe(0);
     expect(model.drivers[0]?.tone).toBe("ok");
+    expect(model.drivers[0]?.locationFreshness).toBe("fresh");
   });
 
   it("tracks drivers without location", () => {
@@ -136,6 +137,34 @@ describe("live map model", () => {
     expect(model.driverMarkers).toHaveLength(0);
     expect(model.driversWithoutLocation).toBe(1);
     expect(model.drivers[0]?.tone).toBe("danger");
+    expect(model.drivers[0]?.locationFreshness).toBe("offline");
+  });
+
+  it("uses the shared fresh, stale and offline thresholds", () => {
+    const model = buildLiveMapModel({
+      drivers: [
+        driver({
+          id: "stale-driver",
+          lastLocationUpdatedAt: "2026-06-29T11:58:00.000Z"
+        }),
+        driver({
+          id: "offline-driver",
+          lastLocationUpdatedAt: "2026-06-29T11:54:59.000Z",
+          userId: "33333333-3333-4333-8333-333333333333"
+        })
+      ],
+      locations,
+      now,
+      transfers: [],
+      vehicles
+    });
+
+    expect(model.staleDrivers).toBe(2);
+    expect(model.drivers.map((item) => item.locationFreshness)).toEqual([
+      "stale",
+      "offline"
+    ]);
+    expect(model.drivers.every((item) => item.tone === "danger")).toBe(true);
   });
 
   it("excludes off-shift drivers while preserving their stored location", () => {
