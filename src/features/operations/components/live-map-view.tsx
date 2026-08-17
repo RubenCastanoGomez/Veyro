@@ -1147,6 +1147,12 @@ export function LiveMapView({ model, providerStatus }: LiveMapViewProps) {
                         [
                           t("map.lastLocation"),
                           selectedDriver.lastLocationLabel
+                        ],
+                        [
+                          t("map.locationFreshness"),
+                          t(
+                            `map.locationFreshnessValues.${selectedDriver.locationFreshness}`
+                          )
                         ]
                       ].map(([label, value]) => (
                         <div

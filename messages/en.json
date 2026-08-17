@@ -758,6 +758,12 @@
     "providerMissing": "Map provider not configured",
     "providerMissingBody": "Map provider is not configured.",
     "lastLocation": "Last location",
+    "locationFreshness": "Location signal",
+    "locationFreshnessValues": {
+      "fresh": "Fresh",
+      "offline": "Offline",
+      "stale": "Stale"
+    },
     "lastUpdate": "Last update",
     "nextDestination": "Next destination",
     "currentTransfer": "Current transfer",
@@ -1104,7 +1110,9 @@
     "auth": {
       "fields": {
         "email": "Email",
-        "password": "Password"
+        "password": "Password",
+        "newPassword": "New password",
+        "confirmPassword": "Confirm password"
       },
       "actions": {
         "signIn": "Sign in",
@@ -1115,7 +1123,9 @@
         "hidePassword": "Hide password",
         "sendRecovery": "Send recovery instructions",
         "sendingRecovery": "Sending…",
-        "backToLogin": "Back to sign in"
+        "backToLogin": "Back to sign in",
+        "updatePassword": "Update password",
+        "updatingPassword": "Updating…"
       },
       "login": {
         "title": "Welcome back",
@@ -1125,8 +1135,12 @@
         "title": "Recover access",
         "description": "Enter your email to request secure recovery instructions.",
         "genericSuccess": "If an account is associated with this email, you will receive recovery instructions.",
-        "linkReady": "The recovery link is valid. Password replacement will be completed in the next secure recovery phase.",
-        "linkInvalid": "This recovery link is invalid or has expired. Request a new one."
+        "linkReady": "The recovery link is valid. Choose a new password.",
+        "linkInvalid": "This recovery link is invalid or has expired. Request a new one.",
+        "passwordInvalid": "Use a valid password and make sure both values match.",
+        "processing": "Validating the recovery link…",
+        "resetDescription": "Choose a new password for your Veyro account.",
+        "resetTitle": "Set a new password"
       },
       "validation": {
         "email": "Enter a valid email address.",
@@ -1142,6 +1156,7 @@
       }
     },
     "common": {
+      "cancel": "Cancel",
       "refresh": "Refresh",
       "retry": "Try again"
     },
@@ -1197,6 +1212,153 @@
       "upgradeRequired": {
         "title": "Update required",
         "description": "Install a supported Veyro version to continue."
+      }
+    },
+    "driver": {
+      "actions": {
+        "complete": "Complete transfer",
+        "confirm": "Confirm transfer",
+        "mark_arrived": "Mark arrived",
+        "passenger_on_board": "Passenger on board",
+        "start_route_to_pickup": "Start route to pickup"
+      },
+      "activeIncident": "Active incident",
+      "activeTransfers": "Active transfers",
+      "currentDuration": "Current duration: {duration}",
+      "completeTransferConfirmation": "This marks the service as completed and cannot be undone from the Driver app.",
+      "completeTransferTitle": "Complete this transfer?",
+      "currentService": "Current service",
+      "details": "Details",
+      "destinationAddress": "Destination: {address}",
+      "destinationInstructions": "Destination instructions: {instructions}",
+      "enableNotifications": "Enable driver notifications",
+      "endShift": "End shift",
+      "endShiftFailed": "The shift could not be ended. Complete any active transfer first.",
+      "event": "Event: {name}",
+      "fitRoute": "Fit route",
+      "recenter": "Recenter",
+      "flightInformation": "Flight information",
+      "flightSummary": "Flight: {flight}",
+      "hasInstructions": "Has instructions",
+      "homeTab": "Home",
+      "homeTitle": "Driver operations",
+      "incidentDescription": "Description",
+      "incidentDescriptionValidation": "Describe the incident using between 8 and 1,000 characters.",
+      "incidentDetail": "Incident detail",
+      "incidentFailed": "The incident could not be sent.",
+      "incidentType": "Type: {type}",
+      "incidentTypeLabel": "Incident type",
+      "incidentTypeRequired": "Select an incident type.",
+      "incidentTypes": {
+        "delay": "Delay",
+        "medical": "Medical",
+        "other": "Other",
+        "passenger_issue": "Passenger issue",
+        "route_issue": "Route issue",
+        "vehicle_issue": "Vehicle issue"
+      },
+      "incidentUnavailable": "This incident is unavailable.",
+      "incidentValidation": "Choose a valid type and add at least 8 characters.",
+      "incidents": "Incidents",
+      "incidentsTab": "Incidents",
+      "loadFailed": "Driver data could not be loaded.",
+      "loading": "Loading driver operations…",
+      "locationValue": "Location: {status}",
+      "newIncident": "New incident",
+      "nextService": "Next service",
+      "nextAction": "Next action: {action}",
+      "notAvailable": "Not available",
+      "noActiveTransfers": "No active transfers.",
+      "noCurrentService": "No current service.",
+      "noIncidents": "No incidents.",
+      "noNextService": "No upcoming service.",
+      "noNotes": "No service notes.",
+      "noVehicle": "No vehicle assigned",
+      "notes": "Notes: {notes}",
+      "notificationStatus": "Notifications: {status}",
+      "notificationStatuses": {
+        "denied": "Permission denied",
+        "failed": "Registration failed",
+        "registered": "Enabled",
+        "unavailable": "Unavailable on this device"
+      },
+      "offShift": "Off shift",
+      "openIncident": "Open incident",
+      "openMap": "Open service map",
+      "openNavigation": "Open navigation",
+      "openService": "Open service",
+      "openSettings": "Open location settings",
+      "operation": "Operational status",
+      "passenger": "Passenger: {name}",
+      "passengersLuggage": "{passengers} passengers · {luggage} luggage",
+      "pickupAddress": "Pickup: {address}",
+      "pickupInstructions": "Pickup instructions: {instructions}",
+      "profile": "Profile",
+      "profileTab": "Profile",
+      "recentHistory": "Recent history",
+      "reportIncident": "Report incident",
+      "routeEta": "ETA: {minutes} min",
+      "routeUnavailable": "Road route is temporarily unavailable.",
+      "sendIncident": "Send incident",
+      "selectIncidentType": "Select incident type",
+      "selectIncidentTypeHint": "Opens the list of available incident types",
+      "serviceDetail": "Service detail",
+      "serviceMap": "Service map",
+      "serviceNotes": "Service notes",
+      "shift": "Shift",
+      "shiftActive": "Shift active",
+      "shiftSince": "Active since {time}",
+      "startShift": "Start shift",
+      "startShiftTitle": "Start your shift",
+      "startShiftExplanation": "Veyro will request location access to keep coordination updated while your shift is active, including when the app is in the background.",
+      "startShiftConfirm": "Continue",
+      "startShiftFailed": "The shift could not be started.",
+      "statusValue": "Status: {status}",
+      "trackingValue": "Tracking: {status}",
+      "trackingNotificationBody": "Veyro is using your location during your shift.",
+      "trackingNotificationTitle": "Veyro tracking active",
+      "notificationChannel": "Driver operations",
+      "transferUnavailable": "This transfer is unavailable or is not assigned to you.",
+      "transfers": "Transfers",
+      "transfersTab": "Transfers",
+      "transitionFailed": "The action was not accepted. Refresh the transfer and try again.",
+      "vehicleValue": "Vehicle: {vehicle}",
+      "activityValue": "Activity: {activity}",
+      "connectivityValue": "Connectivity: {status}",
+      "driverMarker": "Your location",
+      "loadMore": "Load more",
+      "navigationUnavailable": "No compatible navigation app is available.",
+      "navigationTitle": "Open navigation with",
+      "navigationApps": {
+        "apple": "Apple Maps",
+        "google": "Google Maps",
+        "waze": "Waze"
+      }
+    },
+    "push": {
+      "transfer_assigned": {
+        "title": "New transfer",
+        "body": "Open Veyro to review your assignment."
+      },
+      "transfer_cancelled": {
+        "title": "Transfer cancelled",
+        "body": "Open Veyro for the latest operational status."
+      },
+      "transfer_notes_updated": {
+        "title": "Service instructions updated",
+        "body": "Open the transfer to review the new instructions."
+      },
+      "transfer_updated": {
+        "title": "Transfer updated",
+        "body": "Open Veyro to review the change."
+      },
+      "vehicle_changed": {
+        "title": "Vehicle updated",
+        "body": "Your assigned vehicle has changed."
+      },
+      "pickup_time_changed": {
+        "title": "Pickup time updated",
+        "body": "Open Veyro to review the new time."
       }
     }
   }

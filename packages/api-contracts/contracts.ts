@@ -1,6 +1,7 @@
 import type {
   ActiveEventSummary,
   AppRole,
+  DriverOperationalActivity,
   DriverStatus,
   TransferStatus
 } from "@veyro/domain";
@@ -45,14 +46,114 @@ export type RegisterDeviceResponse = {
 export type DriverLocationUpdateRequest = MobileCoordinateDto & {
   accuracyMeters?: number | null;
   headingDegrees?: number | null;
+  installationId: string;
   recordedAt: IsoDateTime;
-  sequence?: number;
+  sequence: number;
+  source: "background" | "foreground";
   speedMetersPerSecond?: number | null;
 };
 
 export type DriverLocationUpdateResponse = {
   accepted: boolean;
+  driverId: string;
+  eventId: string;
   recordedAt: IsoDateTime;
+  sequence: number;
+};
+
+export type DriverAllowedTransferAction =
+  | "confirm"
+  | "start_route_to_pickup"
+  | "mark_arrived"
+  | "passenger_on_board"
+  | "complete";
+
+export type DriverTransferLocationDto = MobileCoordinateDto & {
+  address: string;
+  id: string;
+  instructions: string | null;
+  name: string;
+};
+
+export type DriverVehicleDto = {
+  category: string;
+  id: string;
+  make: string;
+  model: string;
+  plate: string;
+};
+
+export type DriverTransferDto = {
+  airline: string | null;
+  allowedActions: DriverAllowedTransferAction[];
+  assignedVehicle: DriverVehicleDto | null;
+  destination: DriverTransferLocationDto;
+  estimatedArrivalAt: IsoDateTime | null;
+  estimatedPickupAt: IsoDateTime | null;
+  flightNumber: string | null;
+  flightOrigin: string | null;
+  flightScheduledArrival: IsoDateTime | null;
+  flightTerminal: string | null;
+  id: string;
+  isFlightRelated: boolean;
+  luggageCount: number;
+  notes: string | null;
+  origin: DriverTransferLocationDto;
+  passengerCount: number;
+  passengerReference: string;
+  requestedPickupAt: IsoDateTime;
+  status: TransferStatus;
+};
+
+export type DriverIncidentDto = {
+  createdAt: IsoDateTime;
+  description: string;
+  id: string;
+  status: "open" | "under_review" | "resolved" | "dismissed";
+  transferId: string | null;
+  type: string;
+};
+
+export type DriverShiftDto = {
+  durationSeconds: number;
+  id: string;
+  startedAt: IsoDateTime;
+  status: "active";
+};
+
+export type DriverHomeResponse = {
+  activity: DriverOperationalActivity;
+  activeIncident: DriverIncidentDto | null;
+  connectivity: "online";
+  currentTransfer: DriverTransferDto | null;
+  driverId: string;
+  driverStatus: DriverStatus;
+  lastLocationAt: IsoDateTime | null;
+  nextTransfer: DriverTransferDto | null;
+  shift: DriverShiftDto | null;
+  vehicle: DriverVehicleDto | null;
+};
+
+export type DriverTransferPageResponse = {
+  items: DriverTransferDto[];
+  nextCursor: string | null;
+};
+
+export type DriverIncidentCreateRequest = {
+  clientMutationId: string;
+  description: string;
+  transferId?: string | null;
+  type:
+    | "delay"
+    | "vehicle_issue"
+    | "route_issue"
+    | "passenger_issue"
+    | "medical"
+    | "other";
+};
+
+export type DriverIncidentCreateResponse = {
+  incident: DriverIncidentDto;
 };
 
 export type TransferStatusUpdateRequest = {

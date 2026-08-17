@@ -1,5 +1,4 @@
-import { AuthenticatedShellScreen } from "@mobile/features/shell";
-
+import { DriverHomeScreen } from "@mobile/features/driver";
 export default function DriverHomeRoute() {
-  return <AuthenticatedShellScreen />;
+  return <DriverHomeScreen />;
 }

@@ -10,6 +10,7 @@ const publicEnvSchema = z.object({
 
 const serverEnvSchema = publicEnvSchema.extend({
   APP_BASE_URL: z.string().url().optional(),
+  CRON_SECRET: z.string().min(16).optional(),
   CLIENT_NEARBY_DRIVER_RADIUS_KM: z.coerce
     .number()
     .positive()
@@ -75,6 +76,7 @@ export function getServerEnv() {
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
     NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
     APP_BASE_URL: process.env.APP_BASE_URL,
+    CRON_SECRET: process.env.CRON_SECRET,
     CLIENT_NEARBY_DRIVER_RADIUS_KM: process.env.CLIENT_NEARBY_DRIVER_RADIUS_KM,
     EMAIL_FROM: process.env.EMAIL_FROM,
     EMAIL_FROM_ADDRESS: process.env.EMAIL_FROM_ADDRESS,

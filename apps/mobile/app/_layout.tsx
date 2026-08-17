@@ -1,3 +1,5 @@
+import "@mobile/features/location/background-task";
+
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -6,6 +8,7 @@ import { AuthProvider } from "@mobile/features/auth";
 import { EventProvider } from "@mobile/features/event-context";
 import { MobileI18nProvider } from "@mobile/features/i18n";
 import { NetworkProvider } from "@mobile/features/network";
+import { NotificationObserver } from "@mobile/features/notifications";
 import { UpgradeProvider } from "@mobile/features/upgrade";
 import { MobileQueryProvider } from "@mobile/services/query-client";
 import { MobileThemeProvider, useMobileTheme } from "@mobile/theme";
@@ -40,7 +43,9 @@ export default function RootLayout() {
               <AuthProvider>
                 <EventProvider>
                   <UpgradeProvider>
-                    <RootNavigator />
+                    <NotificationObserver>
+                      <RootNavigator />
+                    </NotificationObserver>
                   </UpgradeProvider>
                 </EventProvider>
               </AuthProvider>

@@ -17,7 +17,10 @@ export function parseRecoveryLink(
 
     if (
       scheme !== expectedScheme ||
-      (route !== "recovery" && route !== "auth/recovery")
+      (route !== "recovery" &&
+        route !== "auth/recovery" &&
+        route !== "reset-password" &&
+        route !== "auth/reset-password")
     ) {
       return null;
     }

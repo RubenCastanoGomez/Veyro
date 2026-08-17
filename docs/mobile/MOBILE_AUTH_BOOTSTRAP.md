@@ -4,8 +4,8 @@
 
 Veyro Mobile Phase 1.0 implements Supabase Auth, encrypted session persistence,
 profile and event membership loading, active event selection and role-based
-Expo Router guards. It does not implement operational Driver, Client or
-Coordinator features.
+Expo Router guards. Phase 2 completes password replacement and layers Driver
+operations on top without weakening these boundaries.
 
 ## Runtime architecture
 
@@ -84,9 +84,12 @@ Recovery callbacks accept only the current app scheme and `recovery` route.
 Both PKCE `code` callbacks and the legacy token callback are parsed without
 logging their values.
 
-The current controlled recovery screen verifies the callback and session. A
-separate phase must add the final password replacement form and
-`updateUser({ password })` flow.
+A valid callback establishes a `PASSWORD_RECOVERY` session and routes to the
+reset-password screen. Manual navigation is rejected. The form validates the
+new password and confirmation, calls `updateUser({ password })`, signs out the
+recovery session and replaces the route. Invalid and expired callbacks fail
+closed. Query parameters and recovery state are removed; tokens and passwords
+are never logged.
 
 Expected schemes:
 
@@ -209,7 +212,9 @@ the target project:
    or wildcard scheme (`veyro-dev://**`, `veyro-staging://**`, `veyro://**`).
 2. Verify recovery email templates preserve the redirect URL.
 3. Verify SMTP sender and delivery in development/staging.
-4. Keep leaked-password protection enabled and review password policy.
+4. Enable leaked-password protection and review password policy. The Supabase
+   security advisor still reported it disabled on 17 August 2026, so this
+   remains a dashboard action rather than a completed code change.
 5. Review CAPTCHA/rate limits for public Auth endpoints before production.
 6. Plan MFA separately; Phase 1.0 does not claim MFA support.
 7. Keep mobile clients on anon/publishable keys only.
@@ -220,7 +225,8 @@ limiting.
 
 ## Current limitations
 
-- Final password replacement after a recovery callback is deferred.
+- Recovery password replacement is implemented; real mailbox delivery and
+  expiry behavior still require environment-level validation.
 - There is no persistent private-data cache or offline authorization.
 - Required-upgrade enforcement has no remote source and defaults to supported.
 - Event timezone is loaded but no business date calculation is implemented.
@@ -228,12 +234,13 @@ limiting.
 - Android Development Build
   `d85d314f-147a-425f-9942-edc45a3fe44c` includes the native Auth dependencies
   and passed the full emulator smoke test. A clean local CNG/Gradle rebuild with
-  the final Expo 57.0.10 and React Native 0.86.2 patch set also passed real
-  Driver login and encrypted session/event restoration. iOS remains pending
+  Expo 57.0.14 and React Native 0.86.2 also passed real Driver login and
+  encrypted session/event restoration. The 17 August 2026 Driver closeout
+  reconfirmed restoration after app reinstall/restart. iOS remains pending
   Apple provisioning.
 
 ## Next phase
 
-Implement the Driver experience next: shift controls, operational status and
-transfer lifecycle. Location, background tracking and maps remain separate
-later phases.
+Driver operations are documented in `MOBILE_DRIVER_OPERATIONS.md`. The next
+product phase is the Client mobile experience, followed by the simplified
+Coordinator tree and physical-device hardening.

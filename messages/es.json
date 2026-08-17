@@ -758,6 +758,12 @@
     "providerMissing": "Proveedor de mapa no configurado",
     "providerMissingBody": "El proveedor de mapas no está configurado.",
     "lastLocation": "Última ubicación",
+    "locationFreshness": "Señal de ubicación",
+    "locationFreshnessValues": {
+      "fresh": "Reciente",
+      "offline": "Sin conexión",
+      "stale": "Desactualizada"
+    },
     "lastUpdate": "Última actualización",
     "nextDestination": "Próximo destino",
     "currentTransfer": "Transfer actual",
@@ -1104,7 +1110,9 @@
     "auth": {
       "fields": {
         "email": "Email",
-        "password": "Contraseña"
+        "password": "Contraseña",
+        "newPassword": "Nueva contraseña",
+        "confirmPassword": "Confirmar contraseña"
       },
       "actions": {
         "signIn": "Iniciar sesión",
@@ -1115,7 +1123,9 @@
         "hidePassword": "Ocultar contraseña",
         "sendRecovery": "Enviar instrucciones de recuperación",
         "sendingRecovery": "Enviando…",
-        "backToLogin": "Volver a iniciar sesión"
+        "backToLogin": "Volver a iniciar sesión",
+        "updatePassword": "Actualizar contraseña",
+        "updatingPassword": "Actualizando…"
       },
       "login": {
         "title": "Bienvenido de nuevo",
@@ -1125,8 +1135,12 @@
         "title": "Recuperar acceso",
         "description": "Introduce tu email para solicitar instrucciones seguras de recuperación.",
         "genericSuccess": "Si existe una cuenta asociada a este email, recibirás instrucciones para recuperar el acceso.",
-        "linkReady": "El enlace de recuperación es válido. El cambio de contraseña se completará en la siguiente fase segura de recuperación.",
-        "linkInvalid": "Este enlace de recuperación no es válido o ha caducado. Solicita uno nuevo."
+        "linkReady": "El enlace de recuperación es válido. Elige una nueva contraseña.",
+        "linkInvalid": "Este enlace de recuperación no es válido o ha caducado. Solicita uno nuevo.",
+        "passwordInvalid": "Usa una contraseña válida y comprueba que ambos valores coincidan.",
+        "processing": "Validando el enlace de recuperación…",
+        "resetDescription": "Elige una nueva contraseña para tu cuenta de Veyro.",
+        "resetTitle": "Establecer nueva contraseña"
       },
       "validation": {
         "email": "Introduce un email válido.",
@@ -1142,6 +1156,7 @@
       }
     },
     "common": {
+      "cancel": "Cancelar",
       "refresh": "Actualizar",
       "retry": "Reintentar"
     },
@@ -1197,6 +1212,153 @@
       "upgradeRequired": {
         "title": "Actualización necesaria",
         "description": "Instala una versión compatible de Veyro para continuar."
+      }
+    },
+    "driver": {
+      "actions": {
+        "complete": "Completar transfer",
+        "confirm": "Confirmar transfer",
+        "mark_arrived": "He llegado",
+        "passenger_on_board": "Pasajero a bordo",
+        "start_route_to_pickup": "Iniciar ruta a recogida"
+      },
+      "activeIncident": "Incidencia activa",
+      "activeTransfers": "Transfers activos",
+      "currentDuration": "Duración actual: {duration}",
+      "completeTransferConfirmation": "Esto marcará el servicio como completado y no se puede deshacer desde la app del driver.",
+      "completeTransferTitle": "¿Completar este transfer?",
+      "currentService": "Servicio actual",
+      "details": "Detalles",
+      "destinationAddress": "Destino: {address}",
+      "destinationInstructions": "Indicaciones de destino: {instructions}",
+      "enableNotifications": "Activar notificaciones del driver",
+      "endShift": "Terminar turno",
+      "endShiftFailed": "No se pudo terminar el turno. Completa primero cualquier transfer activo.",
+      "event": "Evento: {name}",
+      "fitRoute": "Ajustar ruta",
+      "recenter": "Recentrar",
+      "flightInformation": "Información de vuelo",
+      "flightSummary": "Vuelo: {flight}",
+      "hasInstructions": "Tiene indicaciones",
+      "homeTab": "Inicio",
+      "homeTitle": "Operación del driver",
+      "incidentDescription": "Descripción",
+      "incidentDescriptionValidation": "Describe la incidencia usando entre 8 y 1.000 caracteres.",
+      "incidentDetail": "Detalle de incidencia",
+      "incidentFailed": "No se pudo enviar la incidencia.",
+      "incidentType": "Tipo: {type}",
+      "incidentTypeLabel": "Tipo de incidencia",
+      "incidentTypeRequired": "Selecciona un tipo de incidencia.",
+      "incidentTypes": {
+        "delay": "Retraso",
+        "medical": "Médica",
+        "other": "Otra",
+        "passenger_issue": "Problema con pasajero",
+        "route_issue": "Problema de ruta",
+        "vehicle_issue": "Problema del vehículo"
+      },
+      "incidentUnavailable": "Esta incidencia no está disponible.",
+      "incidentValidation": "Elige un tipo válido y añade al menos 8 caracteres.",
+      "incidents": "Incidencias",
+      "incidentsTab": "Incidencias",
+      "loadFailed": "No se pudieron cargar los datos del driver.",
+      "loading": "Cargando operación del driver…",
+      "locationValue": "Ubicación: {status}",
+      "newIncident": "Nueva incidencia",
+      "nextService": "Próximo servicio",
+      "nextAction": "Próxima acción: {action}",
+      "notAvailable": "No disponible",
+      "noActiveTransfers": "No hay transfers activos.",
+      "noCurrentService": "No hay servicio actual.",
+      "noIncidents": "No hay incidencias.",
+      "noNextService": "No hay próximo servicio.",
+      "noNotes": "No hay notas del servicio.",
+      "noVehicle": "Sin vehículo asignado",
+      "notes": "Notas: {notes}",
+      "notificationStatus": "Notificaciones: {status}",
+      "notificationStatuses": {
+        "denied": "Permiso denegado",
+        "failed": "No se pudieron registrar",
+        "registered": "Activadas",
+        "unavailable": "No disponibles en este dispositivo"
+      },
+      "offShift": "Fuera de turno",
+      "openIncident": "Abrir incidencia",
+      "openMap": "Abrir mapa del servicio",
+      "openNavigation": "Abrir navegación",
+      "openService": "Abrir servicio",
+      "openSettings": "Abrir ajustes de ubicación",
+      "operation": "Estado operativo",
+      "passenger": "Pasajero: {name}",
+      "passengersLuggage": "{passengers} pasajeros · {luggage} equipajes",
+      "pickupAddress": "Recogida: {address}",
+      "pickupInstructions": "Indicaciones de recogida: {instructions}",
+      "profile": "Perfil",
+      "profileTab": "Perfil",
+      "recentHistory": "Historial reciente",
+      "reportIncident": "Reportar incidencia",
+      "routeEta": "ETA: {minutes} min",
+      "routeUnavailable": "La ruta por carretera no está disponible temporalmente.",
+      "sendIncident": "Enviar incidencia",
+      "selectIncidentType": "Selecciona el tipo de incidencia",
+      "selectIncidentTypeHint": "Abre la lista de tipos de incidencia disponibles",
+      "serviceDetail": "Detalle del servicio",
+      "serviceMap": "Mapa del servicio",
+      "serviceNotes": "Notas del servicio",
+      "shift": "Turno",
+      "shiftActive": "Turno activo",
+      "shiftSince": "Activo desde {time}",
+      "startShift": "Iniciar turno",
+      "startShiftTitle": "Iniciar tu turno",
+      "startShiftExplanation": "Veyro solicitará acceso a tu ubicación para mantener informada a coordinación mientras el turno esté activo, también cuando la app esté en segundo plano.",
+      "startShiftConfirm": "Continuar",
+      "startShiftFailed": "No se pudo iniciar el turno.",
+      "statusValue": "Estado: {status}",
+      "trackingValue": "Tracking: {status}",
+      "trackingNotificationBody": "Veyro está usando tu ubicación durante tu turno.",
+      "trackingNotificationTitle": "Seguimiento de Veyro activo",
+      "notificationChannel": "Operaciones del driver",
+      "transferUnavailable": "Este transfer no está disponible o no está asignado a ti.",
+      "transfers": "Transfers",
+      "transfersTab": "Transfers",
+      "transitionFailed": "La acción no fue aceptada. Actualiza el transfer e inténtalo de nuevo.",
+      "vehicleValue": "Vehículo: {vehicle}",
+      "activityValue": "Actividad: {activity}",
+      "connectivityValue": "Conectividad: {status}",
+      "driverMarker": "Tu ubicación",
+      "loadMore": "Cargar más",
+      "navigationUnavailable": "No hay ninguna app de navegación compatible disponible.",
+      "navigationTitle": "Abrir navegación con",
+      "navigationApps": {
+        "apple": "Apple Maps",
+        "google": "Google Maps",
+        "waze": "Waze"
+      }
+    },
+    "push": {
+      "transfer_assigned": {
+        "title": "Nuevo transfer",
+        "body": "Abre Veyro para revisar tu asignación."
+      },
+      "transfer_cancelled": {
+        "title": "Transfer cancelado",
+        "body": "Abre Veyro para consultar el estado operativo."
+      },
+      "transfer_notes_updated": {
+        "title": "Indicaciones actualizadas",
+        "body": "Abre el transfer para revisar las nuevas indicaciones."
+      },
+      "transfer_updated": {
+        "title": "Transfer actualizado",
+        "body": "Abre Veyro para revisar el cambio."
+      },
+      "vehicle_changed": {
+        "title": "Vehículo actualizado",
+        "body": "Tu vehículo asignado ha cambiado."
+      },
+      "pickup_time_changed": {
+        "title": "Hora de recogida actualizada",
+        "body": "Abre Veyro para revisar la nueva hora."
       }
     }
   }

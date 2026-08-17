@@ -260,6 +260,20 @@ export const driverLocationSchema = z
   })
   .strict();
 
+export const mobileDriverLocationSchema = z
+  .object({
+    accuracyMeters: z.number().min(0).max(100000).nullish(),
+    headingDegrees: z.number().min(0).max(360).nullish(),
+    installationId: z.string().uuid(),
+    latitude: z.number().min(-90).max(90),
+    longitude: z.number().min(-180).max(180),
+    recordedAt: z.string().datetime({ offset: true }),
+    sequence: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
+    source: z.enum(["foreground", "background"]),
+    speedMetersPerSecond: z.number().min(0).max(200).nullish()
+  })
+  .strict();
+
 export const transferPrioritySchema = z.enum([
   "normal",
   "high",
@@ -387,6 +401,37 @@ export const incidentTypeSchema = z.enum([
   "other"
 ]);
 
+export const mobileDriverTransitionSchema = z
+  .object({
+    expectedStatus: z.enum([
+      "assigned",
+      "confirmed",
+      "driver_en_route",
+      "driver_arrived",
+      "passenger_on_board",
+      "in_progress"
+    ]),
+    idempotencyKey: z.string().uuid(),
+    nextStatus: z.enum([
+      "confirmed",
+      "driver_en_route",
+      "driver_arrived",
+      "passenger_on_board",
+      "completed"
+    ]),
+    transferId: z.string().uuid()
+  })
+  .strict();
+
+export const mobileDriverIncidentSchema = z
+  .object({
+    clientMutationId: z.string().uuid(),
+    description: z.string().trim().min(8).max(1000),
+    transferId: z.string().uuid().nullish(),
+    type: incidentTypeSchema
+  })
+  .strict();
+
 export const createIncidentSchema = z
   .object({
     description: z
@@ -418,3 +463,12 @@ export type CreateVehicleInput = z.infer<typeof createVehicleSchema>;
 export type AddDriverInput = z.infer<typeof addDriverSchema>;
 export type CreateTransferInput = z.infer<typeof createTransferSchema>;
 export type CreateIncidentInput = z.infer<typeof createIncidentSchema>;
+export type MobileDriverLocationInput = z.infer<
+  typeof mobileDriverLocationSchema
+>;
+export type MobileDriverTransitionInput = z.infer<
+  typeof mobileDriverTransitionSchema
+>;
+export type MobileDriverIncidentInput = z.infer<
+  typeof mobileDriverIncidentSchema
+>;
