@@ -1,5 +1,13 @@
 import { router, type Href } from "expo-router";
-import { AppButton, AppCard, AppText, Screen } from "@mobile/components";
+import {
+  AppButton,
+  AppCard,
+  AppHeader,
+  AppText,
+  ErrorState,
+  LoadingState,
+  Screen
+} from "@mobile/components";
 import { useActiveEvent } from "@mobile/features/event-context";
 import { useMobileI18n } from "@mobile/features/i18n";
 import { useCoordinatorOverview } from "./coordinator.queries";
@@ -8,16 +16,20 @@ export function CoordinatorOverviewScreen() {
   const { text } = useMobileI18n();
   const event = useActiveEvent();
   const overview = useCoordinatorOverview();
+  if (overview.isLoading)
+    return (
+      <Screen>
+        <LoadingState label={text("coordinator.loading")} />
+      </Screen>
+    );
   if (!overview.data)
     return (
       <Screen>
-        <AppText>
-          {text(
-            overview.isLoading
-              ? "coordinator.loading"
-              : "coordinator.loadFailed"
-          )}
-        </AppText>
+        <ErrorState
+          message={text("coordinator.loadFailed")}
+          onRetry={() => void overview.refetch()}
+          retryLabel={text("common.retry")}
+        />
       </Screen>
     );
   const cards = [
@@ -41,8 +53,10 @@ export function CoordinatorOverviewScreen() {
   ] as const;
   return (
     <Screen testID="coordinator-overview-screen">
-      <AppText variant="title">{text("coordinator.overview")}</AppText>
-      <AppText tone="muted">{event.membership?.eventName}</AppText>
+      <AppHeader
+        subtitle={event.membership?.eventName}
+        title={text("coordinator.overview")}
+      />
       {cards.map(([key, count, path]) => (
         <AppCard key={key}>
           <AppText>{text(`coordinator.${key}`)}</AppText>

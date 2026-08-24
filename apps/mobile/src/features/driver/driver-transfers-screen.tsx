@@ -1,5 +1,15 @@
 import { router } from "expo-router";
-import { AppButton, AppCard, AppText, Screen } from "@mobile/components";
+import {
+  AppButton,
+  AppCard,
+  AppHeader,
+  AppText,
+  EmptyState,
+  ErrorState,
+  LoadingState,
+  Screen,
+  StatusBadge
+} from "@mobile/components";
 import { useMobileI18n } from "@mobile/features/i18n";
 import { useDriverTransfers } from "./driver.queries";
 
@@ -11,7 +21,17 @@ export function DriverTransfersScreen() {
   const historyItems = history.data?.pages.flatMap((page) => page.items) ?? [];
   return (
     <Screen testID="driver-transfers-screen">
-      <AppText variant="title">{text("driver.transfers")}</AppText>
+      <AppHeader title={text("driver.transfers")} />
+      {active.isLoading ? (
+        <LoadingState label={text("driver.loading")} />
+      ) : null}
+      {active.isError ? (
+        <ErrorState
+          message={text("driver.loadFailed")}
+          onRetry={() => void active.refetch()}
+          retryLabel={text("common.retry")}
+        />
+      ) : null}
       <AppText>{text("driver.activeTransfers")}</AppText>
       {activeItems.map((transfer) => (
         <AppCard key={transfer.id}>
@@ -19,10 +39,9 @@ export function DriverTransfersScreen() {
             {transfer.origin.name + " → " + transfer.destination.name}
           </AppText>
           <AppText tone="muted">
-            {new Date(transfer.requestedPickupAt).toLocaleString() +
-              " · " +
-              transfer.status}
+            {new Date(transfer.requestedPickupAt).toLocaleString()}
           </AppText>
+          <StatusBadge label={text(`statuses.transfer.${transfer.status}`)} />
           {transfer.notes ? (
             <AppText tone="muted">{text("driver.hasInstructions")}</AppText>
           ) : null}
@@ -38,7 +57,7 @@ export function DriverTransfersScreen() {
         </AppCard>
       ))}
       {!active.isLoading && !activeItems.length ? (
-        <AppText tone="muted">{text("driver.noActiveTransfers")}</AppText>
+        <EmptyState message={text("driver.noActiveTransfers")} />
       ) : null}
       <AppText>{text("driver.recentHistory")}</AppText>
       {historyItems.map((transfer) => (
@@ -47,10 +66,9 @@ export function DriverTransfersScreen() {
             {transfer.origin.name + " → " + transfer.destination.name}
           </AppText>
           <AppText tone="muted">
-            {new Date(transfer.requestedPickupAt).toLocaleString() +
-              " · " +
-              transfer.status}
+            {new Date(transfer.requestedPickupAt).toLocaleString()}
           </AppText>
+          <StatusBadge label={text(`statuses.transfer.${transfer.status}`)} />
           <AppButton
             label={text("driver.details")}
             onPress={() =>

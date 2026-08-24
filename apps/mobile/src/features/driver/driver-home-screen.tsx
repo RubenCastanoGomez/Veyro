@@ -3,7 +3,16 @@ import { useEffect, useState } from "react";
 import { Alert } from "react-native";
 
 import { getDriverLocationFreshness } from "@veyro/domain";
-import { AppButton, AppCard, AppText, Screen } from "@mobile/components";
+import {
+  AppButton,
+  AppCard,
+  AppHeader,
+  AppText,
+  ErrorState,
+  LoadingState,
+  Screen,
+  StatusBadge
+} from "@mobile/components";
 import { useActiveEvent } from "@mobile/features/event-context";
 import { useMobileI18n } from "@mobile/features/i18n";
 import { useDriverTracking } from "@mobile/features/location";
@@ -85,19 +94,34 @@ export function DriverHomeScreen() {
     await tracking.stop();
   }
 
+  function requestEnd() {
+    Alert.alert(
+      text("driver.endShiftTitle"),
+      text("driver.endShiftExplanation"),
+      [
+        { style: "cancel", text: text("common.cancel") },
+        {
+          onPress: () => void end(),
+          style: "destructive",
+          text: text("driver.endShiftConfirm")
+        }
+      ]
+    );
+  }
+
   if (home.isLoading)
     return (
       <Screen>
-        <AppText>{text("driver.loading")}</AppText>
+        <LoadingState label={text("driver.loading")} />
       </Screen>
     );
   if (home.isError || !data)
     return (
       <Screen>
-        <AppText tone="danger">{text("driver.loadFailed")}</AppText>
-        <AppButton
-          label={text("common.retry")}
-          onPress={() => void home.refetch()}
+        <ErrorState
+          message={text("driver.loadFailed")}
+          onRetry={() => void home.refetch()}
+          retryLabel={text("common.retry")}
         />
       </Screen>
     );
@@ -109,18 +133,19 @@ export function DriverHomeScreen() {
 
   return (
     <Screen testID="driver-home-screen">
-      <AppText variant="title">{text("driver.homeTitle")}</AppText>
-      <AppText tone="muted">
-        {text("driver.event", {
+      <AppHeader
+        subtitle={text("driver.event", {
           name: event.membership?.eventName ?? text("driver.notAvailable")
         })}
-      </AppText>
+        title={text("driver.homeTitle")}
+      />
 
       <AppCard>
         <AppText>{text("driver.shift")}</AppText>
-        <AppText>
-          {text(data.shift ? "driver.shiftActive" : "driver.offShift")}
-        </AppText>
+        <StatusBadge
+          label={text(data.shift ? "driver.shiftActive" : "driver.offShift")}
+          tone={data.shift ? "positive" : "neutral"}
+        />
         {data.shift ? (
           <>
             <AppText tone="muted">
@@ -136,8 +161,8 @@ export function DriverHomeScreen() {
             <AppButton
               disabled={endShift.isPending}
               label={text("driver.endShift")}
-              onPress={() => void end()}
-              variant="primary"
+              onPress={requestEnd}
+              variant="danger"
             />
           </>
         ) : (
@@ -162,19 +187,29 @@ export function DriverHomeScreen() {
       <AppCard>
         <AppText>{text("driver.operation")}</AppText>
         <AppText tone="muted">
-          {text("driver.statusValue", { status: data.driverStatus })}
+          {text("driver.statusValue", {
+            status: text(`statuses.driver.${data.driverStatus}`)
+          })}
         </AppText>
         <AppText tone="muted">
-          {text("driver.activityValue", { activity: data.activity })}
+          {text("driver.activityValue", {
+            activity: text(`statuses.activity.${data.activity}`)
+          })}
         </AppText>
         <AppText tone="muted">
-          {text("driver.connectivityValue", { status: network.status })}
+          {text("driver.connectivityValue", {
+            status: text(`statuses.network.${network.status}`)
+          })}
         </AppText>
         <AppText tone="muted">
-          {text("driver.trackingValue", { status: tracking.status })}
+          {text("driver.trackingValue", {
+            status: text(`statuses.tracking.${tracking.status}`)
+          })}
         </AppText>
         <AppText tone="muted">
-          {text("driver.locationValue", { status: freshness })}
+          {text("driver.locationValue", {
+            status: text(`statuses.freshness.${freshness}`)
+          })}
         </AppText>
         <AppText tone="muted">
           {data.vehicle
@@ -218,7 +253,7 @@ export function DriverHomeScreen() {
             </AppText>
             <AppText tone="muted">
               {text("driver.statusValue", {
-                status: data.currentTransfer.status
+                status: text(`statuses.transfer.${data.currentTransfer.status}`)
               })}
             </AppText>
             {data.currentTransfer.isFlightRelated ? (

@@ -41,6 +41,7 @@ import {
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import type { ActionResult } from "./types";
 import { assignTransferAutomatically } from "./automatic-assignment";
+import { updateIncidentStatusForCoordinator } from "./incident-resolution";
 import { requiresTransferCapacityReview } from "./capacity";
 import { markDriverArrivedAtPickupAction } from "./driver-arrival";
 import { canClientEditTransferNotes } from "./transfer-notes";
@@ -1266,31 +1267,6 @@ export async function createIncidentAction(
   };
 }
 
-function getDriverStatusAfterIncident(
-  transferStatus: string | null | undefined
-) {
-  if (transferStatus === "driver_en_route") {
-    return "en_route_to_pickup";
-  }
-
-  if (transferStatus === "driver_arrived") {
-    return "waiting";
-  }
-
-  if (
-    transferStatus === "passenger_on_board" ||
-    transferStatus === "in_progress"
-  ) {
-    return "transporting";
-  }
-
-  if (transferStatus === "assigned" || transferStatus === "confirmed") {
-    return "reserved";
-  }
-
-  return "available";
-}
-
 export async function updateIncidentStatusAction(
   input: unknown
 ): Promise<ActionResult> {
@@ -1324,84 +1300,27 @@ export async function updateIncidentStatusAction(
     };
   }
 
-  const { data: incident } = await supabase
-    .from("incidents")
-    .select("id, driver_id, event_id, transfer_id")
-    .eq("id", parsed.data.incidentId)
-    .eq("event_id", parsed.data.eventId)
-    .maybeSingle();
+  if (parsed.data.status === "open") {
+    return { message: t("actions.reviewIncident"), status: "error" };
+  }
+
+  const incident = await updateIncidentStatusForCoordinator({
+    client: supabase,
+    eventId: parsed.data.eventId,
+    incidentId: parsed.data.incidentId,
+    status: parsed.data.status,
+    userId
+  });
 
   if (!incident) {
-    return {
-      message: t("actions.incidentNotFound"),
-      status: "error"
-    };
-  }
-
-  const isClosed = ["resolved", "dismissed"].includes(parsed.data.status);
-  const { error } = await supabase
-    .from("incidents")
-    .update({
-      resolved_at: isClosed ? new Date().toISOString() : null,
-      resolved_by: isClosed ? userId : null,
-      status: parsed.data.status
-    })
-    .eq("id", incident.id)
-    .eq("event_id", parsed.data.eventId);
-
-  if (error) {
-    return {
-      message: parseError(error, t),
-      status: "error"
-    };
-  }
-
-  if (isClosed && incident.driver_id) {
-    const { data: activeTransfer } = await supabase
-      .from("transfers")
-      .select("status")
-      .eq("event_id", parsed.data.eventId)
-      .eq("assigned_driver_id", incident.driver_id)
-      .in("status", [
-        "assigned",
-        "confirmed",
-        "driver_en_route",
-        "driver_arrived",
-        "passenger_on_board",
-        "in_progress"
-      ])
-      .order("requested_pickup_at", { ascending: true })
-      .limit(1)
-      .maybeSingle();
-
-    await supabase
-      .from("drivers")
-      .update({
-        active_incident_id: null,
-        status: getDriverStatusAfterIncident(activeTransfer?.status)
-      })
-      .eq("id", incident.driver_id)
-      .eq("event_id", parsed.data.eventId)
-      .eq("active_incident_id", incident.id);
-  }
-
-  if (incident.transfer_id) {
-    await supabase.from("transfer_events").insert({
-      actor_user_id: userId,
-      event_type: "coordinator_intervention",
-      metadata: {
-        incident_id: incident.id,
-        status: parsed.data.status
-      },
-      transfer_id: incident.transfer_id
-    });
+    return { message: t("actions.incidentNotFound"), status: "error" };
   }
 
   await revalidateCoordinator();
   revalidatePath("/driver/dashboard");
-  if (incident.transfer_id) {
-    revalidatePath(`/coordinator/transfers/${incident.transfer_id}`);
-    revalidatePath(`/client/transfers/${incident.transfer_id}`);
+  if (incident.transferId) {
+    revalidatePath(`/coordinator/transfers/${incident.transferId}`);
+    revalidatePath(`/client/transfers/${incident.transferId}`);
   }
 
   return {

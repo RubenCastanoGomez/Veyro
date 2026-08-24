@@ -32,6 +32,7 @@ export const lightTheme = {
     primaryText: "#FFFFFF",
     accent: "#0F8F83",
     danger: "#B42318",
+    warning: "#B54708",
     focus: "#4F7DFF"
   },
   radius,
@@ -51,6 +52,7 @@ export const darkTheme = {
     primaryText: "#071316",
     accent: "#43C7B9",
     danger: "#FF8B83",
+    warning: "#FEC84B",
     focus: "#9DBDFF"
   },
   radius,

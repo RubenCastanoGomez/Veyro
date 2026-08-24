@@ -67,6 +67,7 @@ export default function CoordinatorLayout() {
           <Tabs.Screen name="transfers/[id]" options={{ href: null }} />
           <Tabs.Screen name="incidents/[id]" options={{ href: null }} />
           <Tabs.Screen name="more/drivers" options={{ href: null }} />
+          <Tabs.Screen name="more/drivers/[id]" options={{ href: null }} />
         </Tabs>
       </CoordinatorRealtimeProvider>
     </RoleGuard>

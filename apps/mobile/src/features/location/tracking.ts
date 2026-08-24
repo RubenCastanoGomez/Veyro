@@ -1,6 +1,5 @@
 import { Linking, Platform } from "react-native";
 import * as Location from "expo-location";
-import * as TaskManager from "expo-task-manager";
 
 import type { TransferStatus } from "@veyro/domain";
 
@@ -18,7 +17,7 @@ export async function getDriverTrackingStatus() {
   const [foreground, background, running] = await Promise.all([
     Location.getForegroundPermissionsAsync(),
     Location.getBackgroundPermissionsAsync(),
-    TaskManager.isTaskRegisteredAsync(DRIVER_LOCATION_TASK)
+    Location.hasStartedLocationUpdatesAsync(DRIVER_LOCATION_TASK)
   ]);
   return {
     background: background.status,
@@ -76,7 +75,7 @@ export async function startDriverTracking(
         : 0
   });
 
-  if (await TaskManager.isTaskRegisteredAsync(DRIVER_LOCATION_TASK)) {
+  if (await Location.hasStartedLocationUpdatesAsync(DRIVER_LOCATION_TASK)) {
     await Location.stopLocationUpdatesAsync(DRIVER_LOCATION_TASK);
   }
   const profile = trackingProfiles[getTrackingMode(transferStatus, foreground)];
@@ -114,7 +113,7 @@ export async function startDriverTracking(
 }
 
 export async function stopDriverTracking() {
-  if (await TaskManager.isTaskRegisteredAsync(DRIVER_LOCATION_TASK)) {
+  if (await Location.hasStartedLocationUpdatesAsync(DRIVER_LOCATION_TASK)) {
     await Location.stopLocationUpdatesAsync(DRIVER_LOCATION_TASK);
   }
   await Promise.all([trackingStateStore.clear(), pendingLocationStore.clear()]);

@@ -7,49 +7,86 @@ import { createTransferSchema } from "@veyro/validation";
 import {
   AppButton,
   AppCard,
+  AppHeader,
   AppInput,
+  AppSelect,
+  AppStepper,
   AppText,
+  EmptyState,
+  ErrorState,
+  LoadingState,
   Screen
 } from "@mobile/components";
 import { useActiveEvent } from "@mobile/features/event-context";
 import { useMobileI18n } from "@mobile/features/i18n";
+import { useNetwork } from "@mobile/features/network";
 
 import { useClientLocations, useCreateClientTransfer } from "./client.queries";
+import {
+  composeLocalDateTime,
+  useClientTransferDraft
+} from "./client-request-draft";
 
 export function ClientRequestScreen() {
   const event = useActiveEvent();
   const { text } = useMobileI18n();
+  const network = useNetwork();
+  const eventId = event.membership?.eventId ?? "";
   const locations = useClientLocations();
   const createTransfer = useCreateClientTransfer();
-  const [originId, setOriginId] = useState("");
-  const [destinationId, setDestinationId] = useState("");
-  const [passengerReference, setPassengerReference] = useState("");
-  const [passengerCount, setPassengerCount] = useState("1");
-  const [luggageCount, setLuggageCount] = useState("0");
-  const [requestedPickupAt, setRequestedPickupAt] = useState("");
-  const [notes, setNotes] = useState("");
-  const [flightNumber, setFlightNumber] = useState("");
-  const [isFlightRelated, setFlightRelated] = useState(false);
+  const { clear, draft, setDraft } = useClientTransferDraft(eventId);
+  const [locationSearch, setLocationSearch] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const availableDestinations = useMemo(
-    () => (locations.data ?? []).filter((location) => location.id !== originId),
-    [locations.data, originId]
-  );
+  const locationOptions = useMemo(() => {
+    const query = locationSearch.trim().toLocaleLowerCase();
+    return (locations.data ?? [])
+      .filter(
+        (location) =>
+          !query ||
+          location.name.toLocaleLowerCase().includes(query) ||
+          location.address.toLocaleLowerCase().includes(query)
+      )
+      .map((location) => ({
+        label: `${location.name} · ${location.address}`,
+        value: location.id
+      }));
+  }, [locationSearch, locations.data]);
+
+  function update<Key extends keyof typeof draft>(
+    key: Key,
+    value: (typeof draft)[Key]
+  ) {
+    setDraft((current) => ({ ...current, [key]: value }));
+  }
 
   async function submit() {
-    if (!event.membership) return;
+    if (!event.membership || network.status !== "online") {
+      setError(text("client.requestRequiresConnection"));
+      return;
+    }
+    const requestedPickupAt =
+      draft.pickupMode === "now"
+        ? null
+        : composeLocalDateTime(draft.pickupDate, draft.pickupTime);
+    const flightScheduledArrival = draft.isFlightRelated
+      ? composeLocalDateTime(draft.flightDate, draft.flightTime)
+      : null;
     const request: ClientCreateTransferRequest = {
-      destinationLocationId: destinationId,
+      airline: draft.airline || null,
+      destinationLocationId: draft.destinationId,
       eventId: event.membership.eventId,
-      fitsStandardVehicle: "yes",
-      flightNumber: flightNumber || null,
-      isFlightRelated,
-      luggageCount: Number(luggageCount),
-      notes: notes || null,
-      originLocationId: originId,
-      passengerCount: Number(passengerCount),
-      passengerReference,
-      pickupMode: "scheduled",
+      fitsStandardVehicle: draft.fitsStandardVehicle,
+      flightNumber: draft.flightNumber || null,
+      flightOrigin: draft.flightOrigin || null,
+      flightScheduledArrival,
+      flightTerminal: draft.flightTerminal || null,
+      isFlightRelated: draft.isFlightRelated,
+      luggageCount: draft.luggageCount,
+      notes: draft.notes || null,
+      originLocationId: draft.originId,
+      passengerCount: draft.passengerCount,
+      passengerReference: draft.passengerReference,
+      pickupMode: draft.pickupMode,
       priority: "normal",
       requestedPickupAt
     };
@@ -61,6 +98,7 @@ export function ClientRequestScreen() {
     setError(null);
     try {
       const result = await createTransfer.mutateAsync(request);
+      await clear();
       router.replace({
         pathname: "/(client)/transfers/[id]",
         params: { id: result.transferId }
@@ -72,81 +110,208 @@ export function ClientRequestScreen() {
 
   return (
     <Screen testID="client-request-screen">
-      <AppText variant="title">{text("client.requestTransfer")}</AppText>
-      <AppText>{text("client.pickup")}</AppText>
-      {(locations.data ?? []).map((location) => (
-        <AppButton
-          key={`origin-${location.id}`}
-          label={`${originId === location.id ? "✓ " : ""}${location.name}`}
-          onPress={() => {
-            setOriginId(location.id);
-            if (destinationId === location.id) setDestinationId("");
-          }}
+      <AppHeader
+        subtitle={text("client.requestSubtitle")}
+        title={text("client.requestTransfer")}
+      />
+      {locations.isLoading ? (
+        <LoadingState label={text("client.loadingLocations")} />
+      ) : locations.isError ? (
+        <ErrorState
+          message={text("client.locationsFailed")}
+          onRetry={() => void locations.refetch()}
+          retryLabel={text("common.retry")}
         />
-      ))}
-      <AppText>{text("client.destination")}</AppText>
-      {availableDestinations.map((location) => (
-        <AppButton
-          key={`destination-${location.id}`}
-          label={`${destinationId === location.id ? "✓ " : ""}${location.name}`}
-          onPress={() => setDestinationId(location.id)}
-        />
-      ))}
-      <AppInput
-        label={text("client.passengerReference")}
-        onChangeText={setPassengerReference}
-        value={passengerReference}
-      />
-      <AppInput
-        keyboardType="number-pad"
-        label={text("client.passengerCount")}
-        onChangeText={setPassengerCount}
-        value={passengerCount}
-      />
-      <AppInput
-        keyboardType="number-pad"
-        label={text("client.luggageCount")}
-        onChangeText={setLuggageCount}
-        value={luggageCount}
-      />
-      <AppInput
-        autoCapitalize="none"
-        label={text("client.pickupTime")}
-        onChangeText={setRequestedPickupAt}
-        placeholder="2026-08-24T18:30:00+02:00"
-        value={requestedPickupAt}
-      />
-      <AppButton
-        label={text(
-          isFlightRelated ? "client.removeFlight" : "client.addFlight"
-        )}
-        onPress={() => setFlightRelated((value) => !value)}
-      />
-      {isFlightRelated ? (
-        <AppInput
-          label={text("client.flightNumber")}
-          onChangeText={setFlightNumber}
-          value={flightNumber}
-        />
+      ) : !locations.data?.length ? (
+        <EmptyState message={text("client.noLocations")} />
+      ) : (
+        <>
+          <AppCard>
+            <AppInput
+              autoCapitalize="words"
+              label={text("client.searchLocations")}
+              onChangeText={setLocationSearch}
+              value={locationSearch}
+            />
+            <AppSelect
+              label={text("client.pickup")}
+              onValueChange={(value) => {
+                update("originId", value);
+                if (draft.destinationId === value) update("destinationId", "");
+              }}
+              options={locationOptions.filter(
+                (option) => option.value !== draft.destinationId
+              )}
+              placeholder={text("client.selectPickup")}
+              value={draft.originId}
+            />
+            <AppSelect
+              label={text("client.destination")}
+              onValueChange={(value) => update("destinationId", value)}
+              options={locationOptions.filter(
+                (option) => option.value !== draft.originId
+              )}
+              placeholder={text("client.selectDestination")}
+              value={draft.destinationId}
+            />
+          </AppCard>
+
+          <AppCard>
+            <AppInput
+              autoCapitalize="words"
+              label={text("client.passengerReference")}
+              onChangeText={(value) => update("passengerReference", value)}
+              returnKeyType="next"
+              value={draft.passengerReference}
+            />
+            <AppStepper
+              label={text("client.passengerCount")}
+              max={99}
+              min={1}
+              onChange={(value) => update("passengerCount", value)}
+              value={draft.passengerCount}
+            />
+            <AppStepper
+              label={text("client.luggageCount")}
+              max={20}
+              onChange={(value) => update("luggageCount", value)}
+              value={draft.luggageCount}
+            />
+            <AppSelect
+              label={text("client.vehicleFit")}
+              onValueChange={(value) => update("fitsStandardVehicle", value)}
+              options={(["yes", "unsure", "no"] as const).map((value) => ({
+                label: text(`client.vehicleFits.${value}`),
+                value
+              }))}
+              placeholder={text("client.vehicleFit")}
+              value={draft.fitsStandardVehicle}
+            />
+          </AppCard>
+
+          <AppCard>
+            <AppSelect
+              label={text("client.pickupTiming")}
+              onValueChange={(value) => update("pickupMode", value)}
+              options={(["now", "scheduled"] as const).map((value) => ({
+                label: text(`client.pickupModes.${value}`),
+                value
+              }))}
+              placeholder={text("client.pickupTiming")}
+              value={draft.pickupMode}
+            />
+            {draft.pickupMode === "scheduled" ? (
+              <>
+                <AppInput
+                  autoCapitalize="none"
+                  label={text("client.pickupDate")}
+                  onChangeText={(value) => update("pickupDate", value)}
+                  placeholder="2026-08-24"
+                  value={draft.pickupDate}
+                />
+                <AppInput
+                  autoCapitalize="none"
+                  keyboardType="numbers-and-punctuation"
+                  label={text("client.pickupTime")}
+                  onChangeText={(value) => update("pickupTime", value)}
+                  placeholder="18:30"
+                  value={draft.pickupTime}
+                />
+              </>
+            ) : null}
+          </AppCard>
+
+          <AppCard>
+            <AppButton
+              label={text(
+                draft.isFlightRelated
+                  ? "client.removeFlight"
+                  : "client.addFlight"
+              )}
+              onPress={() => update("isFlightRelated", !draft.isFlightRelated)}
+            />
+            {draft.isFlightRelated ? (
+              <>
+                <AppInput
+                  autoCapitalize="characters"
+                  label={text("client.flightNumber")}
+                  onChangeText={(value) => update("flightNumber", value)}
+                  value={draft.flightNumber}
+                />
+                <AppInput
+                  label={text("client.airline")}
+                  onChangeText={(value) => update("airline", value)}
+                  value={draft.airline}
+                />
+                <AppInput
+                  label={text("client.flightOrigin")}
+                  onChangeText={(value) => update("flightOrigin", value)}
+                  value={draft.flightOrigin}
+                />
+                <AppInput
+                  label={text("client.flightTerminal")}
+                  onChangeText={(value) => update("flightTerminal", value)}
+                  value={draft.flightTerminal}
+                />
+                <AppInput
+                  autoCapitalize="none"
+                  label={text("client.flightDate")}
+                  onChangeText={(value) => update("flightDate", value)}
+                  placeholder="2026-08-24"
+                  value={draft.flightDate}
+                />
+                <AppInput
+                  autoCapitalize="none"
+                  keyboardType="numbers-and-punctuation"
+                  label={text("client.flightTime")}
+                  onChangeText={(value) => update("flightTime", value)}
+                  placeholder="16:45"
+                  value={draft.flightTime}
+                />
+              </>
+            ) : null}
+          </AppCard>
+
+          <AppCard>
+            <AppInput
+              label={text("client.notes")}
+              maxLength={2000}
+              multiline
+              numberOfLines={5}
+              onChangeText={(value) => update("notes", value)}
+              style={{ minHeight: 120, textAlignVertical: "top" }}
+              value={draft.notes}
+            />
+            <AppText tone="muted" variant="caption">
+              {`${draft.notes.length}/2000`}
+            </AppText>
+          </AppCard>
+        </>
+      )}
+      {error ? (
+        <AppText accessibilityLiveRegion="polite" tone="danger">
+          {error}
+        </AppText>
       ) : null}
-      <AppInput
-        label={text("client.notes")}
-        maxLength={2000}
-        multiline
-        numberOfLines={5}
-        onChangeText={setNotes}
-        value={notes}
+      <AppButton
+        disabled={
+          createTransfer.isPending ||
+          network.status !== "online" ||
+          !locations.data?.length
+        }
+        label={
+          createTransfer.isPending
+            ? text("client.submittingRequest")
+            : text("client.submitRequest")
+        }
+        onPress={() => void submit()}
+        variant="primary"
       />
-      <AppText tone="muted">{`${notes.length}/2000`}</AppText>
-      {error ? <AppText tone="danger">{error}</AppText> : null}
-      <AppCard>
-        <AppButton
-          disabled={createTransfer.isPending}
-          label={text("client.submitRequest")}
-          onPress={() => void submit()}
-          variant="primary"
-        />
-      </AppCard>
+      {network.status !== "online" ? (
+        <AppText tone="muted" variant="caption">
+          {text("client.draftSaved")}
+        </AppText>
+      ) : null}
     </Screen>
   );
 }

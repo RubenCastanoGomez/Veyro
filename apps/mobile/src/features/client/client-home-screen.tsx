@@ -1,6 +1,15 @@
 import { router, type Href } from "expo-router";
 
-import { AppButton, AppCard, AppText, Screen } from "@mobile/components";
+import {
+  AppButton,
+  AppCard,
+  AppHeader,
+  AppText,
+  EmptyState,
+  ErrorState,
+  LoadingState,
+  Screen
+} from "@mobile/components";
 import { useActiveEvent } from "@mobile/features/event-context";
 import { useMobileI18n } from "@mobile/features/i18n";
 
@@ -15,17 +24,17 @@ export function ClientHomeScreen() {
   if (home.isLoading) {
     return (
       <Screen>
-        <AppText>{text("client.loading")}</AppText>
+        <LoadingState label={text("client.loading")} />
       </Screen>
     );
   }
   if (!home.data) {
     return (
       <Screen>
-        <AppText tone="danger">{text("client.loadFailed")}</AppText>
-        <AppButton
-          label={text("common.retry")}
-          onPress={() => void home.refetch()}
+        <ErrorState
+          message={text("client.loadFailed")}
+          onRetry={() => void home.refetch()}
+          retryLabel={text("common.retry")}
         />
       </Screen>
     );
@@ -33,8 +42,10 @@ export function ClientHomeScreen() {
 
   return (
     <Screen testID="client-home-screen">
-      <AppText variant="title">{text("client.homeTitle")}</AppText>
-      <AppText tone="muted">{event.membership?.eventName}</AppText>
+      <AppHeader
+        subtitle={event.membership?.eventName}
+        title={text("client.homeTitle")}
+      />
       <AppButton
         label={text("client.requestTransfer")}
         onPress={() => router.push("/(client)/request" as Href)}
@@ -50,13 +61,13 @@ export function ClientHomeScreen() {
       {home.data.currentTransfer ? (
         <ClientTransferCard transfer={home.data.currentTransfer} />
       ) : (
-        <AppText tone="muted">{text("client.noCurrentTransfer")}</AppText>
+        <EmptyState message={text("client.noCurrentTransfer")} />
       )}
       <AppText>{text("client.nextTransfer")}</AppText>
       {home.data.nextTransfer ? (
         <ClientTransferCard transfer={home.data.nextTransfer} />
       ) : (
-        <AppText tone="muted">{text("client.noNextTransfer")}</AppText>
+        <EmptyState message={text("client.noNextTransfer")} />
       )}
     </Screen>
   );

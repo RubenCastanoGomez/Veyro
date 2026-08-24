@@ -5,6 +5,7 @@ import {
   useQueryClient
 } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
+import { useRef } from "react";
 
 import type {
   ClientCreateTransferRequest,
@@ -24,6 +25,7 @@ import {
   fetchClientTransfers,
   updateClientTransferNotes
 } from "./client.service";
+import { createClientTransferIdempotencyManager } from "./client-idempotency";
 
 export const clientQueryKeys = {
   root: (eventId: string) =>
@@ -97,10 +99,21 @@ function useClientInvalidation() {
 
 export function useCreateClientTransfer() {
   const { invalidate } = useClientInvalidation();
+  const manager = useRef(
+    createClientTransferIdempotencyManager(() => randomUUID())
+  ).current;
   return useMutation({
-    mutationFn: (request: ClientCreateTransferRequest) =>
-      createClientTransfer(request, randomUUID()),
-    onSuccess: invalidate
+    mutationFn: (request: ClientCreateTransferRequest) => {
+      const key = manager.keyFor(request);
+      return createClientTransfer(request, key).then((response) => ({
+        ...response,
+        idempotencyKey: key
+      }));
+    },
+    onSuccess: (response) => {
+      manager.complete(response.idempotencyKey);
+      return invalidate();
+    }
   });
 }
 

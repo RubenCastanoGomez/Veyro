@@ -10,7 +10,7 @@ complete administration surface. The mobile tree contains:
 - Transfers: active, pending, needs-attention and recent paginated views.
 - Transfer detail: operational data, public timeline and safe quick actions.
 - Incidents: open, under-review and recent lists plus allowed transitions.
-- More: Driver status list, notifications, settings and logout.
+- More: Driver status list/detail, notifications, settings and logout.
 
 ## Authorization
 
@@ -27,6 +27,11 @@ Critical actions reuse server-side services:
 - incident review, resolution or dismissal.
 
 No screen performs an arbitrary table update.
+
+Incident resolution is shared with the web action through one server-only use
+case. It updates the incident, clears the Driver's active-incident link,
+restores the appropriate operational status and records the transfer event as
+one business operation. This prevents web/mobile rule drift.
 
 ## Live Map and routing
 
@@ -68,3 +73,8 @@ the lightweight Driver list and logout. Live Map rendered event/Driver markers
 with MapLibre/OpenFreeMap; selecting a Driver replaced the current polyline and
 returned a server-side route plus ETA. All exercised BFF requests returned 200
 and no provider credential entered the native bundle.
+
+The functional-completion smoke also confirmed a controlled unavailable-route
+state for an offline Driver and real Driver detail navigation. Transfer detail
+network data is rendered before best-effort SQLCipher persistence, so cache
+contention cannot hold the screen on an indefinite loader.

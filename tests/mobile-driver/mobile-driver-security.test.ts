@@ -110,7 +110,8 @@ describe("mobile Driver database security", () => {
     expect(route).toContain('"X-Correlation-Id"');
     expect(route).toContain("geometry: []");
     expect(route).not.toContain("geometry: [origin, destination]");
-    expect(transport).toContain('"X-Correlation-Id": randomUUID()');
+    expect(transport).toContain("const requestCorrelationId = randomUUID()");
+    expect(transport).toContain('"X-Correlation-Id": requestCorrelationId');
   });
 
   it("provides route, fit and recenter controls without continuous polling", () => {

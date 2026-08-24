@@ -1,4 +1,15 @@
-import { AppButton, AppCard, AppText, Screen } from "@mobile/components";
+import { Alert } from "react-native";
+
+import {
+  AppButton,
+  AppCard,
+  AppHeader,
+  AppText,
+  ErrorState,
+  LoadingState,
+  Screen,
+  StatusBadge
+} from "@mobile/components";
 import { useMobileI18n } from "@mobile/features/i18n";
 import {
   useCoordinatorIncident,
@@ -14,53 +25,78 @@ export function CoordinatorIncidentDetailScreen({
   const incidentQuery = useCoordinatorIncident(incidentId);
   const mutation = useCoordinatorIncidentMutation();
   const incident = incidentQuery.data;
+  if (incidentQuery.isLoading)
+    return (
+      <Screen>
+        <LoadingState label={text("coordinator.loading")} />
+      </Screen>
+    );
   if (!incident)
     return (
       <Screen>
-        <AppText>
-          {text(
-            incidentQuery.isLoading
-              ? "coordinator.loading"
-              : "coordinator.incidentUnavailable"
-          )}
-        </AppText>
+        <ErrorState
+          message={text("coordinator.incidentUnavailable")}
+          onRetry={() => void incidentQuery.refetch()}
+          retryLabel={text("common.retry")}
+        />
       </Screen>
     );
+
+  function updateStatus(status: "dismissed" | "resolved" | "under_review") {
+    const run = () => void mutation.mutateAsync({ incidentId, status });
+    if (status === "under_review") return run();
+    Alert.alert(
+      text(`coordinator.incidentActions.${status}.title`),
+      text(`coordinator.incidentActions.${status}.description`),
+      [
+        { style: "cancel", text: text("common.cancel") },
+        {
+          onPress: run,
+          style: status === "dismissed" ? "destructive" : "default",
+          text: text(`coordinator.incidentActions.${status}.confirm`)
+        }
+      ]
+    );
+  }
+
   return (
     <Screen>
-      <AppText variant="title">{text("coordinator.incidentDetail")}</AppText>
+      <AppHeader title={text("coordinator.incidentDetail")} />
       <AppCard>
         <AppText>
-          {text("coordinator.incidentType", { type: incident.type })}
+          {text("coordinator.incidentType", {
+            type: text(`driver.incidentTypes.${incident.type}`)
+          })}
         </AppText>
         <AppText>{incident.description}</AppText>
         <AppText tone="muted">{incident.driverName ?? "--"}</AppText>
-        <AppText tone="muted">
-          {text("coordinator.statusValue", { status: incident.status })}
-        </AppText>
+        <StatusBadge label={text(`statuses.incident.${incident.status}`)} />
       </AppCard>
+      {mutation.isError ? (
+        <AppText tone="danger">{text("coordinator.actionFailed")}</AppText>
+      ) : null}
       {incident.status === "open" ? (
         <AppButton
-          label={text("coordinator.review")}
-          onPress={() =>
-            void mutation.mutateAsync({ incidentId, status: "under_review" })
-          }
+          disabled={mutation.isPending}
+          label={text(
+            mutation.isPending ? "coordinator.updating" : "coordinator.review"
+          )}
+          onPress={() => updateStatus("under_review")}
         />
       ) : null}
       {["open", "under_review"].includes(incident.status) ? (
         <>
           <AppButton
+            disabled={mutation.isPending}
             label={text("coordinator.resolve")}
-            onPress={() =>
-              void mutation.mutateAsync({ incidentId, status: "resolved" })
-            }
+            onPress={() => updateStatus("resolved")}
             variant="primary"
           />
           <AppButton
+            disabled={mutation.isPending}
             label={text("coordinator.dismiss")}
-            onPress={() =>
-              void mutation.mutateAsync({ incidentId, status: "dismissed" })
-            }
+            onPress={() => updateStatus("dismissed")}
+            variant="danger"
           />
         </>
       ) : null}

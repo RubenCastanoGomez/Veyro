@@ -13,7 +13,15 @@ import type {
   MobileCoordinateDto
 } from "@veyro/api-contracts";
 
-import { AppButton, AppCard, AppText, Screen } from "@mobile/components";
+import {
+  AppButton,
+  AppCard,
+  AppText,
+  ErrorState,
+  LoadingState,
+  Screen,
+  StatusBadge
+} from "@mobile/components";
 import { useMobileI18n } from "@mobile/features/i18n";
 import { toLngLat } from "@mobile/features/maps/service-map.geometry";
 
@@ -83,14 +91,20 @@ export function CoordinatorLiveMapScreen() {
     );
   }
 
+  if (live.isLoading)
+    return (
+      <Screen>
+        <LoadingState label={text("coordinator.loading")} />
+      </Screen>
+    );
   if (!live.data)
     return (
       <Screen>
-        <AppText>
-          {text(
-            live.isLoading ? "coordinator.loading" : "coordinator.loadFailed"
-          )}
-        </AppText>
+        <ErrorState
+          message={text("coordinator.loadFailed")}
+          onRetry={() => void live.refetch()}
+          retryLabel={text("common.retry")}
+        />
       </Screen>
     );
   const initial = live.data.drivers[0] ??
@@ -186,6 +200,7 @@ export function CoordinatorLiveMapScreen() {
         <DriverSheet
           driver={selected}
           etaSeconds={route.data?.durationSeconds ?? null}
+          routeFailed={route.isError}
           onClose={() => setSelectedId(null)}
           text={text}
         />
@@ -199,23 +214,33 @@ export function CoordinatorLiveMapScreen() {
 function DriverSheet({
   driver,
   etaSeconds,
+  routeFailed,
   onClose,
   text
 }: {
   driver: CoordinatorDriverMapDto;
   etaSeconds: number | null;
+  routeFailed: boolean;
   onClose: () => void;
   text: ReturnType<typeof useMobileI18n>["text"];
 }) {
   return (
     <AppCard>
       <AppText>{driver.name}</AppText>
-      <AppText tone="muted">
-        {text("coordinator.activityValue", { activity: driver.activity })}
-      </AppText>
-      <AppText tone="muted">
-        {text("coordinator.freshnessValue", { freshness: driver.freshness })}
-      </AppText>
+      <StatusBadge
+        label={text(`statuses.activity.${driver.activity}`)}
+        tone={driver.activity === "incident" ? "danger" : "neutral"}
+      />
+      <StatusBadge
+        label={text(`statuses.freshness.${driver.freshness}`)}
+        tone={
+          driver.freshness === "fresh"
+            ? "positive"
+            : driver.freshness === "stale"
+              ? "warning"
+              : "danger"
+        }
+      />
       {driver.originName && driver.destinationName ? (
         <AppText tone="muted">{`${driver.originName} → ${driver.destinationName}`}</AppText>
       ) : null}
@@ -229,6 +254,9 @@ function DriverSheet({
             minutes: Math.max(1, Math.ceil(etaSeconds / 60))
           })}
         </AppText>
+      ) : null}
+      {routeFailed ? (
+        <AppText tone="danger">{text("coordinator.routeUnavailable")}</AppText>
       ) : null}
       <AppButton label={text("common.cancel")} onPress={onClose} />
     </AppCard>

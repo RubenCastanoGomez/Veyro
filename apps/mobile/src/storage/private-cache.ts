@@ -49,6 +49,15 @@ export const privateCache = {
         ? new Date(now.getTime() + options.ttlMs).toISOString()
         : null
     );
+  },
+  async remove(eventId: string, namespace: string, entityId = "default") {
+    const database = await getPrivateDatabase();
+    await database.runAsync(
+      "DELETE FROM cache_entries WHERE event_id = ? AND namespace = ? AND entity_id = ?",
+      eventId,
+      namespace,
+      entityId
+    );
   }
 };
 
@@ -67,7 +76,9 @@ export async function cachedRequest<T>({
 }) {
   try {
     const value = await fetcher();
-    await privateCache
+    // Cache persistence must never delay a successful network response. SQLite
+    // can briefly be busy while another event-scoped query is being stored.
+    void privateCache
       .set(eventId, namespace, value, { entityId, ttlMs })
       .catch(() => {});
     return value;
