@@ -14,6 +14,12 @@ The Client tree provides the event-day flow without exposing operational data:
 The mobile screen layer calls typed repositories. It does not import Supabase
 tables and never writes `transfers` directly.
 
+The Request screen selects approved event locations returned by the BFF. This
+matches the current transfer schema, keeps mobile requests event-scoped and
+avoids duplicating the Coordinator web geocoding workflow. The form includes
+immediate/scheduled time, passengers, baggage, vehicle fit, airport fields,
+notes and an encrypted local draft. A draft is never presented as submitted.
+
 ## Server boundary
 
 Authenticated routes live under `/api/mobile/v1/client` and require a Bearer
@@ -67,3 +73,6 @@ Auth/event selection, Home, Request locations/form, Active/History pagination,
 safe detail/live status, notes UI, Profile and logout against the demo BFF.
 The longer request-to-completion journey across separate Client, Coordinator
 and Driver devices and physical iOS validation remain pending release QA.
+
+See `MOBILE_FINAL_TEST_MATRIX.md` for the distinction between automated,
+Android-emulator and external-device evidence.

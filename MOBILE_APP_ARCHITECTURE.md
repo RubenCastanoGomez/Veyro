@@ -1963,6 +1963,44 @@ Documentación operativa:
 - `docs/mobile/MOBILE_OFFLINE_SYNC.md`
 - `docs/mobile/MOBILE_PUSH_NOTIFICATIONS.md`
 
+## 28.3 Estado de cierre funcional y QA base
+
+La Fase 4 se ejecutó el 24 de agosto de 2026 desde `709fb95` en
+`feature/mobile-functional-completion`. No amplía el producto ni cambia su
+arquitectura: inventaría, prueba, corrige y documenta el alcance Driver, Client,
+Coordinator Light y la infraestructura compartida.
+
+Resultados arquitectónicos relevantes:
+
+- las acciones críticas web/móvil comparten servicios server-side; en concreto,
+  la resolución de incidencias ya no mantiene dos implementaciones de reglas;
+- los reads BFF tienen timeout móvil acotado y la persistencia SQLCipher se
+  realiza sin bloquear la entrega de una respuesta de red válida;
+- el formulario Client usa locations aprobadas del evento y conserva draft
+  cifrado e idempotencia sin duplicar geocoding ni escribir `transfers`;
+- Coordinator incorpora detalle operativo de Driver y estados de error/empty/
+  loading consistentes sin crecer hacia administración desktop;
+- el estado de tracking Android usa el estado nativo de Expo Location. La mera
+  persistencia de un registro TaskManager no vuelve a considerarse tracking
+  activo después de un force-stop.
+
+El Development Build Android API 36 recorrió Auth y logout de los tres roles,
+selector multi-evento, Client Home/Request/Transfers/Detail, Coordinator
+Overview/Live Map/Transfers/Incidents/Drivers y Driver shift/permissions/
+tracking/restart/GPS/end-shift. La fila current location se actualizó mediante
+la RPC segura y se conservó al terminar el turno.
+
+La evidencia completa y sus límites viven en:
+
+- `docs/mobile/MOBILE_FEATURES.md`;
+- `docs/mobile/MOBILE_FUNCTIONAL_AUDIT.md`;
+- `docs/mobile/MOBILE_FINAL_TEST_MATRIX.md`;
+- `docs/mobile/MOBILE_FUNCTIONAL_COMPLETION.md`.
+
+No se declaran como aprobados el smoke nativo iOS, el soak físico Android, la
+entrega real APNs/FCM, el scheduler de producción ni la auditoría física de
+accesibilidad. Son bloqueos externos explícitos para Production QA.
+
 ## 29. Conclusión ejecutiva
 
 Veyro ya tiene un núcleo web y backend suficientemente rico para una app única por roles. El principal trabajo arquitectónico no es replicar pantallas: es convertir los casos de uso protegidos por cookies/Server Actions en contratos móviles Bearer, endurecer la escritura de ubicación para turno activo, añadir push/outbox y extraer únicamente código neutral.

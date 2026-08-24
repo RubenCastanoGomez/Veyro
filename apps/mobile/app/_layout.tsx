@@ -4,6 +4,7 @@ import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import { OfflineBanner } from "@mobile/components";
 import { AuthProvider } from "@mobile/features/auth";
 import { EventProvider } from "@mobile/features/event-context";
 import { MobileI18nProvider } from "@mobile/features/i18n";
@@ -30,6 +31,7 @@ function RootNavigator() {
           headerShown: false
         }}
       />
+      <OfflineBanner />
     </>
   );
 }

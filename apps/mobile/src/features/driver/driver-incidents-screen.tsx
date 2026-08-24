@@ -1,5 +1,15 @@
 import { router } from "expo-router";
-import { AppButton, AppCard, AppText, Screen } from "@mobile/components";
+import {
+  AppButton,
+  AppCard,
+  AppHeader,
+  AppText,
+  EmptyState,
+  ErrorState,
+  LoadingState,
+  Screen,
+  StatusBadge
+} from "@mobile/components";
 import { useMobileI18n } from "@mobile/features/i18n";
 import { useDriverIncidents } from "./driver.queries";
 
@@ -8,7 +18,7 @@ export function DriverIncidentsScreen() {
   const incidents = useDriverIncidents();
   return (
     <Screen testID="driver-incidents-screen">
-      <AppText variant="title">{text("driver.incidents")}</AppText>
+      <AppHeader title={text("driver.incidents")} />
       <AppButton
         label={text("driver.newIncident")}
         onPress={() => router.push("/(driver)/incidents/new")}
@@ -21,10 +31,9 @@ export function DriverIncidentsScreen() {
               type: text(`driver.incidentTypes.${incident.type}`)
             })}
           </AppText>
+          <StatusBadge label={text(`statuses.incident.${incident.status}`)} />
           <AppText tone="muted">
-            {incident.status +
-              " · " +
-              new Date(incident.createdAt).toLocaleString()}
+            {new Date(incident.createdAt).toLocaleString()}
           </AppText>
           <AppText numberOfLines={3}>{incident.description}</AppText>
           <AppButton
@@ -39,7 +48,17 @@ export function DriverIncidentsScreen() {
         </AppCard>
       ))}
       {!incidents.isLoading && !incidents.data?.length ? (
-        <AppText tone="muted">{text("driver.noIncidents")}</AppText>
+        <EmptyState message={text("driver.noIncidents")} />
+      ) : null}
+      {incidents.isLoading ? (
+        <LoadingState label={text("driver.loading")} />
+      ) : null}
+      {incidents.isError ? (
+        <ErrorState
+          message={text("driver.loadFailed")}
+          onRetry={() => void incidents.refetch()}
+          retryLabel={text("common.retry")}
+        />
       ) : null}
     </Screen>
   );

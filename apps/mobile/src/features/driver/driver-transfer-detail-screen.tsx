@@ -1,7 +1,16 @@
 import { router } from "expo-router";
 import { randomUUID } from "expo-crypto";
 import { Alert } from "react-native";
-import { AppButton, AppCard, AppText, Screen } from "@mobile/components";
+import {
+  AppButton,
+  AppCard,
+  AppHeader,
+  AppText,
+  ErrorState,
+  LoadingState,
+  Screen,
+  StatusBadge
+} from "@mobile/components";
 import { useMobileI18n } from "@mobile/features/i18n";
 import {
   useDriverTransfer,
@@ -27,13 +36,13 @@ export function DriverTransferDetailScreen({
   if (transfer.isLoading)
     return (
       <Screen>
-        <AppText>{text("driver.loading")}</AppText>
+        <LoadingState label={text("driver.loading")} />
       </Screen>
     );
   if (!transfer.data)
     return (
       <Screen>
-        <AppText tone="danger">{text("driver.transferUnavailable")}</AppText>
+        <ErrorState message={text("driver.transferUnavailable")} />
       </Screen>
     );
   const item = transfer.data;
@@ -62,13 +71,13 @@ export function DriverTransferDetailScreen({
   }
   return (
     <Screen testID="driver-transfer-detail-screen">
-      <AppText variant="title">{text("driver.serviceDetail")}</AppText>
+      <AppHeader title={text("driver.serviceDetail")} />
       <AppCard>
         <AppText>{item.origin.name + " → " + item.destination.name}</AppText>
         <AppText tone="muted">
           {new Date(item.requestedPickupAt).toLocaleString()}
         </AppText>
-        <AppText>{text("driver.statusValue", { status: item.status })}</AppText>
+        <StatusBadge label={text(`statuses.transfer.${item.status}`)} />
         <AppText>
           {text("driver.passenger", { name: item.passengerReference })}
         </AppText>

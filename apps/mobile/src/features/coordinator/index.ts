@@ -1,4 +1,5 @@
 export * from "./coordinator-drivers-screen";
+export * from "./coordinator-driver-detail-screen";
 export * from "./coordinator-incident-detail-screen";
 export * from "./coordinator-incidents-screen";
 export * from "./coordinator-live-map-screen";

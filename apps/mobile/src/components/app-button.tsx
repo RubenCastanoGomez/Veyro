@@ -5,7 +5,7 @@ import { useMobileTheme } from "@mobile/theme";
 
 type AppButtonProps = PressableProps & {
   label: string;
-  variant?: "primary" | "secondary";
+  variant?: "danger" | "primary" | "secondary";
 };
 
 export function AppButton({
@@ -16,6 +16,12 @@ export function AppButton({
 }: AppButtonProps) {
   const theme = useMobileTheme();
   const isPrimary = variant === "primary";
+  const isDanger = variant === "danger";
+  const backgroundColor = isPrimary
+    ? theme.colors.primary
+    : isDanger
+      ? theme.colors.danger
+      : theme.colors.surface;
 
   return (
     <Pressable
@@ -24,10 +30,9 @@ export function AppButton({
       style={(state) => [
         styles.button,
         {
-          backgroundColor: isPrimary
-            ? theme.colors.primary
-            : theme.colors.surface,
-          borderColor: isPrimary ? theme.colors.primary : theme.colors.border,
+          backgroundColor,
+          borderColor:
+            isPrimary || isDanger ? backgroundColor : theme.colors.border,
           borderRadius: theme.radius.lg,
           opacity: props.disabled ? 0.5 : state.pressed ? 0.72 : 1
         },
@@ -37,7 +42,12 @@ export function AppButton({
       <AppText
         style={[
           styles.label,
-          { color: isPrimary ? theme.colors.primaryText : theme.colors.text }
+          {
+            color:
+              isPrimary || isDanger
+                ? theme.colors.primaryText
+                : theme.colors.text
+          }
         ]}
       >
         {label}

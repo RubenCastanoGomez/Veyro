@@ -1,6 +1,17 @@
 import { router, type Href } from "expo-router";
 import { useState } from "react";
-import { AppButton, AppCard, AppText, Screen } from "@mobile/components";
+import {
+  AppButton,
+  AppCard,
+  AppHeader,
+  AppSelect,
+  AppText,
+  EmptyState,
+  ErrorState,
+  LoadingState,
+  Screen,
+  StatusBadge
+} from "@mobile/components";
 import { useMobileI18n } from "@mobile/features/i18n";
 import { useCoordinatorIncidents } from "./coordinator.queries";
 
@@ -11,24 +22,36 @@ export function CoordinatorIncidentsScreen() {
   const items = incidents.data?.pages.flatMap((page) => page.items) ?? [];
   return (
     <Screen testID="coordinator-incidents-screen">
-      <AppText variant="title">{text("coordinator.incidents")}</AppText>
-      {(["open", "under_review", "recent"] as const).map((value) => (
-        <AppButton
-          key={value}
-          label={text(`coordinator.incidentModes.${value}`)}
-          onPress={() => setMode(value)}
-          variant={mode === value ? "primary" : "secondary"}
+      <AppHeader title={text("coordinator.incidents")} />
+      <AppSelect
+        label={text("coordinator.incidentFilter")}
+        onValueChange={setMode}
+        options={(["open", "under_review", "recent"] as const).map((value) => ({
+          label: text(`coordinator.incidentModes.${value}`),
+          value
+        }))}
+        placeholder={text("coordinator.incidentFilter")}
+        value={mode}
+      />
+      {incidents.isLoading ? (
+        <LoadingState label={text("coordinator.loading")} />
+      ) : null}
+      {incidents.isError ? (
+        <ErrorState
+          message={text("coordinator.loadFailed")}
+          onRetry={() => void incidents.refetch()}
+          retryLabel={text("common.retry")}
         />
-      ))}
+      ) : null}
       {items.map((item) => (
         <AppCard key={item.id}>
           <AppText>
-            {text("coordinator.incidentType", { type: item.type })}
+            {text("coordinator.incidentType", {
+              type: text(`driver.incidentTypes.${item.type}`)
+            })}
           </AppText>
           <AppText tone="muted">{item.description}</AppText>
-          <AppText tone="muted">
-            {text("coordinator.statusValue", { status: item.status })}
-          </AppText>
+          <StatusBadge label={text(`statuses.incident.${item.status}`)} />
           <AppButton
             label={text("coordinator.details")}
             onPress={() =>
@@ -48,7 +71,7 @@ export function CoordinatorIncidentsScreen() {
         />
       ) : null}
       {!items.length && !incidents.isLoading ? (
-        <AppText tone="muted">{text("coordinator.noIncidents")}</AppText>
+        <EmptyState message={text("coordinator.noIncidents")} />
       ) : null}
     </Screen>
   );

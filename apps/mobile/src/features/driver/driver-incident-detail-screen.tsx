@@ -1,4 +1,10 @@
-import { AppCard, AppText, Screen } from "@mobile/components";
+import {
+  AppCard,
+  AppHeader,
+  AppText,
+  Screen,
+  StatusBadge
+} from "@mobile/components";
 import { useMobileI18n } from "@mobile/features/i18n";
 import { useDriverIncidents } from "./driver.queries";
 export function DriverIncidentDetailScreen({
@@ -11,7 +17,7 @@ export function DriverIncidentDetailScreen({
   const item = incidents.data?.find((incident) => incident.id === incidentId);
   return (
     <Screen>
-      <AppText variant="title">{text("driver.incidentDetail")}</AppText>
+      <AppHeader title={text("driver.incidentDetail")} />
       {item ? (
         <AppCard>
           <AppText>
@@ -19,7 +25,7 @@ export function DriverIncidentDetailScreen({
               type: text(`driver.incidentTypes.${item.type}`)
             })}
           </AppText>
-          <AppText>{item.status}</AppText>
+          <StatusBadge label={text(`statuses.incident.${item.status}`)} />
           <AppText>{item.description}</AppText>
           <AppText tone="muted">
             {new Date(item.createdAt).toLocaleString()}

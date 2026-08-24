@@ -6,9 +6,13 @@ import type { ClientTransferDto } from "@veyro/api-contracts";
 import {
   AppButton,
   AppCard,
+  AppHeader,
   AppInput,
   AppText,
-  Screen
+  ErrorState,
+  LoadingState,
+  Screen,
+  StatusBadge
 } from "@mobile/components";
 import { useMobileI18n } from "@mobile/features/i18n";
 
@@ -29,13 +33,17 @@ export function ClientTransferDetailScreen({
   if (transfer.isLoading)
     return (
       <Screen>
-        <AppText>{text("client.loading")}</AppText>
+        <LoadingState label={text("client.loading")} />
       </Screen>
     );
   if (!transfer.data)
     return (
       <Screen>
-        <AppText tone="danger">{text("client.transferUnavailable")}</AppText>
+        <ErrorState
+          message={text("client.transferUnavailable")}
+          onRetry={() => void transfer.refetch()}
+          retryLabel={text("common.retry")}
+        />
       </Screen>
     );
   return (
@@ -96,9 +104,9 @@ function ClientTransferDetailContent({
 
   return (
     <Screen testID="client-transfer-detail-screen">
-      <AppText variant="title">{text("client.transferDetail")}</AppText>
+      <AppHeader title={text("client.transferDetail")} />
       <AppCard>
-        <AppText>{text(`client.states.${data.publicState}`)}</AppText>
+        <StatusBadge label={text(`client.states.${data.publicState}`)} />
         <AppText>{`${data.origin.name} → ${data.destination.name}`}</AppText>
         <AppText tone="muted">
           {new Date(data.requestedPickupAt).toLocaleString()}
@@ -162,7 +170,9 @@ function ClientTransferDetailContent({
             />
             <AppButton
               disabled={updateNotes.isPending}
-              label={text("client.saveNotes")}
+              label={text(
+                updateNotes.isPending ? "client.savingNote" : "client.saveNotes"
+              )}
               onPress={() => void saveNotes()}
             />
           </>
@@ -194,8 +204,11 @@ function ClientTransferDetailContent({
       {data.canCancel ? (
         <AppButton
           disabled={cancel.isPending}
-          label={text("client.cancelTransfer")}
+          label={text(
+            cancel.isPending ? "client.cancelling" : "client.cancelTransfer"
+          )}
           onPress={confirmCancel}
+          variant="danger"
         />
       ) : null}
       {message ? <AppText>{message}</AppText> : null}

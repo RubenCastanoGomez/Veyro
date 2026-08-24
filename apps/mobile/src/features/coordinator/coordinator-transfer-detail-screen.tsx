@@ -1,12 +1,21 @@
 import { useState } from "react";
+import { Alert } from "react-native";
 
-import type { CoordinatorTransferDto } from "@veyro/api-contracts";
+import type {
+  CoordinatorRejectTransferRequest,
+  CoordinatorTransferDto
+} from "@veyro/api-contracts";
 import {
   AppButton,
   AppCard,
+  AppHeader,
   AppInput,
+  AppSelect,
   AppText,
-  Screen
+  ErrorState,
+  LoadingState,
+  Screen,
+  StatusBadge
 } from "@mobile/components";
 import { useMobileI18n } from "@mobile/features/i18n";
 import {
@@ -23,16 +32,20 @@ export function CoordinatorTransferDetailScreen({
 }) {
   const { text } = useMobileI18n();
   const transfer = useCoordinatorTransfer(transferId);
+  if (transfer.isLoading)
+    return (
+      <Screen>
+        <LoadingState label={text("coordinator.loading")} />
+      </Screen>
+    );
   if (!transfer.data)
     return (
       <Screen>
-        <AppText>
-          {text(
-            transfer.isLoading
-              ? "coordinator.loading"
-              : "coordinator.transferUnavailable"
-          )}
-        </AppText>
+        <ErrorState
+          message={text("coordinator.transferUnavailable")}
+          onRetry={() => void transfer.refetch()}
+          retryLabel={text("common.retry")}
+        />
       </Screen>
     );
   return (
@@ -56,20 +69,68 @@ function CoordinatorTransferDetailContent({
   const rejectMutation = useCoordinatorRejectMutation();
   const assignMutation = useCoordinatorAssignMutation();
   const [notes, setNotes] = useState(data.notes ?? "");
+  const [rejectionReason, setRejectionReason] =
+    useState<CoordinatorRejectTransferRequest["reason"]>("other");
   const [reason, setReason] = useState("");
   const [message, setMessage] = useState<string | null>(null);
+
+  function confirmAssignmentRetry() {
+    Alert.alert(
+      text("coordinator.retryAssignmentTitle"),
+      text("coordinator.retryAssignmentDescription"),
+      [
+        { style: "cancel", text: text("common.cancel") },
+        {
+          onPress: () =>
+            void assignMutation
+              .mutateAsync(data.id)
+              .then(() => setMessage(text("coordinator.assignmentRetried")))
+              .catch(() => setMessage(text("coordinator.actionFailed"))),
+          text: text("coordinator.retryAssignment")
+        }
+      ]
+    );
+  }
+
+  function confirmRejection() {
+    Alert.alert(
+      text("coordinator.rejectTitle"),
+      text("coordinator.rejectDescription"),
+      [
+        { style: "cancel", text: text("common.cancel") },
+        {
+          onPress: () =>
+            void rejectMutation
+              .mutateAsync({
+                request: {
+                  expectedUpdatedAt: data.updatedAt,
+                  note: reason.trim(),
+                  reason: rejectionReason
+                },
+                transferId: data.id
+              })
+              .then(() => setMessage(text("coordinator.rejected")))
+              .catch(() => setMessage(text("coordinator.actionFailed"))),
+          style: "destructive",
+          text: text("coordinator.reject")
+        }
+      ]
+    );
+  }
+
   return (
     <Screen testID="coordinator-transfer-detail-screen">
-      <AppText variant="title">{text("coordinator.transferDetail")}</AppText>
+      <AppHeader title={text("coordinator.transferDetail")} />
       <AppCard>
         <AppText>{data.passengerReference}</AppText>
         <AppText>{`${data.originName} → ${data.destinationName}`}</AppText>
         <AppText tone="muted">
           {new Date(data.requestedPickupAt).toLocaleString()}
         </AppText>
-        <AppText tone="muted">
-          {text("coordinator.statusValue", { status: data.status })}
-        </AppText>
+        <StatusBadge
+          label={text(`statuses.transfer.${data.status}`)}
+          tone={data.status === "needs_attention" ? "danger" : "neutral"}
+        />
         <AppText tone="muted">{data.clientName}</AppText>
         {data.clientPhone ? (
           <AppText tone="muted">{data.clientPhone}</AppText>
@@ -102,7 +163,11 @@ function CoordinatorTransferDetailContent({
         />
         <AppButton
           disabled={notesMutation.isPending}
-          label={text("coordinator.saveNotes")}
+          label={text(
+            notesMutation.isPending
+              ? "coordinator.saving"
+              : "coordinator.saveNotes"
+          )}
           onPress={() =>
             void notesMutation
               .mutateAsync({
@@ -125,24 +190,42 @@ function CoordinatorTransferDetailContent({
             <AppText
               key={`${event.type}-${event.at}`}
               tone="muted"
-            >{`${event.type} · ${new Date(event.at).toLocaleString()}`}</AppText>
+            >{`${text(`coordinator.timelineEvents.${event.type}`)} · ${new Date(event.at).toLocaleString()}`}</AppText>
           ))}
         </AppCard>
       ) : null}
       {["requested", "assigning", "needs_attention"].includes(data.status) ? (
         <AppButton
           disabled={assignMutation.isPending}
-          label={text("coordinator.retryAssignment")}
-          onPress={() =>
-            void assignMutation
-              .mutateAsync(data.id)
-              .then(() => setMessage(text("coordinator.assignmentRetried")))
-              .catch(() => setMessage(text("coordinator.actionFailed")))
-          }
+          label={text(
+            assignMutation.isPending
+              ? "coordinator.retryingAssignment"
+              : "coordinator.retryAssignment"
+          )}
+          onPress={confirmAssignmentRetry}
         />
       ) : null}
       {data.status === "needs_attention" ? (
         <AppCard>
+          <AppSelect
+            label={text("coordinator.rejectionReason")}
+            onValueChange={setRejectionReason}
+            options={(
+              [
+                "no_available_driver",
+                "no_vehicle_capacity",
+                "cannot_reach_pickup_in_time",
+                "invalid_route_details",
+                "operational_conflict",
+                "other"
+              ] as const
+            ).map((value) => ({
+              label: text(`coordinator.rejectionReasons.${value}`),
+              value
+            }))}
+            placeholder={text("coordinator.rejectionReason")}
+            value={rejectionReason}
+          />
           <AppInput
             label={text("coordinator.rejectionNote")}
             maxLength={1000}
@@ -152,20 +235,13 @@ function CoordinatorTransferDetailContent({
           />
           <AppButton
             disabled={reason.trim().length < 3 || rejectMutation.isPending}
-            label={text("coordinator.reject")}
-            onPress={() =>
-              void rejectMutation
-                .mutateAsync({
-                  request: {
-                    expectedUpdatedAt: data.updatedAt,
-                    note: reason,
-                    reason: "other"
-                  },
-                  transferId: data.id
-                })
-                .then(() => setMessage(text("coordinator.rejected")))
-                .catch(() => setMessage(text("coordinator.actionFailed")))
-            }
+            label={text(
+              rejectMutation.isPending
+                ? "coordinator.rejecting"
+                : "coordinator.reject"
+            )}
+            onPress={confirmRejection}
+            variant="danger"
           />
         </AppCard>
       ) : null}

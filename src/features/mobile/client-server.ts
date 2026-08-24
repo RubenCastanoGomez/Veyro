@@ -19,6 +19,10 @@ import { requiresTransferCapacityReview } from "@/features/operations/capacity";
 import { getClientTransferLiveStatusForActor } from "@/features/operations/client-transfer-live-status-server";
 import { canClientEditTransferNotes } from "@/features/operations/transfer-notes";
 import {
+  getClientTransferListFilter,
+  mobileClientActiveStatuses
+} from "./client-transfer-list-mode";
+import {
   mobileTransferColumns,
   type MobileTransferRow
 } from "./transfer-select";
@@ -27,17 +31,6 @@ import { MobileServerError } from "@/lib/mobile/server";
 
 type AdminClient = ReturnType<typeof createSupabaseAdminClient>;
 
-const activeStatuses = [
-  "requested",
-  "assigning",
-  "assigned",
-  "confirmed",
-  "driver_en_route",
-  "driver_arrived",
-  "passenger_on_board",
-  "in_progress",
-  "needs_attention"
-] as const;
 const cancellableStatuses = new Set<TransferStatus>([
   "requested",
   "assigning",
@@ -257,7 +250,7 @@ export async function getClientHome(input: {
     .select(mobileTransferColumns)
     .eq("event_id", eventId)
     .eq("client_id", userId)
-    .in("status", [...activeStatuses])
+    .in("status", [...mobileClientActiveStatuses])
     .order("requested_pickup_at", { ascending: true });
   if (error) throw new MobileServerError("not_found", 404);
   const rows = (data ?? []) as MobileTransferRow[];
@@ -312,19 +305,12 @@ export async function getClientTransfers(input: {
     .select(mobileTransferColumns)
     .eq("event_id", input.eventId)
     .eq("client_id", input.userId);
-  if (input.mode === "history") {
-    query = query.in("status", [
-      "completed",
-      "cancelled",
-      "rejected",
-      "no_show"
-    ]);
-  } else if (input.mode === "active") {
-    query = query.in("status", [...activeStatuses]);
-  } else {
-    query = query
-      .in("status", [...activeStatuses])
-      .gte("requested_pickup_at", new Date().toISOString());
+  const filter = getClientTransferListFilter(input.mode);
+  query = query.in("status", [...filter.statuses]);
+  if (filter.pickupBoundary?.operator === "lt") {
+    query = query.lt("requested_pickup_at", filter.pickupBoundary.value);
+  } else if (filter.pickupBoundary?.operator === "gte") {
+    query = query.gte("requested_pickup_at", filter.pickupBoundary.value);
   }
   const { data, error } = await query
     .order("requested_pickup_at", { ascending: input.mode !== "history" })

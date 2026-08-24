@@ -226,6 +226,10 @@ state commands and push in a target Supabase project. Detailed references:
 - [Client Mobile](../../docs/mobile/MOBILE_CLIENT.md)
 - [Coordinator Mobile](../../docs/mobile/MOBILE_COORDINATOR.md)
 - [Offline sync](../../docs/mobile/MOBILE_OFFLINE_SYNC.md)
+- [Mobile feature inventory](../../docs/mobile/MOBILE_FEATURES.md)
+- [Functional audit](../../docs/mobile/MOBILE_FUNCTIONAL_AUDIT.md)
+- [Final test matrix](../../docs/mobile/MOBILE_FINAL_TEST_MATRIX.md)
+- [Functional completion report](../../docs/mobile/MOBILE_FUNCTIONAL_COMPLETION.md)
 
 Android API 36 compiles and runs through a local Development Build. iOS config
 and export pass, but physical iOS background tracking remains unverified. The
@@ -250,5 +254,13 @@ advisories through Expo/Metro. The registry does not yet publish the `2.0.3`
 version identified as patched, so the project records the risk instead of
 forcing a nonexistent dependency. Re-run the audit when Expo/Metro or the
 official package patch becomes available.
+
+The 24 August functional-completion smoke also verified all three role trees
+against the local BFF and development Supabase project. A Driver force-stop
+revealed that an Expo task can remain registered after Android has stopped its
+native updates. Tracking state now uses
+`Location.hasStartedLocationUpdatesAsync`, and the regression was verified by
+restarting the app, receiving a simulated GPS point, observing one secure
+current-row upsert and then ending the shift without deleting that point.
 
 See [MOBILE_APP_ARCHITECTURE.md](../../MOBILE_APP_ARCHITECTURE.md) for the authoritative mobile architecture and phase sequence.

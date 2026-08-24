@@ -83,8 +83,13 @@ resulting fresh/stale/offline signal. It subscribes to both `driver_locations`
 and `driver_shifts`, so ending a shift removes the Driver after the debounced
 server refresh without deleting the last point.
 
-The app resumes task state after restart. OS force-stop behaviour and long-lived
-background reliability require physical soak testing.
+The app resumes task state after restart. It treats
+`Location.hasStartedLocationUpdatesAsync` as the native running signal rather
+than TaskManager registration: Android can retain a registered task after a
+force-stop even though location updates and its foreground service have ended.
+The API 36 regression force-stopped and reopened the development client,
+restarted native updates, accepted a new GPS point and changed Home freshness to
+`Live`. Long-lived physical background reliability still requires soak testing.
 
 Android API 36 smoke verified permission reconciliation after returning to the
 foreground, an accepted current-point upsert, replay/device/timestamp/coordinate

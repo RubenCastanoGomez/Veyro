@@ -17,6 +17,10 @@ jest.mock("@mobile/features/network", () => ({
   useNetwork: () => ({ status: mockNetworkStatus })
 }));
 
+jest.mock("@mobile/features/location/tracking", () => ({
+  stopDriverTracking: jest.fn(async () => undefined)
+}));
+
 const session = {
   access_token: "access",
   expires_at: Date.now() / 1000 + 3600,

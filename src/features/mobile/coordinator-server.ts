@@ -20,6 +20,7 @@ import {
 import { transferNotesSchema } from "@veyro/validation";
 
 import { assignTransferAutomatically } from "@/features/operations/automatic-assignment";
+import { updateIncidentStatusForCoordinator } from "@/features/operations/incident-resolution";
 import { notifyRejectedTransferClient } from "@/features/operations/transfer-rejection";
 import {
   isTransferRejectable,
@@ -637,23 +638,14 @@ export async function updateCoordinatorIncident(input: {
   status: Exclude<IncidentStatus, "open">;
   userId: string;
 }) {
-  const updated = await input.admin
-    .from("incidents")
-    .update({
-      resolved_at: ["resolved", "dismissed"].includes(input.status)
-        ? new Date().toISOString()
-        : null,
-      resolved_by: ["resolved", "dismissed"].includes(input.status)
-        ? input.userId
-        : null,
-      status: input.status
-    })
-    .eq("id", input.incidentId)
-    .eq("event_id", input.eventId)
-    .in("status", ["open", "under_review"])
-    .select("id")
-    .maybeSingle();
-  if (!updated.data) throw new MobileServerError("conflict", 409);
+  const updated = await updateIncidentStatusForCoordinator({
+    client: input.admin,
+    eventId: input.eventId,
+    incidentId: input.incidentId,
+    status: input.status,
+    userId: input.userId
+  });
+  if (!updated) throw new MobileServerError("conflict", 409);
   return { updatedAt: new Date().toISOString() };
 }
 
