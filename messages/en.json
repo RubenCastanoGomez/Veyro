@@ -1085,6 +1085,15 @@
     "open": "Open"
   },
   "mobile": {
+    "errors": {
+      "conflict": "This item changed. Refresh and try again.",
+      "forbidden": "You are not allowed to perform this action.",
+      "internal": "Veyro could not complete the request. Try again.",
+      "not_found": "This item is no longer available.",
+      "rate_limited": "Too many requests. Wait a moment and try again.",
+      "unauthorized": "Your session has expired. Sign in again.",
+      "validation_failed": "Review the information and try again."
+    },
     "bootstrap": {
       "title": "Veyro",
       "description": "Securely preparing your workspace.",
@@ -1335,7 +1344,206 @@
         "waze": "Waze"
       }
     },
+    "coordinator": {
+      "actionFailed": "The action could not be completed.",
+      "activeDrivers": "Drivers on shift",
+      "activeTransfers": "Active transfers",
+      "activityValue": "Activity: {activity}",
+      "assignmentRetried": "Automatic assignment was run again.",
+      "details": "Details",
+      "dismiss": "Dismiss incident",
+      "drivers": "Drivers",
+      "enableNotifications": "Enable operational notifications",
+      "eta": "ETA: {minutes} min",
+      "fitDrivers": "Fit drivers",
+      "flightValue": "Flight: {flight}",
+      "freshnessValue": "Location: {freshness}",
+      "incidentDetail": "Incident detail",
+      "incidentType": "Type: {type}",
+      "incidentUnavailable": "This incident is unavailable.",
+      "incidents": "Incidents",
+      "incidentsTab": "Incidents",
+      "liveMapTab": "Live Map",
+      "loadFailed": "Coordinator data could not be loaded.",
+      "loading": "Loading event operations…",
+      "loadMore": "Load more",
+      "more": "More",
+      "moreTab": "More",
+      "needsAttention": "Needs attention",
+      "noIncidents": "No incidents.",
+      "noTransfers": "No transfers in these operational views.",
+      "notes": "Notes and instructions",
+      "open": "Open",
+      "openIncidents": "Open incidents",
+      "overview": "Operations overview",
+      "overviewTab": "Overview",
+      "passengersLuggage": "{passengers} passengers · {luggage} luggage",
+      "pendingTransfers": "Pending transfers",
+      "recenter": "Recenter",
+      "reject": "Reject transfer",
+      "rejected": "Transfer rejected.",
+      "rejectionNote": "Rejection reason",
+      "resolve": "Resolve incident",
+      "retryAssignment": "Retry automatic assignment",
+      "review": "Mark under review",
+      "saveNotes": "Save notes",
+      "saved": "Changes saved.",
+      "selectDriver": "Select a driver marker to inspect the current operation.",
+      "statusValue": "Status: {status}",
+      "incidentModes": {
+        "open": "Open",
+        "under_review": "Under review",
+        "recent": "Recent"
+      },
+      "transferModes": {
+        "active": "Active",
+        "pending": "Pending",
+        "needs_attention": "Needs attention",
+        "recent": "Recent"
+      },
+      "timeline": "Operational timeline",
+      "transferDetail": "Transfer detail",
+      "transferUnavailable": "This transfer is unavailable.",
+      "transfers": "Transfers",
+      "transfersTab": "Transfers",
+      "unassigned": "Unassigned",
+      "conflict": "This item changed. The latest version has been loaded."
+    },
+    "client": {
+      "activeTransfers": "Active transfers",
+      "addFlight": "Add flight information",
+      "cancelDescription": "This action is only available while operations still allow cancellation.",
+      "cancelTitle": "Cancel this transfer?",
+      "cancelTransfer": "Cancel transfer",
+      "cancelled": "Transfer cancelled",
+      "confirmCancel": "Confirm cancellation",
+      "conflictOrFailure": "The transfer changed or could not be updated. The latest data has been loaded.",
+      "currentTransfer": "Current transfer",
+      "destination": "Destination",
+      "details": "Details",
+      "driverNotAssigned": "Driver not assigned yet",
+      "driverValue": "Driver: {name}",
+      "enableNotifications": "Enable transfer notifications",
+      "estimatedArrival": "Estimated driver arrival: {time}",
+      "flight": "Flight information",
+      "flightNumber": "Flight number",
+      "history": "History",
+      "homeTab": "Home",
+      "homeTitle": "Your transfers",
+      "liveStatus": "Live transfer status",
+      "loadFailed": "Client transfers could not be loaded.",
+      "loadMore": "Load more",
+      "loading": "Loading your transfers…",
+      "luggageCount": "Luggage",
+      "nearbyDrivers": "Available drivers nearby: {count}",
+      "nextTransfer": "Next transfer",
+      "noActiveTransfers": "No active transfers.",
+      "noCurrentTransfer": "There is no current transfer.",
+      "noNextTransfer": "There is no upcoming transfer.",
+      "noNotes": "No additional notes.",
+      "noteSaved": "Note updated successfully.",
+      "noteQueued": "Note saved securely and queued until you are online.",
+      "notes": "Additional notes or instructions",
+      "passengerCount": "Passengers",
+      "passengerReference": "Passenger reference",
+      "passengersLuggage": "{passengers} passengers · {luggage} luggage",
+      "pickup": "Pickup",
+      "pickupTime": "Pickup date and time (ISO)",
+      "profile": "Profile",
+      "profileTab": "Profile",
+      "rejectionReason": "Reason: {reason}",
+      "rejectionReasons": {
+        "no_available_driver": "No available driver",
+        "vehicle_capacity_insufficient": "No vehicle with enough capacity",
+        "cannot_reach_pickup_in_time": "No driver can safely reach the pickup in time",
+        "invalid_route_details": "Pickup or destination details are incomplete or invalid",
+        "operational_conflict": "Operational conflict",
+        "other": "The request could not be accepted by the coordination team"
+      },
+      "removeFlight": "Remove flight information",
+      "requestFailed": "The transfer could not be requested.",
+      "requestTab": "Request",
+      "requestTransfer": "Request transfer",
+      "requestValidation": "Review the locations, pickup time and passenger details.",
+      "saveNotes": "Save note",
+      "states": {
+        "cancelled": "Transfer cancelled",
+        "completed": "Transfer completed",
+        "driver_not_assigned": "Driver not assigned yet",
+        "driver_on_the_way": "Driver on the way",
+        "driver_ready": "Your driver is ready for pickup",
+        "in_progress": "Transfer in progress",
+        "needs_attention": "Coordination is reviewing your request",
+        "rejected": "Transfer rejected"
+      },
+      "submitRequest": "Send request",
+      "summary": "Summary",
+      "summaryValue": "{active} active · {upcoming} upcoming",
+      "transferDetail": "Transfer detail",
+      "transferUnavailable": "This transfer is unavailable.",
+      "transfers": "Transfers",
+      "transfersTab": "Transfers",
+      "timeline": "Transfer timeline",
+      "timelineEvents": {
+        "transfer_created": "Request created",
+        "driver_assigned": "Driver assigned",
+        "driver_confirmed": "Driver confirmed",
+        "driver_en_route": "Driver on the way",
+        "driver_arrived": "Driver arrived",
+        "passenger_on_board": "Passenger on board",
+        "transfer_completed": "Transfer completed",
+        "transfer_cancelled": "Transfer cancelled",
+        "transfer_rejected": "Transfer rejected"
+      },
+      "vehicleValue": "Vehicle: {vehicle}"
+    },
+    "offlineSync": {
+      "conflictTitle": "Offline change needs review",
+      "conflictDescription": "This transfer changed while you were offline. Refresh to keep the latest server version.",
+      "refreshAndDiscard": "Refresh latest version"
+    },
     "push": {
+      "channel": "Veyro updates",
+      "driver_assigned": {
+        "title": "Driver assigned",
+        "body": "Open Veyro to view the latest transfer status."
+      },
+      "driver_arrived": {
+        "title": "Your driver has arrived",
+        "body": "Open Veyro when you are ready for pickup."
+      },
+      "driver_en_route": {
+        "title": "Driver on the way",
+        "body": "Open Veyro to view the current ETA."
+      },
+      "incident_opened": {
+        "title": "New operational incident",
+        "body": "Open Veyro to review the incident."
+      },
+      "incident_updated": {
+        "title": "Incident updated",
+        "body": "Open Veyro to review the latest status."
+      },
+      "needs_attention": {
+        "title": "Transfer needs attention",
+        "body": "Open Veyro to resolve the transfer safely."
+      },
+      "new_request": {
+        "title": "New transfer request",
+        "body": "Open Veyro to review event operations."
+      },
+      "transfer_completed": {
+        "title": "Transfer completed",
+        "body": "The transfer has been completed."
+      },
+      "transfer_created": {
+        "title": "Transfer request received",
+        "body": "Veyro is processing your transfer request."
+      },
+      "transfer_rejected": {
+        "title": "Transfer request not accepted",
+        "body": "Open Veyro to view the public reason."
+      },
       "transfer_assigned": {
         "title": "New transfer",
         "body": "Open Veyro to review your assignment."

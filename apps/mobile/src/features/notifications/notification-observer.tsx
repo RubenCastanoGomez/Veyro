@@ -1,9 +1,9 @@
-import { router } from "expo-router";
+import { router, type Href } from "expo-router";
 import * as Notifications from "expo-notifications";
 import { type PropsWithChildren, useCallback, useEffect, useRef } from "react";
 
-import { useAuth } from "@mobile/features/auth";
-import { useActiveEvent } from "@mobile/features/event-context";
+import { useAuth } from "@mobile/features/auth/auth-provider";
+import { useActiveEvent } from "@mobile/features/event-context/event-context-provider";
 
 const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -23,20 +23,20 @@ export function NotificationObserver({ children }: PropsWithChildren) {
       const data = response.notification.request.content.data ?? {};
       const transferId =
         typeof data.transferId === "string" ? data.transferId : null;
+      const incidentId =
+        typeof data.incidentId === "string" ? data.incidentId : null;
       const eventId = typeof data.eventId === "string" ? data.eventId : null;
       if (
         auth.status !== "authenticated" ||
-        !transferId ||
-        !UUID.test(transferId) ||
+        (!transferId && !incidentId) ||
+        (transferId !== null && !UUID.test(transferId)) ||
+        (incidentId !== null && !UUID.test(incidentId)) ||
         !eventId ||
         !UUID.test(eventId)
       )
         return;
       const membership = event.availableMemberships.find(
-        (item) =>
-          item.eventId === eventId &&
-          item.role === "driver" &&
-          item.status === "active"
+        (item) => item.eventId === eventId && item.status === "active"
       );
       if (!membership) return;
       if (event.membership?.eventId !== eventId) {
@@ -45,10 +45,23 @@ export function NotificationObserver({ children }: PropsWithChildren) {
       }
       handledRef.current = response.notification.request.identifier;
       Notifications.clearLastNotificationResponse();
-      router.push({
-        pathname: "/(driver)/transfers/[id]",
-        params: { id: transferId }
-      });
+      if (membership.role === "coordinator" && incidentId) {
+        router.push({
+          pathname: "/(coordinator)/incidents/[id]",
+          params: { id: incidentId }
+        } as unknown as Href);
+      } else if (transferId) {
+        const pathname =
+          membership.role === "driver"
+            ? "/(driver)/transfers/[id]"
+            : membership.role === "client"
+              ? "/(client)/transfers/[id]"
+              : "/(coordinator)/transfers/[id]";
+        router.push({
+          pathname,
+          params: { id: transferId }
+        } as unknown as Href);
+      }
     },
     [auth.status, event]
   );

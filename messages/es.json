@@ -1085,6 +1085,15 @@
     "open": "Abrir"
   },
   "mobile": {
+    "errors": {
+      "conflict": "Este elemento ha cambiado. Actualiza e inténtalo de nuevo.",
+      "forbidden": "No tienes permiso para realizar esta acción.",
+      "internal": "Veyro no pudo completar la solicitud. Inténtalo de nuevo.",
+      "not_found": "Este elemento ya no está disponible.",
+      "rate_limited": "Demasiadas solicitudes. Espera un momento e inténtalo de nuevo.",
+      "unauthorized": "Tu sesión ha caducado. Inicia sesión de nuevo.",
+      "validation_failed": "Revisa la información e inténtalo de nuevo."
+    },
     "bootstrap": {
       "title": "Veyro",
       "description": "Preparando tu espacio de trabajo de forma segura.",
@@ -1335,7 +1344,206 @@
         "waze": "Waze"
       }
     },
+    "coordinator": {
+      "actionFailed": "No se pudo completar la acción.",
+      "activeDrivers": "Drivers en turno",
+      "activeTransfers": "Transfers activos",
+      "activityValue": "Actividad: {activity}",
+      "assignmentRetried": "Se volvió a ejecutar la asignación automática.",
+      "details": "Detalles",
+      "dismiss": "Descartar incidencia",
+      "drivers": "Drivers",
+      "enableNotifications": "Activar notificaciones operativas",
+      "eta": "ETA: {minutes} min",
+      "fitDrivers": "Ajustar drivers",
+      "flightValue": "Vuelo: {flight}",
+      "freshnessValue": "Ubicación: {freshness}",
+      "incidentDetail": "Detalle de incidencia",
+      "incidentType": "Tipo: {type}",
+      "incidentUnavailable": "Esta incidencia no está disponible.",
+      "incidents": "Incidencias",
+      "incidentsTab": "Incidencias",
+      "liveMapTab": "Mapa",
+      "loadFailed": "No se pudieron cargar los datos de coordinación.",
+      "loading": "Cargando la operación del evento…",
+      "loadMore": "Cargar más",
+      "more": "Más",
+      "moreTab": "Más",
+      "needsAttention": "Necesitan atención",
+      "noIncidents": "No hay incidencias.",
+      "noTransfers": "No hay transfers en estas vistas operativas.",
+      "notes": "Notas e indicaciones",
+      "open": "Abrir",
+      "openIncidents": "Incidencias abiertas",
+      "overview": "Resumen de operaciones",
+      "overviewTab": "Resumen",
+      "passengersLuggage": "{passengers} pasajeros · {luggage} equipajes",
+      "pendingTransfers": "Transfers pendientes",
+      "recenter": "Recentrar",
+      "reject": "Rechazar transfer",
+      "rejected": "Transfer rechazado.",
+      "rejectionNote": "Motivo del rechazo",
+      "resolve": "Resolver incidencia",
+      "retryAssignment": "Reintentar asignación automática",
+      "review": "Marcar en revisión",
+      "saveNotes": "Guardar notas",
+      "saved": "Cambios guardados.",
+      "selectDriver": "Selecciona un marcador de driver para ver la operación actual.",
+      "statusValue": "Estado: {status}",
+      "incidentModes": {
+        "open": "Abiertas",
+        "under_review": "En revisión",
+        "recent": "Recientes"
+      },
+      "transferModes": {
+        "active": "Activos",
+        "pending": "Pendientes",
+        "needs_attention": "Necesitan atención",
+        "recent": "Recientes"
+      },
+      "timeline": "Historial operativo",
+      "transferDetail": "Detalle del transfer",
+      "transferUnavailable": "Este transfer no está disponible.",
+      "transfers": "Transfers",
+      "transfersTab": "Transfers",
+      "unassigned": "Sin asignar",
+      "conflict": "Este elemento ha cambiado. Se ha cargado la última versión."
+    },
+    "client": {
+      "activeTransfers": "Transfers activos",
+      "addFlight": "Añadir información de vuelo",
+      "cancelDescription": "Esta acción solo está disponible mientras la operación permita la cancelación.",
+      "cancelTitle": "¿Cancelar este transfer?",
+      "cancelTransfer": "Cancelar transfer",
+      "cancelled": "Transfer cancelado",
+      "confirmCancel": "Confirmar cancelación",
+      "conflictOrFailure": "El transfer ha cambiado o no se pudo actualizar. Se han cargado los últimos datos.",
+      "currentTransfer": "Transfer actual",
+      "destination": "Destino",
+      "details": "Detalles",
+      "driverNotAssigned": "Conductor aún no asignado",
+      "driverValue": "Driver: {name}",
+      "enableNotifications": "Activar notificaciones del transfer",
+      "estimatedArrival": "Llegada estimada del driver: {time}",
+      "flight": "Información de vuelo",
+      "flightNumber": "Número de vuelo",
+      "history": "Historial",
+      "homeTab": "Inicio",
+      "homeTitle": "Tus transfers",
+      "liveStatus": "Estado en vivo del transfer",
+      "loadFailed": "No se pudieron cargar los transfers del cliente.",
+      "loadMore": "Cargar más",
+      "loading": "Cargando tus transfers…",
+      "luggageCount": "Equipaje",
+      "nearbyDrivers": "Conductores disponibles cerca: {count}",
+      "nextTransfer": "Próximo transfer",
+      "noActiveTransfers": "No hay transfers activos.",
+      "noCurrentTransfer": "No hay ningún transfer actual.",
+      "noNextTransfer": "No hay ningún transfer próximo.",
+      "noNotes": "No hay notas adicionales.",
+      "noteSaved": "Nota actualizada correctamente.",
+      "noteQueued": "Nota guardada de forma segura y pendiente hasta recuperar conexión.",
+      "notes": "Notas o indicaciones adicionales",
+      "passengerCount": "Pasajeros",
+      "passengerReference": "Referencia del pasajero",
+      "passengersLuggage": "{passengers} pasajeros · {luggage} equipajes",
+      "pickup": "Recogida",
+      "pickupTime": "Fecha y hora de recogida (ISO)",
+      "profile": "Perfil",
+      "profileTab": "Perfil",
+      "rejectionReason": "Motivo: {reason}",
+      "rejectionReasons": {
+        "no_available_driver": "No hay ningún conductor disponible",
+        "vehicle_capacity_insufficient": "No hay ningún vehículo con capacidad suficiente",
+        "cannot_reach_pickup_in_time": "Ningún conductor puede llegar de forma segura a tiempo",
+        "invalid_route_details": "Los datos de recogida o destino están incompletos o no son válidos",
+        "operational_conflict": "Conflicto operativo",
+        "other": "El equipo de coordinación no ha podido aceptar la solicitud"
+      },
+      "removeFlight": "Eliminar información de vuelo",
+      "requestFailed": "No se pudo solicitar el transfer.",
+      "requestTab": "Solicitar",
+      "requestTransfer": "Solicitar transfer",
+      "requestValidation": "Revisa las ubicaciones, la hora y los datos de pasajeros.",
+      "saveNotes": "Guardar nota",
+      "states": {
+        "cancelled": "Transfer cancelado",
+        "completed": "Transfer completado",
+        "driver_not_assigned": "Conductor aún no asignado",
+        "driver_on_the_way": "Conductor en camino",
+        "driver_ready": "Tu conductor ya está listo para recogerte",
+        "in_progress": "Transfer en curso",
+        "needs_attention": "Coordinación está revisando tu solicitud",
+        "rejected": "Transfer rechazado"
+      },
+      "submitRequest": "Enviar solicitud",
+      "summary": "Resumen",
+      "summaryValue": "{active} activos · {upcoming} próximos",
+      "transferDetail": "Detalle del transfer",
+      "transferUnavailable": "Este transfer no está disponible.",
+      "transfers": "Transfers",
+      "transfersTab": "Transfers",
+      "timeline": "Historial del transfer",
+      "timelineEvents": {
+        "transfer_created": "Solicitud creada",
+        "driver_assigned": "Driver asignado",
+        "driver_confirmed": "Driver confirmado",
+        "driver_en_route": "Driver en camino",
+        "driver_arrived": "Driver ha llegado",
+        "passenger_on_board": "Pasajero a bordo",
+        "transfer_completed": "Transfer completado",
+        "transfer_cancelled": "Transfer cancelado",
+        "transfer_rejected": "Transfer rechazado"
+      },
+      "vehicleValue": "Vehículo: {vehicle}"
+    },
+    "offlineSync": {
+      "conflictTitle": "Un cambio offline necesita revisión",
+      "conflictDescription": "Este transfer cambió mientras estabas sin conexión. Actualiza para conservar la última versión del servidor.",
+      "refreshAndDiscard": "Cargar última versión"
+    },
     "push": {
+      "channel": "Actualizaciones de Veyro",
+      "driver_assigned": {
+        "title": "Driver asignado",
+        "body": "Abre Veyro para ver el último estado del transfer."
+      },
+      "driver_arrived": {
+        "title": "Tu driver ha llegado",
+        "body": "Abre Veyro cuando estés listo para la recogida."
+      },
+      "driver_en_route": {
+        "title": "Driver en camino",
+        "body": "Abre Veyro para ver la ETA actual."
+      },
+      "incident_opened": {
+        "title": "Nueva incidencia operativa",
+        "body": "Abre Veyro para revisar la incidencia."
+      },
+      "incident_updated": {
+        "title": "Incidencia actualizada",
+        "body": "Abre Veyro para revisar el último estado."
+      },
+      "needs_attention": {
+        "title": "Transfer necesita atención",
+        "body": "Abre Veyro para resolver el transfer de forma segura."
+      },
+      "new_request": {
+        "title": "Nueva solicitud de transfer",
+        "body": "Abre Veyro para revisar la operación del evento."
+      },
+      "transfer_completed": {
+        "title": "Transfer completado",
+        "body": "El transfer ha sido completado."
+      },
+      "transfer_created": {
+        "title": "Solicitud de transfer recibida",
+        "body": "Veyro está procesando tu solicitud."
+      },
+      "transfer_rejected": {
+        "title": "Solicitud de transfer no aceptada",
+        "body": "Abre Veyro para consultar el motivo público."
+      },
       "transfer_assigned": {
         "title": "Nuevo transfer",
         "body": "Abre Veyro para revisar tu asignación."

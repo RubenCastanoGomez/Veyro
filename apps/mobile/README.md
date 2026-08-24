@@ -1,9 +1,9 @@
 # Veyro Mobile
 
-Expo application for Veyro. Phase 2 keeps the encrypted Supabase Auth and
-event-role bootstrap from Phase 1 and implements the operational Driver app:
-shifts, transfers, state transitions, incidents, background current-location
-tracking, service maps/ETA, Realtime and privacy-safe push notifications.
+Expo application for Veyro. The three role trees are operational: the complete
+Driver workflow, the complete Client event journey and the deliberately light
+Coordinator operations surface. Auth, event isolation, encrypted cache/outbox,
+Realtime, maps/ETA and privacy-safe push infrastructure are shared.
 
 ## Requirements
 
@@ -70,6 +70,9 @@ in [MOBILE_DEVELOPMENT_BUILD.md](../../docs/MOBILE_DEVELOPMENT_BUILD.md).
 - `src/features/auth/`: Supabase Auth, recovery and password replacement
 - `src/features/event-context/`: profile, memberships and active event
 - `src/features/driver/`: Driver Home, transfers, incidents and Realtime
+- `src/features/client/`: Client Home, requests, transfer detail and Realtime
+- `src/features/coordinator/`: overview, Live Map and operational quick actions
+- `src/features/offline/`: SQLCipher cache, outbox reconciliation and conflict UI
 - `src/features/location/`: top-level background task, permissions and policy
 - `src/features/maps/`: map adapter, route query and external navigation
 - `src/features/notifications/`: installation registration and push deep links
@@ -79,7 +82,7 @@ in [MOBILE_DEVELOPMENT_BUILD.md](../../docs/MOBILE_DEVELOPMENT_BUILD.md).
 - `src/config/`: environment and public configuration
 - `src/theme/`: system light/dark tokens
 - `src/services/`: Supabase singleton, lifecycle, Query Client and safe logger
-- `src/storage/`: encrypted SecureStore adapter
+- `src/storage/`: SecureStore plus the encrypted SQLCipher private database
 - `src/test/`: test setup and shared render helpers
 
 The app imports domain types, database types, validation, translations and
@@ -111,7 +114,7 @@ EXPO_PUBLIC_SUPABASE_ANON_KEY=public-anon-or-publishable-key
 ```
 
 `EXPO_PUBLIC_API_BASE_URL` is optional for Auth-only startup, but is required
-to load the authenticated Driver road route and ETA endpoint.
+for Driver routing and all Client/Coordinator mobile BFF operations.
 Missing or malformed Supabase values produce a controlled configuration state
 instead of a crash. HTTP is accepted only for `localhost`/`127.0.0.1` in
 development.
@@ -139,7 +142,7 @@ Manual setup still required:
 
 1. Configure Apple Developer team, App Store Connect and signing.
 2. Configure Google Play Console and Android signing.
-3. Configure APNs and FCM in the later push-notification phase.
+3. Configure APNs and FCM for real-device push delivery.
 4. Create the development, staging and production EAS environments with their public values.
 5. Transfer the EAS project to the organization account before production governance requires it.
 
@@ -152,7 +155,7 @@ completed on 4 August 2026 (`d85d314f-147a-425f-9942-edc45a3fe44c`), was
 installed on an Android API 36 emulator and connected to Metro successfully.
 After applying the final Expo SDK 57 patch releases, CNG generated a clean
 Android project and Gradle assembled a second local Development Build with Expo
-57.0.10 and React Native 0.86.2. That APK was installed on the same emulator and
+57.0.16 and React Native 0.86.2. That APK was installed on the same emulator and
 passed real Driver login plus encrypted session/event restoration after a cold
 restart. APKs remain outside Git. Regenerate the client again whenever native
 dependencies or plugins change.
@@ -198,8 +201,9 @@ Workspace CI runs those checks together with shared-package boundaries, formatti
 - Auth refresh and private bootstrap reads start only after connectivity is
   explicitly `online`; offline startup with a stored session never authorizes
   cached private data.
-- Upgrade infrastructure currently defaults to supported because no trusted
-  minimum-version source exists yet.
+- Upgrade infrastructure reads the trusted server-side mobile version policy.
+  Empty minimum/latest environment values intentionally produce no block;
+  configured semantic versions can recommend or require an update per platform.
 
 Recovery sends a generic response, validates the configured app scheme and
 requires a real `PASSWORD_RECOVERY` session before opening reset-password. The
@@ -209,7 +213,7 @@ links fail closed and recovery state is cleared without logging tokens.
 See [MOBILE_AUTH_BOOTSTRAP.md](../../docs/mobile/MOBILE_AUTH_BOOTSTRAP.md) for
 the architecture, RLS classification, testing and Supabase Dashboard checklist.
 
-## Driver operations
+## Role operations
 
 The Driver role is implemented end to end in source. Deploy migration
 `20260817160212_mobile_driver_operations.sql` before exercising secure location,
@@ -219,6 +223,9 @@ state commands and push in a target Supabase project. Detailed references:
 - [Location and tracking](../../docs/mobile/MOBILE_DRIVER_LOCATION.md)
 - [Maps and ETA](../../docs/mobile/MOBILE_DRIVER_MAPS.md)
 - [Push notifications](../../docs/mobile/MOBILE_PUSH_NOTIFICATIONS.md)
+- [Client Mobile](../../docs/mobile/MOBILE_CLIENT.md)
+- [Coordinator Mobile](../../docs/mobile/MOBILE_COORDINATOR.md)
+- [Offline sync](../../docs/mobile/MOBILE_OFFLINE_SYNC.md)
 
 Android API 36 compiles and runs through a local Development Build. iOS config
 and export pass, but physical iOS background tracking remains unverified. The
@@ -228,8 +235,15 @@ lifecycle, incident creation/detail, MapLibre/OpenFreeMap route rendering, ETA,
 external-navigation selection and clean end-shift shutdown. Temporary QA rows
 were removed afterward. Physical screen-off/background soak, long network loss,
 real push delivery and iOS native execution remain external/device validation.
-Client and Coordinator business trees, general encrypted offline cache/outbox,
-MFA and store publication remain future phases.
+The 24 August 2026 Android API 36 smoke additionally covered Client Home,
+Request, paginated transfers, safe detail/live status and Profile; Coordinator
+Overview, Live Map, selected Driver route/ETA, transfers, attention actions,
+incidents and Drivers; logout/login isolation; and a Driver regression with
+restored shift, active tracking, a real current-location upsert and service-map
+route/ETA. The Client and Coordinator flows and encrypted offline cache/outbox
+are therefore implemented and natively exercised. A prolonged three-device
+cross-role journey, MFA, real APNs/FCM delivery and store publication remain
+validation/release work rather than application features.
 
 `pnpm audit --prod` currently reports two upstream `image-size@2.0.2`
 advisories through Expo/Metro. The registry does not yet publish the `2.0.3`

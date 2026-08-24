@@ -200,7 +200,7 @@ describe("client transfer live status", () => {
     );
 
     expect(service).toContain('access?.role !== "client"');
-    expect(service).toContain('.eq("client_id", user.id)');
+    expect(service).toContain('.eq("client_id", userId)');
     expect(service).toContain('.eq("event_id", eventId)');
     expect(service).toContain('.from("driver_locations")');
     expect(service).toContain("checkRateLimit");

@@ -4,18 +4,15 @@ import * as Device from "expo-device";
 import * as Notifications from "expo-notifications";
 
 import { getDictionary, translate, type Locale } from "@veyro/i18n";
-import { getInstallationId } from "@mobile/features/location";
+import { getInstallationId } from "@mobile/features/location/installation";
 import { getSupabaseClient } from "@mobile/services/supabase";
 
-export async function registerDriverPushNotifications(locale: Locale) {
+export async function registerMobilePushNotifications(locale: Locale) {
   if (!Device.isDevice) return { status: "unavailable" as const };
   if (Platform.OS === "android") {
     await Notifications.setNotificationChannelAsync("driver-operations", {
       importance: Notifications.AndroidImportance.HIGH,
-      name: translate(
-        getDictionary(locale),
-        "mobile.driver.notificationChannel"
-      ),
+      name: translate(getDictionary(locale), "mobile.push.channel"),
       vibrationPattern: [0, 200, 150, 200]
     });
   }
@@ -44,7 +41,7 @@ export async function registerDriverPushNotifications(locale: Locale) {
   return { status: "registered" as const };
 }
 
-export async function disableDriverPushNotifications() {
+export async function disableMobilePushNotifications() {
   const installationId = await getInstallationId();
   const { error } = await getSupabaseClient().rpc(
     "disable_mobile_device_installation",
@@ -52,3 +49,6 @@ export async function disableDriverPushNotifications() {
   );
   if (error) throw new Error(error.message);
 }
+
+export const registerDriverPushNotifications = registerMobilePushNotifications;
+export const disableDriverPushNotifications = disableMobilePushNotifications;

@@ -144,8 +144,8 @@ describe("mobile Driver database security", () => {
     const observer = read(
       "apps/mobile/src/features/notifications/notification-observer.tsx"
     );
-    expect(observer).toContain('item.role === "driver"');
     expect(observer).toContain('item.status === "active"');
+    expect(observer).toContain('membership.role === "driver"');
     expect(observer).toContain("await event.selectEvent(eventId)");
     expect(observer.indexOf("await event.selectEvent(eventId)")).toBeLessThan(
       observer.indexOf("router.push")

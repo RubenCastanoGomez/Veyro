@@ -3,7 +3,7 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { AppButton, AppCard, AppText, Screen } from "@mobile/components";
-import { useAuth } from "@mobile/features/auth";
+import { useAuth } from "@mobile/features/auth/auth-provider";
 import { useMobileI18n } from "@mobile/features/i18n";
 
 import { useActiveEvent } from "./event-context-provider";

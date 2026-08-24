@@ -16,7 +16,9 @@ import type { Database } from "@veyro/database-types";
 import type { SignInInput, UpdatePasswordInput } from "@veyro/validation";
 
 import { publicConfig } from "@mobile/config";
+import { stopDriverTracking } from "@mobile/features/location/tracking";
 import { useNetwork } from "@mobile/features/network";
+import { disableMobilePushNotifications } from "@mobile/features/notifications/notifications";
 import { secureLogger } from "@mobile/services/secure-logger";
 import {
   getSupabaseClient,
@@ -24,7 +26,7 @@ import {
   subscribeToAuthLifecycle,
   SupabaseConfigurationError
 } from "@mobile/services/supabase";
-import { secureStorage } from "@mobile/storage";
+import { purgePrivateDatabase, secureStorage } from "@mobile/storage";
 
 import { applyRecoveryLink, parseRecoveryLink } from "./auth-deep-link";
 import { mapAuthError } from "./auth.errors";
@@ -68,9 +70,11 @@ export function AuthProvider({ children, client }: AuthProviderProps) {
   }, []);
 
   const clearPrivateState = useCallback(async () => {
+    await stopDriverTracking().catch(() => {});
     await queryClient.cancelQueries();
     queryClient.clear();
     await secureStorage.removeItem(MOBILE_AUTH_STORAGE_KEY).catch(() => {});
+    await purgePrivateDatabase().catch(() => {});
     activeUserIdRef.current = null;
     setSession(null);
     setErrorCode(null);
@@ -364,6 +368,11 @@ export function AuthProvider({ children, client }: AuthProviderProps) {
 
   const signOut = useCallback(async () => {
     const supabase = clientRef.current;
+
+    await Promise.allSettled([
+      stopDriverTracking(),
+      supabase ? disableMobilePushNotifications() : Promise.resolve()
+    ]);
 
     if (supabase) {
       try {

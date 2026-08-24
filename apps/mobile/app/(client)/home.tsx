@@ -1,5 +1,5 @@
-import { AuthenticatedShellScreen } from "@mobile/features/shell";
+import { ClientHomeScreen } from "@mobile/features/client";
 
 export default function ClientHomeRoute() {
-  return <AuthenticatedShellScreen />;
+  return <ClientHomeScreen />;
 }
