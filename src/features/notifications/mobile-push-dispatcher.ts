@@ -5,10 +5,17 @@ import { getDictionary, translate, type Locale } from "@veyro/i18n";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 const EXPO_PUSH_URL = "https://exp.host/--/api/v2/push/send";
+const EXPO_RECEIPTS_URL = "https://exp.host/--/api/v2/push/getReceipts";
 
 type ExpoTicket = {
   details?: { error?: string };
   id?: string;
+  message?: string;
+  status: "error" | "ok";
+};
+
+type ExpoReceipt = {
+  details?: { error?: string };
   message?: string;
   status: "error" | "ok";
 };
@@ -59,8 +66,77 @@ async function sendExpoPush(input: {
   }
 }
 
+async function reconcileExpoReceipts() {
+  const admin = createSupabaseAdminClient();
+  const { data: deliveries } = await admin
+    .from("notification_deliveries")
+    .select("id,installation_id,provider_receipt_id")
+    .eq("provider", "expo")
+    .eq("status", "queued")
+    .not("provider_receipt_id", "is", null)
+    .limit(100);
+  const pending = (deliveries ?? []).filter(
+    (delivery): delivery is typeof delivery & { provider_receipt_id: string } =>
+      Boolean(delivery.provider_receipt_id)
+  );
+  if (!pending.length) return { checked: 0, failed: 0, sent: 0 };
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8_000);
+  try {
+    const response = await fetch(EXPO_RECEIPTS_URL, {
+      body: JSON.stringify({
+        ids: pending.map((item) => item.provider_receipt_id)
+      }),
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json"
+      },
+      method: "POST",
+      signal: controller.signal
+    });
+    if (!response.ok) return { checked: 0, failed: 0, sent: 0 };
+    const payload = (await response.json()) as {
+      data?: Record<string, ExpoReceipt>;
+    };
+    let failed = 0;
+    let sent = 0;
+    for (const delivery of pending) {
+      const receipt = payload.data?.[delivery.provider_receipt_id];
+      if (!receipt) continue;
+      const invalidToken = receipt.details?.error === "DeviceNotRegistered";
+      const status = invalidToken
+        ? "invalid_token"
+        : receipt.status === "ok"
+          ? "sent"
+          : "failed";
+      await admin
+        .from("notification_deliveries")
+        .update({
+          error_code: receipt.details?.error ?? receipt.message ?? null,
+          status
+        })
+        .eq("id", delivery.id);
+      if (invalidToken && delivery.installation_id) {
+        await admin
+          .from("device_installations")
+          .update({ enabled: false, expo_push_token: null })
+          .eq("id", delivery.installation_id);
+      }
+      if (status === "sent") sent += 1;
+      else failed += 1;
+    }
+    return { checked: pending.length, failed, sent };
+  } catch {
+    return { checked: 0, failed: 0, sent: 0 };
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 export async function dispatchMobilePushBatch(limit = 50) {
   const admin = createSupabaseAdminClient();
+  const receipts = await reconcileExpoReceipts();
   const { data: jobs, error } = await admin.rpc(
     "claim_mobile_notification_outbox",
     { target_limit: limit }
@@ -177,5 +253,5 @@ export async function dispatchMobilePushBatch(limit = 50) {
     if (accepted === 0) failed += 1;
   }
 
-  return { claimed: jobs?.length ?? 0, deliveries, failed };
+  return { claimed: jobs?.length ?? 0, deliveries, failed, receipts };
 }

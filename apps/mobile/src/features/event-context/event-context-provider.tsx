@@ -14,7 +14,7 @@ import {
 import type { MobileEventMembership } from "@veyro/api-contracts";
 import type { Database } from "@veyro/database-types";
 
-import { useAuth } from "@mobile/features/auth";
+import { useAuth } from "@mobile/features/auth/auth-provider";
 import { useMobileI18n } from "@mobile/features/i18n";
 import { useNetwork } from "@mobile/features/network";
 import { secureLogger } from "@mobile/services/secure-logger";

@@ -105,6 +105,13 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         }
       ],
       [
+        "expo-sqlite",
+        {
+          enableFTS: false,
+          useSQLCipher: true
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           image: "./assets/splash-icon.png",

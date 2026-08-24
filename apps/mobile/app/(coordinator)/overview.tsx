@@ -1,5 +1,5 @@
-import { AuthenticatedShellScreen } from "@mobile/features/shell";
+import { CoordinatorOverviewScreen } from "@mobile/features/coordinator";
 
 export default function CoordinatorOverviewRoute() {
-  return <AuthenticatedShellScreen />;
+  return <CoordinatorOverviewScreen />;
 }

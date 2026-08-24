@@ -12,7 +12,7 @@ import { AppState } from "react-native";
 
 import type { TransferStatus } from "@veyro/domain";
 
-import { useActiveEvent } from "@mobile/features/event-context";
+import { useActiveEvent } from "@mobile/features/event-context/event-context-provider";
 import { useMobileI18n } from "@mobile/features/i18n";
 import { useNetwork } from "@mobile/features/network";
 

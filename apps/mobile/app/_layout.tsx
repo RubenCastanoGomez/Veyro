@@ -9,6 +9,7 @@ import { EventProvider } from "@mobile/features/event-context";
 import { MobileI18nProvider } from "@mobile/features/i18n";
 import { NetworkProvider } from "@mobile/features/network";
 import { NotificationObserver } from "@mobile/features/notifications";
+import { OfflineSyncProvider } from "@mobile/features/offline";
 import { UpgradeProvider } from "@mobile/features/upgrade";
 import { MobileQueryProvider } from "@mobile/services/query-client";
 import { MobileThemeProvider, useMobileTheme } from "@mobile/theme";
@@ -43,9 +44,11 @@ export default function RootLayout() {
               <AuthProvider>
                 <EventProvider>
                   <UpgradeProvider>
-                    <NotificationObserver>
-                      <RootNavigator />
-                    </NotificationObserver>
+                    <OfflineSyncProvider>
+                      <NotificationObserver>
+                        <RootNavigator />
+                      </NotificationObserver>
+                    </OfflineSyncProvider>
                   </UpgradeProvider>
                 </EventProvider>
               </AuthProvider>

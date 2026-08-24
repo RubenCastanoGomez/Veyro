@@ -35,3 +35,16 @@ jest.mock("expo-linking", () => ({
   ),
   getInitialURL: jest.fn(async () => null)
 }));
+
+jest.mock("expo-notifications", () => ({
+  AndroidImportance: { HIGH: 4 },
+  addNotificationResponseReceivedListener: jest.fn(() => ({
+    remove: jest.fn()
+  })),
+  clearLastNotificationResponse: jest.fn(),
+  getExpoPushTokenAsync: jest.fn(async () => ({ data: "ExpoPushToken[test]" })),
+  getLastNotificationResponse: jest.fn(() => null),
+  getPermissionsAsync: jest.fn(async () => ({ status: "granted" })),
+  requestPermissionsAsync: jest.fn(async () => ({ status: "granted" })),
+  setNotificationChannelAsync: jest.fn(async () => null)
+}));

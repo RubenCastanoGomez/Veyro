@@ -141,19 +141,45 @@ export async function getClientTransferLiveStatus(
     throw new ClientTransferLiveStatusError("rate_limited");
   }
 
-  const { data: transfer } = await supabase
+  return getClientTransferLiveStatusForActor({
+    eventId,
+    transferId,
+    userId: user.id
+  });
+}
+
+export async function getClientTransferLiveStatusForActor({
+  eventId,
+  transferId,
+  userId
+}: {
+  eventId: string;
+  transferId: string;
+  userId: string;
+}): Promise<ClientTransferLiveStatus> {
+  if (
+    !z.string().uuid().safeParse(eventId).success ||
+    !z.string().uuid().safeParse(transferId).success ||
+    !z.string().uuid().safeParse(userId).success
+  ) {
+    throw new ClientTransferLiveStatusError("invalid_request");
+  }
+
+  const admin = createSupabaseAdminClient();
+  const { data: transfer } = await admin
     .from("transfers")
-    .select("*")
+    .select(
+      "id,event_id,client_id,origin_location_id,destination_location_id,passenger_count,luggage_count,requires_capacity_review,assigned_driver_id,status,driver_arrived_at"
+    )
     .eq("id", transferId)
     .eq("event_id", eventId)
-    .eq("client_id", user.id)
+    .eq("client_id", userId)
     .maybeSingle();
 
   if (!transfer) {
     throw new ClientTransferLiveStatusError("not_found");
   }
 
-  const admin = createSupabaseAdminClient();
   const [
     locationsResult,
     driversResult,

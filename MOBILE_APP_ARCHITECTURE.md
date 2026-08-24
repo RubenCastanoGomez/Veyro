@@ -1512,9 +1512,10 @@ Estado del cierre Driver Mobile (17 de agosto de 2026):
 - `MOB-019` y `MOB-020`: base funcional completada (registro/revocación,
   preferencias, outbox, entregas y worker). La entrega push real necesita
   credenciales APNs/FCM, scheduler y dispositivo físico.
-- `MOB-027`: pendiente. El último punto GPS offline tiene una cola acotada
-  específica, pero no existe todavía la outbox general cifrada con resolución
-  de conflictos definida por esta tarea.
+- `MOB-027`: implementada en la Fase 3 con SQLite/SQLCipher, clave en SecureStore,
+  cache por usuario/evento, outbox versionada, retries acotados, conflicto visible
+  y purge completo en logout. La ubicación conserva su cola separada de último
+  punto y nunca genera histórico GPS.
 
 ### 23.1 Primer bloque recomendado
 
@@ -1907,6 +1908,60 @@ El dispatcher push requiere invocar
 ofrece frecuencia suficiente para alertas operativas; producción debe usar un
 scheduler protegido o un plan compatible. Los documentos operativos viven en
 `docs/mobile/MOBILE_DRIVER_*.md`.
+
+## 28.2. Estado de implementación Client, Coordinator y robustez compartida
+
+La Fase 3 implementa `MOB-027` a `MOB-034` en la rama
+`feature/mobile-client-coordinator`. El estado funcional incluye:
+
+- Client Home, request idempotente, listas paginadas, detalle seguro, timeline
+  público, notes con control de versión, cancelación server-side, ETA, Realtime
+  y push sin acceso directo a `driver_locations`;
+- Coordinator Light con overview, transfers operativos, incidencias, Drivers,
+  Live Map MapLibre/OpenFreeMap, actividad/freshness y una ruta seleccionada
+  obtenida mediante `RoutingProvider` server-side;
+- cache privado y outbox general en `expo-sqlite` con SQLCipher, clave en
+  SecureStore, migrations locales, estados de retry/conflicto y purge en logout;
+- política de versión server-side (`supported`, `recommended`, `required`) por
+  plataforma y comparación semántica testeada;
+- push para los tres roles, deep links con revalidación de Auth/evento/recurso y
+  reconciliación de tickets/receipts de Expo.
+
+Estado del backlog al 24 de agosto de 2026:
+
+- `MOB-027`, `MOB-028`, `MOB-029`, `MOB-030`, `MOB-031`, `MOB-032`, `MOB-033`
+  y `MOB-034`: implementados, cubiertos por tests y validados en un Development
+  Build Android API 36. La validación nativa recorrió Client Home/Request/
+  Transfers/Detail/Profile, Coordinator Overview/Live Map/Transfers/Incidents/
+  Drivers, selección de Driver con ruta y ETA, cambio de usuario con purge y
+  regresión Driver con restauración de turno, tracking y mapa de servicio.
+- Stack efectivo de esta validación: Expo 57.0.16, Expo Router 57.0.16,
+  React Native 0.86.2, Expo SQLite 57.0.1 con SQLCipher, Expo Notifications
+  57.0.14, Expo Location/TaskManager 57.0.13, Expo Updates 57.0.17 y MapLibre
+  React Native 11.3.6.
+- El build nativo local compiló e instaló el APK de desarrollo. La prueba remota
+  confirmó un nuevo current-location upsert del Driver con sequence monotónica y
+  cero pares duplicados `event_id + driver_id`.
+
+La migración `20260824120000_mobile_client_coordinator_notifications.sql`
+añade únicamente productores de outbox Client/Coordinator. Sus funciones
+`SECURITY DEFINER` usan `search_path` vacío, referencias de esquema explícitas y
+no tienen permiso de ejecución para `PUBLIC`, `anon` ni `authenticated`.
+
+La operación principal no espera al proveedor push. Producción todavía debe
+configurar un scheduler protegido para
+`/api/internal/mobile-notifications`; Vercel Hobby no ofrece una frecuencia
+operativa suficiente. La entrega APNs/FCM real, el soak offline/background
+prolongado, el recorrido humano request-to-completion con tres dispositivos y
+la ejecución nativa iOS se registran como validaciones externas, no como éxitos
+implícitos de los tests automatizados y del smoke Android de un dispositivo.
+
+Documentación operativa:
+
+- `docs/mobile/MOBILE_CLIENT.md`
+- `docs/mobile/MOBILE_COORDINATOR.md`
+- `docs/mobile/MOBILE_OFFLINE_SYNC.md`
+- `docs/mobile/MOBILE_PUSH_NOTIFICATIONS.md`
 
 ## 29. Conclusión ejecutiva
 

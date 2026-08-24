@@ -46,7 +46,7 @@ function revalidateTransferViews(transferId: string) {
   revalidatePath("/driver/transfers");
 }
 
-async function notifyRejectedTransferClient({
+export async function notifyRejectedTransferClient({
   fallbackLocale,
   reason,
   transfer

@@ -22,3 +22,5 @@ export async function GET(request: NextRequest) {
     { headers: { "X-Correlation-Id": correlationId } }
   );
 }
+
+export const POST = GET;

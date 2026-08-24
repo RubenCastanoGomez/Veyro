@@ -73,7 +73,7 @@ export function ServiceMap({
   );
   const routeFeature = useMemo<GeoJSON.Feature<GeoJSON.LineString> | null>(
     () =>
-      route?.geometry.length
+      route && route.geometry.length >= 2
         ? {
             geometry: {
               coordinates: route.geometry.map(toLngLat),
