@@ -34,7 +34,8 @@ export function ClientRequestScreen() {
   const eventId = event.membership?.eventId ?? "";
   const locations = useClientLocations();
   const createTransfer = useCreateClientTransfer();
-  const { clear, draft, setDraft } = useClientTransferDraft(eventId);
+  const { clear, draft, isHydrated, setDraft } =
+    useClientTransferDraft(eventId);
   const [locationSearch, setLocationSearch] = useState("");
   const [error, setError] = useState<string | null>(null);
   const locationOptions = useMemo(() => {
@@ -60,16 +61,24 @@ export function ClientRequestScreen() {
   }
 
   async function submit() {
-    if (!event.membership || network.status !== "online") {
+    if (!event.membership || !isHydrated || network.status !== "online") {
       setError(text("client.requestRequiresConnection"));
       return;
     }
     const requestedPickupAt =
       draft.pickupMode === "now"
         ? null
-        : composeLocalDateTime(draft.pickupDate, draft.pickupTime);
+        : composeLocalDateTime(
+            draft.pickupDate,
+            draft.pickupTime,
+            event.membership.timezone
+          );
     const flightScheduledArrival = draft.isFlightRelated
-      ? composeLocalDateTime(draft.flightDate, draft.flightTime)
+      ? composeLocalDateTime(
+          draft.flightDate,
+          draft.flightTime,
+          event.membership.timezone
+        )
       : null;
     const request: ClientCreateTransferRequest = {
       airline: draft.airline || null,
@@ -114,7 +123,7 @@ export function ClientRequestScreen() {
         subtitle={text("client.requestSubtitle")}
         title={text("client.requestTransfer")}
       />
-      {locations.isLoading ? (
+      {locations.isLoading || !isHydrated ? (
         <LoadingState label={text("client.loadingLocations")} />
       ) : locations.isError ? (
         <ErrorState
@@ -296,6 +305,7 @@ export function ClientRequestScreen() {
       <AppButton
         disabled={
           createTransfer.isPending ||
+          !isHydrated ||
           network.status !== "online" ||
           !locations.data?.length
         }

@@ -67,4 +67,21 @@ describe("mobileApiFetch", () => {
 
     await result;
   });
+
+  it("propagates a caller signal aborted before fetch starts", async () => {
+    const controller = new AbortController();
+    controller.abort("query-cancelled");
+    const fetchMock = jest
+      .spyOn(global, "fetch")
+      .mockImplementation((_input, init) => {
+        expect(init?.signal?.aborted).toBe(true);
+        expect(init?.signal?.reason).toBe("query-cancelled");
+        return Promise.reject(new Error("caller-aborted"));
+      });
+
+    await expect(
+      mobileApiFetch("/cancelled", {}, controller.signal)
+    ).rejects.toThrow("caller-aborted");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
 });

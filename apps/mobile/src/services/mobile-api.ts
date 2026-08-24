@@ -30,7 +30,11 @@ export async function mobileApiFetch<T>(
   const requestCorrelationId = randomUUID();
   const requestController = new AbortController();
   const abortRequest = () => requestController.abort(signal?.reason);
-  signal?.addEventListener("abort", abortRequest, { once: true });
+  if (signal?.aborted) {
+    abortRequest();
+  } else {
+    signal?.addEventListener("abort", abortRequest, { once: true });
+  }
   const timeout = setTimeout(
     () => requestController.abort(),
     MOBILE_API_TIMEOUT_MS

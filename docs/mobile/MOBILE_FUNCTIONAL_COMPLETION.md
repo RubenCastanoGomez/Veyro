@@ -89,8 +89,8 @@ Final command results and counts:
 
 - Frozen install: `PASS`, lockfile unchanged.
 - TypeScript web/packages/mobile: `PASS`.
-- Vitest: `PASS`, 42 files and 264 tests.
-- Jest mobile: `PASS`, 33 suites and 107 tests, zero snapshots.
+- Vitest: `PASS`, 43 files and 266 tests.
+- Jest mobile: `PASS`, 33 suites and 110 tests, zero snapshots.
 - ESLint: `PASS`, zero warnings.
 - Prettier: `PASS`, all matched files.
 - Expo Doctor: `PASS`, 20/20 checks.
@@ -98,10 +98,15 @@ Final command results and counts:
 - Expo export Android: `PASS`, 1,826 modules.
 - Expo export iOS: `PASS`, 1,705 modules.
 - Next.js Webpack build: `PASS`, production routes generated.
-- Secret scan: `PASS`, 596 repository files checked.
+- Secret scan: `PASS`, 598 repository files checked.
 - Dependency audit: two upstream `high` advisories for transitive
   `image-size@2.0.2`. The registry still publishes `2.0.2` as latest and does
   not contain the advisory's patched `2.0.3`; no unsafe override was added.
+
+The protected PR review additionally verified and corrected event-timezone
+conversion for scheduled Client requests, disjoint Active/Upcoming lists,
+encrypted draft hydration gating and cancellation of already-aborted API
+requests. The complete validation above was repeated after those changes.
 
 ## Database and security evidence
 
