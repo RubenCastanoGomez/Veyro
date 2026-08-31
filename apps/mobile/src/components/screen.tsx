@@ -1,6 +1,8 @@
-import type { PropsWithChildren } from "react";
+import { createContext, useContext, type PropsWithChildren } from "react";
 import {
   ScrollView,
+  KeyboardAvoidingView,
+  Platform,
   StyleSheet,
   View,
   type StyleProp,
@@ -16,6 +18,11 @@ type ScreenProps = PropsWithChildren<{
   testID?: string;
 }>;
 
+const HasTabBar = createContext(false);
+export function TabScreenArea({ children }: PropsWithChildren) {
+  return <HasTabBar.Provider value>{children}</HasTabBar.Provider>;
+}
+
 export function Screen({
   children,
   contentStyle,
@@ -23,28 +30,49 @@ export function Screen({
   testID
 }: ScreenProps) {
   const theme = useMobileTheme();
+  const hasTabBar = useContext(HasTabBar);
   const content = (
-    <View style={[styles.content, { padding: theme.spacing.md }, contentStyle]}>
+    <View
+      style={[
+        styles.content,
+        {
+          padding: theme.spacing.comfortable,
+          gap: theme.spacing.comfortable,
+          maxWidth: theme.controls.contentWidth
+        },
+        contentStyle
+      ]}
+    >
       {children}
     </View>
   );
 
   return (
     <SafeAreaView
-      edges={["top", "right", "bottom", "left"]}
+      edges={
+        hasTabBar
+          ? ["top", "right", "left"]
+          : ["top", "right", "bottom", "left"]
+      }
       style={[styles.safeArea, { backgroundColor: theme.colors.background }]}
       testID={testID}
     >
-      {scroll ? (
-        <ScrollView
-          contentContainerStyle={styles.scrollContent}
-          keyboardShouldPersistTaps="handled"
-        >
-          {content}
-        </ScrollView>
-      ) : (
-        content
-      )}
+      <KeyboardAvoidingView
+        style={styles.safeArea}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      >
+        {scroll ? (
+          <ScrollView
+            contentContainerStyle={styles.scrollContent}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
+          >
+            {content}
+          </ScrollView>
+        ) : (
+          content
+        )}
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -53,8 +81,6 @@ const styles = StyleSheet.create({
   content: {
     alignSelf: "center",
     flex: 1,
-    gap: 16,
-    maxWidth: 720,
     width: "100%"
   },
   safeArea: {

@@ -16,20 +16,25 @@ export function AppInput({ error, label, style, ...props }: AppInputProps) {
 
   return (
     <View style={styles.field}>
-      <AppText nativeID={`${inputId}-label`}>{label}</AppText>
+      <AppText variant="secondary" nativeID={`${inputId}-label`}>
+        {label}
+      </AppText>
       <TextInput
         {...props}
         accessibilityLabel={label}
         accessibilityLabelledBy={`${inputId}-label`}
         placeholderTextColor={theme.colors.textMuted}
+        selectionColor={theme.colors.primary}
         style={[
           styles.input,
           {
-            backgroundColor: theme.colors.background,
+            backgroundColor: theme.colors.surface,
             borderColor: error ? theme.colors.danger : theme.colors.border,
             borderRadius: theme.radius.md,
+            minHeight: theme.controls.height,
             color: theme.colors.text
           },
+          props.multiline && { minHeight: 120, textAlignVertical: "top" },
           style
         ]}
       />
@@ -53,8 +58,7 @@ const styles = StyleSheet.create({
   input: {
     borderWidth: 1,
     fontSize: 16,
-    minHeight: 48,
-    paddingHorizontal: 12,
-    paddingVertical: 10
+    paddingHorizontal: 16,
+    paddingVertical: 14
   }
 });

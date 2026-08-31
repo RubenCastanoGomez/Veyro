@@ -10,7 +10,8 @@ import {
   ErrorState,
   LoadingState,
   Screen,
-  StatusBadge
+  StatusBadge,
+  TripSummary
 } from "@mobile/components";
 import { useMobileI18n } from "@mobile/features/i18n";
 import { useCoordinatorTransfers } from "./coordinator.queries";
@@ -49,13 +50,22 @@ export function CoordinatorTransfersScreen() {
       ) : null}
       {items.map((item) => (
         <AppCard key={item.id}>
-          <AppText>{item.passengerReference}</AppText>
-          <AppText>{`${item.originName} → ${item.destinationName}`}</AppText>
+          <AppText variant="secondary" tone="muted">
+            {item.passengerReference}
+          </AppText>
           <StatusBadge
+            status={item.status}
             label={text(`statuses.transfer.${item.status}`)}
             tone={item.status === "needs_attention" ? "danger" : "neutral"}
           />
+          <TripSummary
+            origin={item.originName}
+            destination={item.destinationName}
+            time={new Date(item.requestedPickupAt).toLocaleString()}
+          />
           <AppButton
+            icon="arrow-forward-outline"
+            variant="tertiary"
             label={text("coordinator.details")}
             onPress={() =>
               router.push({

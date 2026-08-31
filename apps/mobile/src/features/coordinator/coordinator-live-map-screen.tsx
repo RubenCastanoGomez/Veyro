@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
+import { router, type Href } from "expo-router";
+import { useMobileTheme } from "@mobile/theme";
 import {
   Camera,
   type CameraRef,
@@ -20,7 +22,8 @@ import {
   ErrorState,
   LoadingState,
   Screen,
-  StatusBadge
+  StatusBadge,
+  IconButton
 } from "@mobile/components";
 import { useMobileI18n } from "@mobile/features/i18n";
 import { toLngLat } from "@mobile/features/maps/service-map.geometry";
@@ -45,6 +48,7 @@ function point(
 
 export function CoordinatorLiveMapScreen() {
   const { text } = useMobileI18n();
+  const theme = useMobileTheme();
   const live = useCoordinatorLiveMap();
   const camera = useRef<CameraRef>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -70,7 +74,7 @@ export function CoordinatorLiveMapScreen() {
     if (!selected) return;
     camera.current?.easeTo({
       center: toLngLat(selected),
-      duration: 300,
+      duration: 0,
       zoom: 14
     });
   }, [selected]);
@@ -87,7 +91,7 @@ export function CoordinatorLiveMapScreen() {
         Math.max(...longitudes),
         Math.max(...latitudes)
       ],
-      { duration: 350, padding: { bottom: 80, left: 40, right: 40, top: 40 } }
+      { duration: 0, padding: { bottom: 80, left: 40, right: 40, top: 40 } }
     );
   }
 
@@ -116,7 +120,12 @@ export function CoordinatorLiveMapScreen() {
       testID="coordinator-live-map-screen"
     >
       <View style={styles.mapWrap}>
-        <Map mapStyle={STYLE_URL} style={styles.map}>
+        <Map
+          attribution
+          attributionPosition={{ bottom: 8, right: 8 }}
+          mapStyle={STYLE_URL}
+          style={styles.map}
+        >
           <Camera
             initialViewState={{ center: toLngLat(initial), zoom: 10 }}
             ref={camera}
@@ -126,7 +135,7 @@ export function CoordinatorLiveMapScreen() {
               <Layer
                 id="coordinator-selected-route-line"
                 paint={{
-                  "line-color": "#2563EB",
+                  "line-color": theme.colors.mapRoute,
                   "line-opacity": 0.9,
                   "line-width": 5
                 }}
@@ -143,9 +152,9 @@ export function CoordinatorLiveMapScreen() {
               <Layer
                 id={`event-location-dot-${location.id}`}
                 paint={{
-                  "circle-color": "#0F8F83",
+                  "circle-color": theme.colors.mapPickup,
                   "circle-radius": 6,
-                  "circle-stroke-color": "#FFFFFF",
+                  "circle-stroke-color": theme.colors.mapHalo,
                   "circle-stroke-width": 2
                 }}
                 type="circle"
@@ -164,13 +173,13 @@ export function CoordinatorLiveMapScreen() {
                 paint={{
                   "circle-color":
                     driver.freshness === "fresh"
-                      ? "#2563EB"
+                      ? theme.colors.mapRoute
                       : driver.freshness === "stale"
-                        ? "#F59E0B"
-                        : "#64748B",
+                        ? theme.colors.warning
+                        : theme.colors.offline,
                   "circle-radius": selectedId === driver.driverId ? 10 : 8,
-                  "circle-stroke-color": "#FFFFFF",
-                  "circle-stroke-width": 3
+                  "circle-stroke-color": theme.colors.mapHalo,
+                  "circle-stroke-width": selectedId === driver.driverId ? 5 : 3
                 }}
                 type="circle"
               />
@@ -178,35 +187,48 @@ export function CoordinatorLiveMapScreen() {
           ))}
         </Map>
         <View style={styles.controls}>
-          <AppButton
+          <IconButton
+            icon="scan-outline"
             label={text("coordinator.fitDrivers")}
             onPress={fitDrivers}
           />
           {selected ? (
-            <AppButton
+            <IconButton
+              icon="locate-outline"
               label={text("coordinator.recenter")}
               onPress={() =>
                 camera.current?.easeTo({
                   center: toLngLat(selected),
-                  duration: 250,
+                  duration: 0,
                   zoom: 15
                 })
               }
             />
           ) : null}
         </View>
+        {selected ? (
+          <ScrollView
+            style={styles.sheetWrap}
+            contentContainerStyle={styles.sheetContent}
+          >
+            <DriverSheet
+              driver={selected}
+              etaSeconds={route.data?.durationSeconds ?? null}
+              routeFailed={route.isError}
+              onClose={() => setSelectedId(null)}
+              text={text}
+            />
+          </ScrollView>
+        ) : (
+          <View
+            style={[styles.hint, { backgroundColor: theme.colors.surface }]}
+          >
+            <AppText variant="caption" tone="muted">
+              {text("coordinator.selectDriver")}
+            </AppText>
+          </View>
+        )}
       </View>
-      {selected ? (
-        <DriverSheet
-          driver={selected}
-          etaSeconds={route.data?.durationSeconds ?? null}
-          routeFailed={route.isError}
-          onClose={() => setSelectedId(null)}
-          text={text}
-        />
-      ) : (
-        <AppText tone="muted">{text("coordinator.selectDriver")}</AppText>
-      )}
     </Screen>
   );
 }
@@ -226,28 +248,43 @@ function DriverSheet({
 }) {
   return (
     <AppCard>
-      <AppText>{driver.name}</AppText>
-      <StatusBadge
-        label={text(`statuses.activity.${driver.activity}`)}
-        tone={driver.activity === "incident" ? "danger" : "neutral"}
-      />
-      <StatusBadge
-        label={text(`statuses.freshness.${driver.freshness}`)}
-        tone={
-          driver.freshness === "fresh"
-            ? "positive"
-            : driver.freshness === "stale"
-              ? "warning"
-              : "danger"
-        }
-      />
+      <View style={styles.sheetTitle}>
+        <AppText variant="cardTitle" style={{ flex: 1 }}>
+          {driver.name}
+        </AppText>
+        <IconButton
+          icon="close-outline"
+          label={text("common.cancel")}
+          onPress={onClose}
+        />
+      </View>
+      <View style={styles.badges}>
+        <StatusBadge
+          status={driver.activity}
+          label={text(`statuses.activity.${driver.activity}`)}
+        />
+        <StatusBadge
+          status={driver.freshness}
+          label={text("coordinator.freshnessValue", {
+            freshness: text(`statuses.freshness.${driver.freshness}`)
+          })}
+        />
+      </View>
       {driver.originName && driver.destinationName ? (
-        <AppText tone="muted">{`${driver.originName} → ${driver.destinationName}`}</AppText>
-      ) : null}
+        <AppText
+          variant="secondary"
+          numberOfLines={2}
+        >{`${driver.originName} → ${driver.destinationName}`}</AppText>
+      ) : (
+        <AppText variant="secondary" tone="muted">
+          {text("coordinator.noCurrentTransfer")}
+        </AppText>
+      )}
       {driver.vehicleLabel ? (
-        <AppText tone="muted">{driver.vehicleLabel}</AppText>
+        <AppText variant="caption" tone="muted">
+          {driver.vehicleLabel}
+        </AppText>
       ) : null}
-      {driver.phone ? <AppText tone="muted">{driver.phone}</AppText> : null}
       {etaSeconds !== null ? (
         <AppText>
           {text("coordinator.eta", {
@@ -255,17 +292,46 @@ function DriverSheet({
           })}
         </AppText>
       ) : null}
-      {routeFailed ? (
+      {routeFailed && driver.originName && driver.destinationName ? (
         <AppText tone="danger">{text("coordinator.routeUnavailable")}</AppText>
       ) : null}
-      <AppButton label={text("common.cancel")} onPress={onClose} />
+      <AppButton
+        icon="arrow-forward-outline"
+        label={text("coordinator.details")}
+        onPress={() =>
+          router.push({
+            pathname: "/(coordinator)/more/drivers/[id]",
+            params: { id: driver.driverId }
+          } as Href)
+        }
+        variant="tertiary"
+      />
     </AppCard>
   );
 }
 
 const styles = StyleSheet.create({
-  controls: { gap: 8, left: 12, position: "absolute", right: 12, top: 12 },
+  controls: { gap: 8, position: "absolute", right: 12, top: 12 },
+  hint: {
+    position: "absolute",
+    left: 12,
+    top: 12,
+    right: 76,
+    padding: 12,
+    borderRadius: 12,
+    maxWidth: 280
+  },
+  sheetWrap: {
+    position: "absolute",
+    bottom: 32,
+    left: 12,
+    right: 12,
+    maxHeight: "48%"
+  },
+  sheetContent: { maxWidth: 600, width: "100%", alignSelf: "center" },
+  sheetTitle: { flexDirection: "row", alignItems: "center", gap: 12 },
+  badges: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   map: { flex: 1 },
-  mapWrap: { flex: 1, minHeight: 420 },
+  mapWrap: { flex: 1, minHeight: 280 },
   screen: { maxWidth: undefined, padding: 0 }
 });

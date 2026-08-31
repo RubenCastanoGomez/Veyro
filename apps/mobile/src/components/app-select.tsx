@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useMobileI18n } from "@mobile/features/i18n";
 import { useMobileTheme } from "@mobile/theme";
@@ -28,12 +29,13 @@ export function AppSelect<T extends string>({
 }) {
   const { text } = useMobileI18n();
   const theme = useMobileTheme();
+  const insets = useSafeAreaInsets();
   const [open, setOpen] = useState(false);
   const selected = options.find((option) => option.value === value);
 
   return (
     <View style={styles.field}>
-      <AppText>{label}</AppText>
+      <AppText variant="secondary">{label}</AppText>
       <Pressable
         accessibilityLabel={label}
         accessibilityRole="button"
@@ -50,7 +52,10 @@ export function AppSelect<T extends string>({
           }
         ]}
       >
-        <AppText tone={selected ? "default" : "muted"}>
+        <AppText
+          style={{ flex: 1, minWidth: 0 }}
+          tone={selected ? "default" : "muted"}
+        >
           {selected?.label ?? placeholder}
         </AppText>
         <Ionicons
@@ -60,31 +65,68 @@ export function AppSelect<T extends string>({
         />
       </Pressable>
       <Modal
-        animationType="fade"
+        animationType="none"
         onRequestClose={() => setOpen(false)}
         transparent
         visible={open}
       >
-        <View style={styles.backdrop}>
-          <AppCard style={styles.sheet}>
-            <AppText variant="title">{label}</AppText>
+        <View
+          style={[styles.backdrop, { backgroundColor: theme.colors.backdrop }]}
+        >
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            accessibilityRole="button"
+            accessibilityLabel={text("common.cancel")}
+            onPress={() => setOpen(false)}
+          />
+          <AppCard
+            accessibilityViewIsModal
+            style={[
+              styles.sheet,
+              {
+                paddingBottom: Math.max(insets.bottom, 24),
+                borderRadius: theme.radius.sheet
+              }
+            ]}
+          >
+            <AppText variant="section">{label}</AppText>
             <ScrollView contentContainerStyle={styles.options}>
               {options.map((option) => (
-                <AppButton
+                <Pressable
                   key={option.value}
+                  accessibilityRole="button"
+                  accessibilityLabel={option.label}
                   accessibilityState={{ selected: option.value === value }}
-                  label={option.label}
                   onPress={() => {
                     onValueChange(option.value);
                     setOpen(false);
                   }}
-                  variant={option.value === value ? "primary" : "secondary"}
-                />
+                  style={({ pressed }) => [
+                    styles.option,
+                    {
+                      backgroundColor:
+                        pressed || option.value === value
+                          ? theme.colors.primarySoft
+                          : theme.colors.surface,
+                      borderRadius: theme.radius.sm
+                    }
+                  ]}
+                >
+                  <AppText style={{ flex: 1 }}>{option.label}</AppText>
+                  {option.value === value ? (
+                    <Ionicons
+                      name="checkmark-outline"
+                      size={22}
+                      color={theme.colors.primary}
+                    />
+                  ) : null}
+                </Pressable>
               ))}
             </ScrollView>
             <AppButton
               label={text("common.cancel")}
               onPress={() => setOpen(false)}
+              variant="tertiary"
             />
           </AppCard>
         </View>
@@ -95,20 +137,33 @@ export function AppSelect<T extends string>({
 
 const styles = StyleSheet.create({
   backdrop: {
-    backgroundColor: "rgba(0,0,0,0.55)",
     flex: 1,
-    justifyContent: "center",
-    padding: 24
+    justifyContent: "flex-end",
+    padding: 12
   },
   field: { gap: 6 },
   options: { gap: 8 },
-  sheet: { maxHeight: "82%" },
+  option: {
+    minHeight: 52,
+    padding: 12,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12
+  },
+  sheet: {
+    maxHeight: "82%",
+    maxWidth: 720,
+    width: "100%",
+    alignSelf: "center"
+  },
   trigger: {
     alignItems: "center",
     borderWidth: 1,
     flexDirection: "row",
     justifyContent: "space-between",
-    minHeight: 48,
-    paddingHorizontal: 12
+    minHeight: 52,
+    gap: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 16
   }
 });

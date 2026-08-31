@@ -1,5 +1,7 @@
 import { router, type Href } from "expo-router";
 import { useMemo, useState } from "react";
+import { Switch, View } from "react-native";
+import { useMobileTheme } from "@mobile/theme";
 
 import type { ClientCreateTransferRequest } from "@veyro/api-contracts";
 import { createTransferSchema } from "@veyro/validation";
@@ -31,6 +33,7 @@ export function ClientRequestScreen() {
   const event = useActiveEvent();
   const { text } = useMobileI18n();
   const network = useNetwork();
+  const theme = useMobileTheme();
   const eventId = event.membership?.eventId ?? "";
   const locations = useClientLocations();
   const createTransfer = useCreateClientTransfer();
@@ -136,6 +139,7 @@ export function ClientRequestScreen() {
       ) : (
         <>
           <AppCard>
+            <AppText variant="section">{text("ui.trip")}</AppText>
             <AppInput
               autoCapitalize="words"
               label={text("client.searchLocations")}
@@ -166,6 +170,7 @@ export function ClientRequestScreen() {
           </AppCard>
 
           <AppCard>
+            <AppText variant="section">{text("ui.passengers")}</AppText>
             <AppInput
               autoCapitalize="words"
               label={text("client.passengerReference")}
@@ -199,6 +204,7 @@ export function ClientRequestScreen() {
           </AppCard>
 
           <AppCard>
+            <AppText variant="section">{text("ui.when")}</AppText>
             <AppSelect
               label={text("client.pickupTiming")}
               onValueChange={(value) => update("pickupMode", value)}
@@ -215,7 +221,7 @@ export function ClientRequestScreen() {
                   autoCapitalize="none"
                   label={text("client.pickupDate")}
                   onChangeText={(value) => update("pickupDate", value)}
-                  placeholder="2026-08-24"
+                  placeholder={text("ui.dateFormat")}
                   value={draft.pickupDate}
                 />
                 <AppInput
@@ -223,7 +229,7 @@ export function ClientRequestScreen() {
                   keyboardType="numbers-and-punctuation"
                   label={text("client.pickupTime")}
                   onChangeText={(value) => update("pickupTime", value)}
-                  placeholder="18:30"
+                  placeholder={text("ui.timeFormat")}
                   value={draft.pickupTime}
                 />
               </>
@@ -231,14 +237,22 @@ export function ClientRequestScreen() {
           </AppCard>
 
           <AppCard>
-            <AppButton
-              label={text(
-                draft.isFlightRelated
-                  ? "client.removeFlight"
-                  : "client.addFlight"
-              )}
-              onPress={() => update("isFlightRelated", !draft.isFlightRelated)}
-            />
+            <View
+              style={{ flexDirection: "row", alignItems: "center", gap: 16 }}
+            >
+              <AppText variant="section" style={{ flex: 1 }}>
+                {text("client.flight")}
+              </AppText>
+              <Switch
+                accessibilityLabel={text("client.flight")}
+                value={draft.isFlightRelated}
+                onValueChange={(value) => update("isFlightRelated", value)}
+                trackColor={{
+                  true: theme.colors.primary,
+                  false: theme.colors.border
+                }}
+              />
+            </View>
             {draft.isFlightRelated ? (
               <>
                 <AppInput
@@ -266,7 +280,7 @@ export function ClientRequestScreen() {
                   autoCapitalize="none"
                   label={text("client.flightDate")}
                   onChangeText={(value) => update("flightDate", value)}
-                  placeholder="2026-08-24"
+                  placeholder={text("ui.dateFormat")}
                   value={draft.flightDate}
                 />
                 <AppInput
@@ -274,7 +288,7 @@ export function ClientRequestScreen() {
                   keyboardType="numbers-and-punctuation"
                   label={text("client.flightTime")}
                   onChangeText={(value) => update("flightTime", value)}
-                  placeholder="16:45"
+                  placeholder={text("ui.timeFormat")}
                   value={draft.flightTime}
                 />
               </>
@@ -303,6 +317,8 @@ export function ClientRequestScreen() {
         </AppText>
       ) : null}
       <AppButton
+        icon="arrow-forward-outline"
+        loading={createTransfer.isPending}
         disabled={
           createTransfer.isPending ||
           !isHydrated ||

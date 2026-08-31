@@ -9,7 +9,8 @@ import {
   ErrorState,
   LoadingState,
   Screen,
-  StatusBadge
+  StatusBadge,
+  TripSummary
 } from "@mobile/components";
 import { useMobileI18n } from "@mobile/features/i18n";
 import {
@@ -71,13 +72,48 @@ export function DriverTransferDetailScreen({
   }
   return (
     <Screen testID="driver-transfer-detail-screen">
-      <AppHeader title={text("driver.serviceDetail")} />
+      <AppHeader
+        onBack={() => router.back()}
+        backLabel={text("common.back")}
+        title={text("driver.serviceDetail")}
+      />
       <AppCard>
-        <AppText>{item.origin.name + " → " + item.destination.name}</AppText>
-        <AppText tone="muted">
-          {new Date(item.requestedPickupAt).toLocaleString()}
-        </AppText>
-        <StatusBadge label={text(`statuses.transfer.${item.status}`)} />
+        <StatusBadge
+          status={item.status}
+          label={text(`statuses.transfer.${item.status}`)}
+        />
+        <TripSummary
+          origin={item.origin.name}
+          destination={item.destination.name}
+          time={new Date(item.requestedPickupAt).toLocaleString()}
+        />
+        {item.allowedActions.map((action) => (
+          <AppButton
+            key={action}
+            loading={transition.isPending}
+            icon="checkmark-circle-outline"
+            label={text("driver.actions." + action)}
+            onPress={() => runAction(action)}
+            variant="primary"
+          />
+        ))}
+        {transition.error ? (
+          <AppText accessibilityLiveRegion="polite" tone="danger">
+            {text("driver.transitionFailed")}
+          </AppText>
+        ) : null}
+        <AppButton
+          icon="map-outline"
+          label={text("driver.openMap")}
+          onPress={() =>
+            router.push({
+              pathname: "/(driver)/transfers/[id]/map",
+              params: { id: item.id }
+            })
+          }
+        />
+      </AppCard>
+      <AppCard>
         <AppText>
           {text("driver.passenger", { name: item.passengerReference })}
         </AppText>
@@ -124,7 +160,9 @@ export function DriverTransferDetailScreen({
       </AppCard>
       {item.isFlightRelated ? (
         <AppCard>
-          <AppText>{text("driver.flightInformation")}</AppText>
+          <AppText variant="section">
+            {text("driver.flightInformation")}
+          </AppText>
           <AppText>
             {[
               item.airline,
@@ -143,30 +181,14 @@ export function DriverTransferDetailScreen({
         </AppCard>
       ) : null}
       <AppCard>
-        <AppText>{text("driver.serviceNotes")}</AppText>
+        <AppText variant="section">{text("driver.serviceNotes")}</AppText>
         <AppText style={{ flexWrap: "wrap" }}>
           {item.notes || text("driver.noNotes")}
         </AppText>
       </AppCard>
       <AppButton
-        label={text("driver.openMap")}
-        onPress={() =>
-          router.push({
-            pathname: "/(driver)/transfers/[id]/map",
-            params: { id: item.id }
-          })
-        }
-      />
-      {item.allowedActions.map((action) => (
-        <AppButton
-          key={action}
-          disabled={transition.isPending}
-          label={text("driver.actions." + action)}
-          onPress={() => runAction(action)}
-          variant="primary"
-        />
-      ))}
-      <AppButton
+        icon="alert-circle-outline"
+        variant="tertiary"
         label={text("driver.reportIncident")}
         onPress={() =>
           router.push({
@@ -175,9 +197,6 @@ export function DriverTransferDetailScreen({
           })
         }
       />
-      {transition.error ? (
-        <AppText tone="danger">{text("driver.transitionFailed")}</AppText>
-      ) : null}
     </Screen>
   );
 }

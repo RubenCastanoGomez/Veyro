@@ -9,3 +9,7 @@ export * from "./app-text";
 export * from "./offline-banner";
 export * from "./screen";
 export * from "./status-badge";
+export * from "./icon-button";
+export * from "./trip-summary";
+export * from "./info-row";
+export * from "./identity-card";

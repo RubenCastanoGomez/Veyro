@@ -1,12 +1,12 @@
 import type { PropsWithChildren } from "react";
 import { StyleSheet, Text, type TextProps } from "react-native";
 
-import { useMobileTheme } from "@mobile/theme";
+import { useMobileTheme, type MobileTheme } from "@mobile/theme";
 
 type AppTextProps = PropsWithChildren<
   TextProps & {
     tone?: "default" | "muted" | "danger";
-    variant?: "body" | "caption" | "title";
+    variant?: keyof MobileTheme["typography"];
   }
 >;
 
@@ -32,9 +32,8 @@ export function AppText({
         styles.base,
         {
           color,
-          fontSize: theme.typography[variant]
+          ...theme.typography[variant]
         },
-        variant === "title" && styles.title,
         style
       ]}
     >
@@ -46,10 +45,6 @@ export function AppText({
 const styles = StyleSheet.create({
   base: {
     letterSpacing: 0,
-    lineHeight: 24
-  },
-  title: {
-    fontWeight: "700",
-    lineHeight: 30
+    flexShrink: 1
   }
 });

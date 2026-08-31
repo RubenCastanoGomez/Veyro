@@ -45,14 +45,21 @@ export function CoordinatorIncidentsScreen() {
       ) : null}
       {items.map((item) => (
         <AppCard key={item.id}>
-          <AppText>
+          <AppText variant="cardTitle">
             {text("coordinator.incidentType", {
               type: text(`driver.incidentTypes.${item.type}`)
             })}
           </AppText>
-          <AppText tone="muted">{item.description}</AppText>
-          <StatusBadge label={text(`statuses.incident.${item.status}`)} />
+          <AppText tone="muted" numberOfLines={3}>
+            {item.description}
+          </AppText>
+          <StatusBadge
+            status={item.status}
+            label={text(`statuses.incident.${item.status}`)}
+          />
           <AppButton
+            icon="arrow-forward-outline"
+            variant="tertiary"
             label={text("coordinator.details")}
             onPress={() =>
               router.push({

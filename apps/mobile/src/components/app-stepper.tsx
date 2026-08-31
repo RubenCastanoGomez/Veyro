@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { useMobileTheme } from "@mobile/theme";
+import { useMobileI18n } from "@mobile/features/i18n";
 
 import { AppText } from "./app-text";
 
@@ -18,15 +19,16 @@ export function AppStepper({
   onChange: (value: number) => void;
   value: number;
 }) {
+  const { text } = useMobileI18n();
   const decrementDisabled = value - 1 < min;
   const incrementDisabled = value + 1 > max;
   return (
     <View style={styles.field}>
-      <AppText>{label}</AppText>
+      <AppText variant="secondary">{label}</AppText>
       <View style={styles.row}>
         <AppStepperButton
           disabled={decrementDisabled}
-          label={`${label} remove`}
+          label={text("common.decrease", { label })}
           name="remove"
           onPress={() => onChange(value - 1)}
         />
@@ -35,7 +37,7 @@ export function AppStepper({
         </AppText>
         <AppStepperButton
           disabled={incrementDisabled}
-          label={`${label} add`}
+          label={text("common.increase", { label })}
           name="add"
           onPress={() => onChange(value + 1)}
         />
@@ -69,6 +71,8 @@ function AppStepperButton({
           backgroundColor: theme.colors.surface,
           borderColor: theme.colors.border,
           borderRadius: theme.radius.md,
+          height: theme.controls.icon,
+          width: theme.controls.icon,
           opacity: disabled ? 0.4 : pressed ? 0.72 : 1
         }
       ]}
@@ -82,9 +86,7 @@ const styles = StyleSheet.create({
   control: {
     alignItems: "center",
     borderWidth: 1,
-    height: 48,
-    justifyContent: "center",
-    width: 48
+    justifyContent: "center"
   },
   field: { gap: 6 },
   row: { alignItems: "center", flexDirection: "row", gap: 12 },

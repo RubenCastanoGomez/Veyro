@@ -1,0 +1,174 @@
+import { fireEvent } from "@testing-library/react-native";
+import { Alert } from "react-native";
+import { getDictionary, translate, type Locale } from "@veyro/i18n";
+
+import { renderWithMobileProviders } from "@mobile/test/render";
+import { DriverHomeScreen } from "./driver-home-screen";
+import { DriverTransferDetailScreen } from "./driver-transfer-detail-screen";
+
+let mockLocale: Locale = "en";
+let mockPending = false;
+const mockPush = jest.fn();
+const mockTransition = jest.fn();
+const mockTracking = {
+  status: "active",
+  start: jest.fn(),
+  stop: jest.fn(),
+  resume: jest.fn(),
+  update: jest.fn(),
+  openSettings: jest.fn()
+};
+const mockTransfer = {
+  id: "fixture-transfer",
+  status: "assigned",
+  allowedActions: ["confirm"],
+  requestedPickupAt: "2026-08-31T09:30:00Z",
+  origin: { name: "North entrance", address: "Pickup address" },
+  destination: { name: "Event venue", address: "Destination address" },
+  passengerReference: "Demo passenger",
+  passengerCount: 2,
+  luggageCount: 1,
+  notes: "Call at arrival\nUse the accessible entrance",
+  isFlightRelated: true,
+  airline: "Demo airline",
+  flightNumber: "QA100",
+  flightTerminal: "T1",
+  assignedVehicle: { make: "Demo", model: "Van", plate: "TEST" }
+};
+
+jest.mock("expo-router", () => ({
+  router: { push: (...args: unknown[]) => mockPush(...args), back: jest.fn() }
+}));
+jest.mock("@mobile/features/i18n", () => {
+  const i18n = jest.requireActual<typeof import("@veyro/i18n")>("@veyro/i18n");
+  return {
+    useMobileI18n: () => ({
+      text: (key: string, parameters?: Record<string, string | number>) =>
+        i18n.translate(
+          i18n.getDictionary(mockLocale),
+          `mobile.${key}`,
+          parameters
+        )
+    })
+  };
+});
+jest.mock("@mobile/features/event-context", () => ({
+  useActiveEvent: () => ({ membership: { eventName: "Demo event" } })
+}));
+jest.mock("@mobile/features/location", () => ({
+  useDriverTracking: () => mockTracking
+}));
+jest.mock("@mobile/features/network", () => ({
+  useNetwork: () => ({ status: "online" })
+}));
+jest.mock("./driver.queries", () => ({
+  useDriverHome: () => ({
+    data: {
+      shift: {
+        id: "fixture-shift",
+        startedAt: "2026-08-31T08:00:00Z",
+        durationSeconds: 3600
+      },
+      currentTransfer: mockTransfer,
+      nextTransfer: null,
+      activeIncident: null,
+      vehicle: mockTransfer.assignedVehicle,
+      driverStatus: "available",
+      activity: "available",
+      lastLocationAt: new Date().toISOString()
+    }
+  }),
+  useStartDriverShift: () => ({ mutateAsync: jest.fn() }),
+  useEndDriverShift: () => ({ mutateAsync: jest.fn() }),
+  useDriverTransfer: () => ({ data: mockTransfer }),
+  useTransitionDriverTransfer: () => ({
+    isPending: mockPending,
+    mutateAsync: mockTransition
+  })
+}));
+
+function text(key: string) {
+  return translate(getDictionary(mockLocale), `mobile.${key}`);
+}
+
+describe.each<Locale>(["en", "es"])(
+  "Driver screen regression (%s)",
+  (locale) => {
+    beforeEach(() => {
+      mockLocale = locale;
+      mockPending = false;
+      mockTransfer.allowedActions = ["confirm"];
+      mockTransfer.status = "assigned";
+      jest.clearAllMocks();
+    });
+
+    it("shows an active service and only navigates from Home", async () => {
+      const view = await renderWithMobileProviders(<DriverHomeScreen />);
+      expect(view.getByText(text("driver.shiftActive"))).toBeOnTheScreen();
+      expect(view.getByText("North entrance")).toBeOnTheScreen();
+      expect(view.getByText("Event venue")).toBeOnTheScreen();
+      expect(
+        view.queryByRole("button", { name: text("driver.actions.confirm") })
+      ).toBeNull();
+      await fireEvent.press(
+        view.getByRole("button", { name: text("driver.openService") })
+      );
+      expect(mockPush).toHaveBeenCalledWith({
+        pathname: "/(driver)/transfers/[id]",
+        params: { id: mockTransfer.id }
+      });
+      expect(mockTransition).not.toHaveBeenCalled();
+    });
+
+    it("retains notes, flight, map access and the authorized detail command", async () => {
+      const view = await renderWithMobileProviders(
+        <DriverTransferDetailScreen transferId={mockTransfer.id} />
+      );
+      expect(view.getByText(mockTransfer.notes)).toBeOnTheScreen();
+      expect(view.getByText("Demo airline · QA100 · T1")).toBeOnTheScreen();
+      await fireEvent.press(
+        view.getByRole("button", { name: text("driver.openMap") })
+      );
+      expect(mockPush).toHaveBeenCalledWith({
+        pathname: "/(driver)/transfers/[id]/map",
+        params: { id: mockTransfer.id }
+      });
+      await fireEvent.press(
+        view.getByRole("button", { name: text("driver.actions.confirm") })
+      );
+      expect(mockTransition).toHaveBeenCalledWith({
+        expectedStatus: "assigned",
+        nextStatus: "confirmed",
+        transferId: mockTransfer.id
+      });
+    });
+
+    it("disables detail actions while a command is pending", async () => {
+      mockPending = true;
+      const view = await renderWithMobileProviders(
+        <DriverTransferDetailScreen transferId={mockTransfer.id} />
+      );
+      const action = view.getByRole("button", {
+        name: text("driver.actions.confirm")
+      });
+      expect(action).toBeDisabled();
+      await fireEvent.press(action);
+      expect(mockTransition).not.toHaveBeenCalled();
+    });
+
+    it("preserves completion confirmation before running its command", async () => {
+      mockTransfer.status = "passenger_on_board";
+      mockTransfer.allowedActions = ["complete"];
+      const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+      const view = await renderWithMobileProviders(
+        <DriverTransferDetailScreen transferId={mockTransfer.id} />
+      );
+      await fireEvent.press(
+        view.getByRole("button", { name: text("driver.actions.complete") })
+      );
+      expect(alert).toHaveBeenCalled();
+      expect(mockTransition).not.toHaveBeenCalled();
+      alert.mockRestore();
+    });
+  }
+);

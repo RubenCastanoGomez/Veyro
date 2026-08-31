@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Alert, Platform } from "react-native";
-import { useLocalSearchParams } from "expo-router";
-import { AppCard, AppText, Screen } from "@mobile/components";
+import { Alert, Platform, View } from "react-native";
+import { router, useLocalSearchParams } from "expo-router";
+import { AppHeader, AppText, Screen } from "@mobile/components";
 import { useDriverHome, useDriverTransfer } from "@mobile/features/driver";
 import { useActiveEvent } from "@mobile/features/event-context";
 import { useMobileI18n } from "@mobile/features/i18n";
@@ -13,6 +13,7 @@ import {
   ServiceMap
 } from "@mobile/features/maps";
 import { getSupabaseClient } from "@mobile/services/supabase";
+import { useMobileTheme } from "@mobile/theme";
 
 export default function DriverTransferMapRoute() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -20,6 +21,7 @@ export default function DriverTransferMapRoute() {
   const home = useDriverHome();
   const transfer = useDriverTransfer(id ?? "");
   const { text } = useMobileI18n();
+  const theme = useMobileTheme();
   const eventId = event.membership?.eventId ?? "";
   const location = useQuery({
     enabled: Boolean(home.data?.driverId && eventId),
@@ -95,19 +97,32 @@ export default function DriverTransferMapRoute() {
     ]);
   }
   return (
-    <Screen scroll={false} testID="driver-service-map-screen">
-      <AppCard>
-        <AppText>
-          {text("driver.routeEta", {
+    <Screen
+      contentStyle={{ padding: 0, maxWidth: undefined, gap: 8 }}
+      scroll={false}
+      testID="driver-service-map-screen"
+    >
+      <View
+        style={{
+          paddingHorizontal: theme.spacing.comfortable,
+          paddingTop: theme.spacing.md,
+          gap: theme.spacing.sm
+        }}
+      >
+        <AppHeader
+          onBack={() => router.back()}
+          backLabel={text("common.back")}
+          title={text("driver.openMap")}
+          subtitle={text("driver.routeEta", {
             minutes: route.data
               ? Math.ceil(route.data.durationSeconds / 60)
               : "--"
           })}
-        </AppText>
+        />
         {route.isError ? (
           <AppText tone="danger">{text("driver.routeUnavailable")}</AppText>
         ) : null}
-      </AppCard>
+      </View>
       <ServiceMap
         driverLabel={text("driver.driverMarker")}
         driverLocation={location.data ?? null}

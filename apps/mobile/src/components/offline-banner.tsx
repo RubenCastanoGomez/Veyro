@@ -23,15 +23,12 @@ export function OfflineBanner() {
         styles.banner,
         {
           backgroundColor: theme.colors.surface,
-          borderColor: theme.colors.warning,
-          borderRadius: theme.radius.md,
-          left: theme.spacing.md,
-          right: theme.spacing.md,
-          top: insets.top + theme.spacing.sm
+          borderColor: theme.colors.border,
+          paddingBottom: Math.max(insets.bottom, theme.spacing.compact)
         }
       ]}
     >
-      <AppText>{text("common.offline")}</AppText>
+      <AppText variant="secondary">{text("common.offline")}</AppText>
       <AppText tone="muted" variant="caption">
         {text("common.offlineDescription")}
       </AppText>
@@ -41,15 +38,8 @@ export function OfflineBanner() {
 
 const styles = StyleSheet.create({
   banner: {
-    borderWidth: 1,
-    elevation: 4,
+    borderTopWidth: 1,
     gap: 2,
-    padding: 12,
-    position: "absolute",
-    shadowColor: "#000000",
-    shadowOffset: { height: 2, width: 0 },
-    shadowOpacity: 0.18,
-    shadowRadius: 8,
-    zIndex: 100
+    padding: 12
   }
 });

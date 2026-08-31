@@ -1,15 +1,26 @@
-import { Pressable, StyleSheet, type PressableProps } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import type { ComponentProps } from "react";
+import {
+  ActivityIndicator,
+  Pressable,
+  StyleSheet,
+  type PressableProps
+} from "react-native";
 
 import { AppText } from "./app-text";
 import { useMobileTheme } from "@mobile/theme";
 
 type AppButtonProps = PressableProps & {
   label: string;
-  variant?: "danger" | "primary" | "secondary";
+  variant?: "danger" | "primary" | "secondary" | "tertiary";
+  icon?: ComponentProps<typeof Ionicons>["name"];
+  loading?: boolean;
 };
 
 export function AppButton({
   label,
+  icon,
+  loading = false,
   style,
   variant = "secondary",
   ...props
@@ -20,33 +31,54 @@ export function AppButton({
   const backgroundColor = isPrimary
     ? theme.colors.primary
     : isDanger
+      ? theme.colors.dangerSoft
+      : variant === "tertiary"
+        ? "transparent"
+        : theme.colors.surface;
+  const color = isPrimary
+    ? theme.colors.primaryText
+    : isDanger
       ? theme.colors.danger
-      : theme.colors.surface;
+      : theme.colors.primary;
 
   return (
     <Pressable
       accessibilityRole="button"
       {...props}
+      accessibilityLabel={props.accessibilityLabel ?? label}
+      disabled={props.disabled || loading}
+      accessibilityState={{
+        ...props.accessibilityState,
+        disabled: Boolean(props.disabled || loading),
+        busy: loading
+      }}
       style={(state) => [
         styles.button,
         {
-          backgroundColor,
+          backgroundColor:
+            state.pressed && isPrimary
+              ? theme.colors.primaryPressed
+              : backgroundColor,
           borderColor:
-            isPrimary || isDanger ? backgroundColor : theme.colors.border,
-          borderRadius: theme.radius.lg,
-          opacity: props.disabled ? 0.5 : state.pressed ? 0.72 : 1
+            variant === "secondary" ? theme.colors.border : "transparent",
+          borderRadius: theme.radius.md,
+          minHeight: theme.controls.height,
+          opacity: props.disabled || loading ? 0.5 : state.pressed ? 0.72 : 1
         },
         typeof style === "function" ? style(state) : style
       ]}
     >
+      {loading ? (
+        <ActivityIndicator color={color} />
+      ) : icon ? (
+        <Ionicons name={icon} size={20} color={color} accessible={false} />
+      ) : null}
       <AppText
+        variant="button"
         style={[
           styles.label,
           {
-            color:
-              isPrimary || isDanger
-                ? theme.colors.primaryText
-                : theme.colors.text
+            color
           }
         ]}
       >
@@ -59,12 +91,14 @@ export function AppButton({
 const styles = StyleSheet.create({
   button: {
     alignItems: "center",
+    flexDirection: "row",
+    gap: 8,
     borderWidth: 1,
     justifyContent: "center",
-    minHeight: 48,
-    paddingHorizontal: 16
+    paddingHorizontal: 16,
+    paddingVertical: 12
   },
   label: {
-    fontWeight: "600"
+    textAlign: "center"
   }
 });

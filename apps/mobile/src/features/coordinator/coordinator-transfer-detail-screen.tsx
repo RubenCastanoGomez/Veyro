@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Alert } from "react-native";
+import { router } from "expo-router";
 
 import type {
   CoordinatorRejectTransferRequest,
@@ -15,7 +16,8 @@ import {
   ErrorState,
   LoadingState,
   Screen,
-  StatusBadge
+  StatusBadge,
+  TripSummary
 } from "@mobile/components";
 import { useMobileI18n } from "@mobile/features/i18n";
 import {
@@ -120,17 +122,38 @@ function CoordinatorTransferDetailContent({
 
   return (
     <Screen testID="coordinator-transfer-detail-screen">
-      <AppHeader title={text("coordinator.transferDetail")} />
+      <AppHeader
+        onBack={() => router.back()}
+        backLabel={text("common.back")}
+        title={text("coordinator.transferDetail")}
+      />
       <AppCard>
-        <AppText>{data.passengerReference}</AppText>
-        <AppText>{`${data.originName} → ${data.destinationName}`}</AppText>
-        <AppText tone="muted">
-          {new Date(data.requestedPickupAt).toLocaleString()}
+        <AppText variant="secondary" tone="muted">
+          {data.passengerReference}
         </AppText>
         <StatusBadge
+          status={data.status}
           label={text(`statuses.transfer.${data.status}`)}
           tone={data.status === "needs_attention" ? "danger" : "neutral"}
         />
+        <TripSummary
+          origin={data.originName}
+          destination={data.destinationName}
+          time={new Date(data.requestedPickupAt).toLocaleString()}
+        />
+        {["requested", "assigning", "needs_attention"].includes(data.status) ? (
+          <AppButton
+            icon="refresh-outline"
+            loading={assignMutation.isPending}
+            label={text(
+              assignMutation.isPending
+                ? "coordinator.retryingAssignment"
+                : "coordinator.retryAssignment"
+            )}
+            onPress={confirmAssignmentRetry}
+            variant="primary"
+          />
+        ) : null}
         <AppText tone="muted">{data.clientName}</AppText>
         {data.clientPhone ? (
           <AppText tone="muted">{data.clientPhone}</AppText>
@@ -162,6 +185,8 @@ function CoordinatorTransferDetailContent({
           value={notes}
         />
         <AppButton
+          loading={notesMutation.isPending}
+          icon="checkmark-outline"
           disabled={notesMutation.isPending}
           label={text(
             notesMutation.isPending
@@ -185,7 +210,7 @@ function CoordinatorTransferDetailContent({
       </AppCard>
       {data.timeline.length ? (
         <AppCard>
-          <AppText>{text("coordinator.timeline")}</AppText>
+          <AppText variant="section">{text("coordinator.timeline")}</AppText>
           {data.timeline.map((event) => (
             <AppText
               key={`${event.type}-${event.at}`}
@@ -193,17 +218,6 @@ function CoordinatorTransferDetailContent({
             >{`${text(`coordinator.timelineEvents.${event.type}`)} · ${new Date(event.at).toLocaleString()}`}</AppText>
           ))}
         </AppCard>
-      ) : null}
-      {["requested", "assigning", "needs_attention"].includes(data.status) ? (
-        <AppButton
-          disabled={assignMutation.isPending}
-          label={text(
-            assignMutation.isPending
-              ? "coordinator.retryingAssignment"
-              : "coordinator.retryAssignment"
-          )}
-          onPress={confirmAssignmentRetry}
-        />
       ) : null}
       {data.status === "needs_attention" ? (
         <AppCard>

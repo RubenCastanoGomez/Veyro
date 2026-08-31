@@ -1,4 +1,5 @@
 import { Alert } from "react-native";
+import { router } from "expo-router";
 
 import {
   AppButton,
@@ -61,16 +62,23 @@ export function CoordinatorIncidentDetailScreen({
 
   return (
     <Screen>
-      <AppHeader title={text("coordinator.incidentDetail")} />
+      <AppHeader
+        onBack={() => router.back()}
+        backLabel={text("common.back")}
+        title={text("coordinator.incidentDetail")}
+      />
       <AppCard>
-        <AppText>
+        <AppText variant="cardTitle">
           {text("coordinator.incidentType", {
             type: text(`driver.incidentTypes.${incident.type}`)
           })}
         </AppText>
         <AppText>{incident.description}</AppText>
         <AppText tone="muted">{incident.driverName ?? "--"}</AppText>
-        <StatusBadge label={text(`statuses.incident.${incident.status}`)} />
+        <StatusBadge
+          status={incident.status}
+          label={text(`statuses.incident.${incident.status}`)}
+        />
       </AppCard>
       {mutation.isError ? (
         <AppText tone="danger">{text("coordinator.actionFailed")}</AppText>

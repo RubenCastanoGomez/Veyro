@@ -2,7 +2,14 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { AppButton, AppCard, AppText, Screen } from "@mobile/components";
+import {
+  AppButton,
+  AppCard,
+  AppHeader,
+  AppText,
+  Screen,
+  StatusBadge
+} from "@mobile/components";
 import { useAuth } from "@mobile/features/auth/auth-provider";
 import { useMobileI18n } from "@mobile/features/i18n";
 
@@ -26,21 +33,24 @@ export function EventSelectionScreen() {
 
   return (
     <Screen testID="event-selection-screen">
-      <AppText variant="title">{text("events.title")}</AppText>
-      <AppText tone="muted">{text("events.description")}</AppText>
+      <AppHeader
+        title={text("events.title")}
+        subtitle={text("events.description")}
+      />
       <View style={styles.list}>
         {event.availableMemberships.map((membership) => (
           <AppCard key={membership.membershipId}>
-            <AppText variant="title">{membership.eventName}</AppText>
+            <AppText variant="cardTitle">{membership.eventName}</AppText>
             <AppText tone="muted">
               {membership.organizationName ??
                 text("events.organizationUnknown")}
             </AppText>
-            <AppText>
-              {text("events.role", {
+            <StatusBadge
+              tone="info"
+              label={text("events.role", {
                 role: text(`roles.${membership.role}`)
               })}
-            </AppText>
+            />
             {membership.startsAt ? (
               <AppText tone="muted" variant="caption">
                 {text("events.startsAt", {
@@ -51,6 +61,8 @@ export function EventSelectionScreen() {
               </AppText>
             ) : null}
             <AppButton
+              loading={selectingId === membership.eventId}
+              icon="arrow-forward-outline"
               disabled={selectingId !== null}
               label={text(
                 selectingId === membership.eventId
@@ -69,10 +81,14 @@ export function EventSelectionScreen() {
         </AppText>
       ) : null}
       <AppButton
+        icon="refresh-outline"
+        variant="tertiary"
         label={text("common.refresh")}
         onPress={() => void event.refreshMemberships()}
       />
       <AppButton
+        icon="log-out-outline"
+        variant="tertiary"
         label={text("auth.actions.signOut")}
         onPress={() => void auth.signOut()}
       />

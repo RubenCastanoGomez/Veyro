@@ -1085,6 +1085,14 @@
     "open": "Abrir"
   },
   "mobile": {
+    "ui": {
+      "trip": "Tu recorrido",
+      "when": "Cuándo",
+      "passengers": "Pasajeros y equipaje",
+      "whereTo": "¿Adónde necesitas ir?",
+      "dateFormat": "AAAA-MM-DD",
+      "timeFormat": "HH:MM"
+    },
     "errors": {
       "conflict": "Este elemento ha cambiado. Actualiza e inténtalo de nuevo.",
       "forbidden": "No tienes permiso para realizar esta acción.",
@@ -1165,9 +1173,12 @@
       }
     },
     "common": {
+      "back": "Volver",
+      "increase": "Aumentar {label}",
+      "decrease": "Reducir {label}",
       "cancel": "Cancelar",
       "offline": "No tienes conexión",
-      "offlineDescription": "La información guardada sigue disponible. Las acciones que necesitan servidor continuarán cuando vuelva la conexión.",
+      "offlineDescription": "Mostrando información guardada. Los cambios en cola se sincronizarán al recuperar la conexión.",
       "refresh": "Actualizar",
       "retry": "Reintentar"
     },

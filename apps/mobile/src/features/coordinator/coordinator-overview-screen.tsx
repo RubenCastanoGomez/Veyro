@@ -1,7 +1,9 @@
 import { router, type Href } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
+import { Pressable, StyleSheet, View } from "react-native";
+import { useMobileTheme } from "@mobile/theme";
 import {
   AppButton,
-  AppCard,
   AppHeader,
   AppText,
   ErrorState,
@@ -16,6 +18,7 @@ export function CoordinatorOverviewScreen() {
   const { text } = useMobileI18n();
   const event = useActiveEvent();
   const overview = useCoordinatorOverview();
+  const theme = useMobileTheme();
   if (overview.isLoading)
     return (
       <Screen>
@@ -34,22 +37,35 @@ export function CoordinatorOverviewScreen() {
     );
   const cards = [
     [
+      "needsAttention",
+      overview.data.needsAttention,
+      "/(coordinator)/transfers",
+      "warning-outline"
+    ],
+    [
+      "openIncidents",
+      overview.data.openIncidents,
+      "/(coordinator)/incidents",
+      "alert-circle-outline"
+    ],
+    [
       "activeTransfers",
       overview.data.activeTransfers,
-      "/(coordinator)/transfers"
+      "/(coordinator)/transfers",
+      "car-outline"
     ],
     [
       "pendingTransfers",
       overview.data.pendingTransfers,
-      "/(coordinator)/transfers"
+      "/(coordinator)/transfers",
+      "time-outline"
     ],
     [
-      "needsAttention",
-      overview.data.needsAttention,
-      "/(coordinator)/transfers"
-    ],
-    ["activeDrivers", overview.data.activeDrivers, "/(coordinator)/live-map"],
-    ["openIncidents", overview.data.openIncidents, "/(coordinator)/incidents"]
+      "activeDrivers",
+      overview.data.activeDrivers,
+      "/(coordinator)/live-map",
+      "people-outline"
+    ]
   ] as const;
   return (
     <Screen testID="coordinator-overview-screen">
@@ -57,16 +73,51 @@ export function CoordinatorOverviewScreen() {
         subtitle={event.membership?.eventName}
         title={text("coordinator.overview")}
       />
-      {cards.map(([key, count, path]) => (
-        <AppCard key={key}>
-          <AppText>{text(`coordinator.${key}`)}</AppText>
-          <AppText variant="title">{String(count)}</AppText>
-          <AppButton
-            label={text("coordinator.open")}
+      <View style={styles.grid}>
+        {cards.map(([key, count, path, icon]) => (
+          <Pressable
+            key={key}
+            accessibilityRole="button"
+            accessibilityLabel={`${text(`coordinator.${key}`)}: ${count}`}
             onPress={() => router.push(path as Href)}
-          />
-        </AppCard>
-      ))}
+            style={({ pressed }) => [
+              styles.metric,
+              theme.shadow,
+              {
+                borderRadius: theme.radius.lg,
+                backgroundColor: theme.colors.surface,
+                opacity: pressed ? 0.72 : 1
+              }
+            ]}
+          >
+            <Ionicons
+              name={icon}
+              size={22}
+              color={
+                count > 0 && ["needsAttention", "openIncidents"].includes(key)
+                  ? theme.colors.warning
+                  : theme.colors.primary
+              }
+              accessible={false}
+            />
+            <AppText variant="metric">{String(count)}</AppText>
+            <AppText variant="secondary" tone="muted">
+              {text(`coordinator.${key}`)}
+            </AppText>
+          </Pressable>
+        ))}
+      </View>
+      <AppButton
+        label={text("coordinator.liveMapTab")}
+        icon="map-outline"
+        variant="primary"
+        onPress={() => router.push("/(coordinator)/live-map" as Href)}
+      />
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  grid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
+  metric: { flexGrow: 1, flexBasis: "45%", minWidth: 130, padding: 20, gap: 8 }
+});

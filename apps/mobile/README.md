@@ -230,6 +230,8 @@ state commands and push in a target Supabase project. Detailed references:
 - [Functional audit](../../docs/mobile/MOBILE_FUNCTIONAL_AUDIT.md)
 - [Final test matrix](../../docs/mobile/MOBILE_FINAL_TEST_MATRIX.md)
 - [Functional completion report](../../docs/mobile/MOBILE_FUNCTIONAL_COMPLETION.md)
+- [Mobile design system](../../docs/mobile/MOBILE_DESIGN_SYSTEM.md)
+- [UI/UX implementation and QA](../../docs/mobile/MOBILE_UI_UX.md)
 
 Android API 36 compiles and runs through a local Development Build. iOS config
 and export pass, but physical iOS background tracking remains unverified. The
@@ -249,11 +251,22 @@ are therefore implemented and natively exercised. A prolonged three-device
 cross-role journey, MFA, real APNs/FCM delivery and store publication remain
 validation/release work rather than application features.
 
-`pnpm audit --prod` currently reports two upstream `image-size@2.0.2`
-advisories through Expo/Metro. The registry does not yet publish the `2.0.3`
-version identified as patched, so the project records the risk instead of
-forcing a nonexistent dependency. Re-run the audit when Expo/Metro or the
-official package patch becomes available.
+The 31 August 2026 UI pass retains the functional architecture and consolidates
+light/dark tokens, role headers/tabs, forms, status badges and map controls.
+The continuation keeps critical lifecycle actions in transfer detail and does not
+extend Home's operational commands. The QA document above separates actual native
+screenshots, read-only regression, automated fixtures and external device tests.
+
+Official patch alignment now uses Expo 57.0.18 and React Native 0.86.3. Expo Doctor
+passes 20/20; Android/iOS exports and the regenerated local Android build pass.
+`pnpm audit` reports zero vulnerabilities, including the earlier `image-size`
+advisories. No transitive override or web dependency change was required.
+After restoring local iCloud availability, the final checks passed: 266 Vitest
+tests and 147 mobile Jest tests, typecheck, lint and Next Webpack build. The
+patched Android client launched through Metro and all three roles passed focused
+read-only visual/regression QA. Publication still requires protected PR checks.
+See the QA document for evidence and physical-device limitations; keep the
+checkout downloaded if Documents is managed by iCloud.
 
 The 24 August functional-completion smoke also verified all three role trees
 against the local BFF and development Supabase project. A Driver force-stop

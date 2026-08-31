@@ -18,7 +18,11 @@ export function CoordinatorDriversScreen() {
   const drivers = useCoordinatorDrivers();
   return (
     <Screen>
-      <AppHeader title={text("coordinator.drivers")} />
+      <AppHeader
+        onBack={() => router.back()}
+        backLabel={text("common.back")}
+        title={text("coordinator.drivers")}
+      />
       {drivers.isLoading ? (
         <LoadingState label={text("coordinator.loading")} />
       ) : null}
@@ -31,16 +35,23 @@ export function CoordinatorDriversScreen() {
       ) : null}
       {(drivers.data ?? []).map((driver) => (
         <AppCard key={driver.id}>
-          <AppText>{driver.name}</AppText>
-          <StatusBadge label={text(`statuses.activity.${driver.activity}`)} />
+          <AppText variant="cardTitle">{driver.name}</AppText>
           <StatusBadge
-            label={text(`statuses.freshness.${driver.freshness}`)}
-            tone={driver.freshness === "fresh" ? "positive" : "warning"}
+            status={driver.activity}
+            label={text(`statuses.activity.${driver.activity}`)}
+          />
+          <StatusBadge
+            status={driver.freshness}
+            label={text("coordinator.freshnessValue", {
+              freshness: text(`statuses.freshness.${driver.freshness}`)
+            })}
           />
           <AppText tone="muted">
             {driver.vehicleLabel ?? text("coordinator.unassigned")}
           </AppText>
           <AppButton
+            icon="arrow-forward-outline"
+            variant="tertiary"
             label={text("coordinator.details")}
             onPress={() =>
               router.push({

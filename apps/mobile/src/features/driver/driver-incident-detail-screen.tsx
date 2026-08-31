@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import {
   AppCard,
   AppHeader,
@@ -17,15 +18,22 @@ export function DriverIncidentDetailScreen({
   const item = incidents.data?.find((incident) => incident.id === incidentId);
   return (
     <Screen>
-      <AppHeader title={text("driver.incidentDetail")} />
+      <AppHeader
+        onBack={() => router.back()}
+        backLabel={text("common.back")}
+        title={text("driver.incidentDetail")}
+      />
       {item ? (
         <AppCard>
-          <AppText>
+          <AppText variant="cardTitle">
             {text("driver.incidentType", {
               type: text(`driver.incidentTypes.${item.type}`)
             })}
           </AppText>
-          <StatusBadge label={text(`statuses.incident.${item.status}`)} />
+          <StatusBadge
+            status={item.status}
+            label={text(`statuses.incident.${item.status}`)}
+          />
           <AppText>{item.description}</AppText>
           <AppText tone="muted">
             {new Date(item.createdAt).toLocaleString()}
