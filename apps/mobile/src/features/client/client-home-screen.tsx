@@ -2,7 +2,6 @@ import { router, type Href } from "expo-router";
 
 import {
   AppButton,
-  AppCard,
   AppHeader,
   AppText,
   EmptyState,
@@ -44,31 +43,31 @@ export function ClientHomeScreen() {
     <Screen testID="client-home-screen">
       <AppHeader
         subtitle={event.membership?.eventName}
-        title={text("client.homeTitle")}
+        title={text(
+          home.data.currentTransfer ? "client.homeTitle" : "ui.whereTo"
+        )}
       />
       <AppButton
+        icon="add-circle-outline"
         label={text("client.requestTransfer")}
         onPress={() => router.push("/(client)/request" as Href)}
         variant="primary"
       />
-      <AppCard>
-        <AppText>{text("client.summary")}</AppText>
-        <AppText tone="muted">
-          {text("client.summaryValue", home.data.summary)}
-        </AppText>
-      </AppCard>
-      <AppText>{text("client.currentTransfer")}</AppText>
+      <AppText variant="section">{text("client.currentTransfer")}</AppText>
       {home.data.currentTransfer ? (
         <ClientTransferCard transfer={home.data.currentTransfer} />
       ) : (
         <EmptyState message={text("client.noCurrentTransfer")} />
       )}
-      <AppText>{text("client.nextTransfer")}</AppText>
+      <AppText variant="section">{text("client.nextTransfer")}</AppText>
       {home.data.nextTransfer ? (
         <ClientTransferCard transfer={home.data.nextTransfer} />
       ) : (
         <EmptyState message={text("client.noNextTransfer")} />
       )}
+      <AppText variant="secondary" tone="muted">
+        {text("client.summaryValue", home.data.summary)}
+      </AppText>
     </Screen>
   );
 }

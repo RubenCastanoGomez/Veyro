@@ -1,6 +1,12 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import { AppButton, AppCard, AppText, Screen } from "@mobile/components";
+import {
+  AppButton,
+  AppHeader,
+  IdentityCard,
+  AppText,
+  Screen
+} from "@mobile/components";
 import { useAuth } from "@mobile/features/auth";
 import { useActiveEvent } from "@mobile/features/event-context";
 import { useMobileI18n } from "@mobile/features/i18n";
@@ -37,14 +43,13 @@ export function DriverProfileScreen() {
 
   return (
     <Screen>
-      <AppText variant="title">{text("driver.profile")}</AppText>
-      <AppCard>
-        <AppText>
-          {event.profile?.fullName ?? text("shell.profileNameUnavailable")}
-        </AppText>
-        <AppText tone="muted">{event.membership?.eventName}</AppText>
-      </AppCard>
+      <AppHeader title={text("driver.profile")} />
+      <IdentityCard
+        name={event.profile?.fullName ?? text("shell.profileNameUnavailable")}
+        detail={event.membership?.eventName}
+      />
       <AppButton
+        icon="notifications-outline"
         label={text("driver.enableNotifications")}
         onPress={() => void enableNotifications()}
       />
@@ -55,6 +60,7 @@ export function DriverProfileScreen() {
       ) : null}
       {event.availableMemberships.length > 1 ? (
         <AppButton
+          icon="swap-horizontal-outline"
           label={text("events.change")}
           onPress={() =>
             void event.clearEvent().then(() => router.replace("/select-event"))
@@ -62,9 +68,10 @@ export function DriverProfileScreen() {
         />
       ) : null}
       <AppButton
+        icon="log-out-outline"
         label={text("auth.actions.signOut")}
         onPress={() => void signOut()}
-        variant="primary"
+        variant="danger"
       />
     </Screen>
   );

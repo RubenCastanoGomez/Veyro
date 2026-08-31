@@ -2,6 +2,7 @@ import "@mobile/features/location/background-task";
 
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { OfflineBanner } from "@mobile/components";
@@ -23,7 +24,7 @@ function RootNavigator() {
   const theme = useMobileTheme();
 
   return (
-    <>
+    <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
       <StatusBar style={theme.mode === "dark" ? "light" : "dark"} />
       <Stack
         screenOptions={{
@@ -32,7 +33,7 @@ function RootNavigator() {
         }}
       />
       <OfflineBanner />
-    </>
+    </View>
   );
 }
 

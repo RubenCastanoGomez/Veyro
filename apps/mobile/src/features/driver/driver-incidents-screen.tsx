@@ -20,23 +20,29 @@ export function DriverIncidentsScreen() {
     <Screen testID="driver-incidents-screen">
       <AppHeader title={text("driver.incidents")} />
       <AppButton
+        icon="add-outline"
         label={text("driver.newIncident")}
         onPress={() => router.push("/(driver)/incidents/new")}
         variant="primary"
       />
       {(incidents.data ?? []).map((incident) => (
         <AppCard key={incident.id}>
-          <AppText>
+          <AppText variant="cardTitle">
             {text("driver.incidentType", {
               type: text(`driver.incidentTypes.${incident.type}`)
             })}
           </AppText>
-          <StatusBadge label={text(`statuses.incident.${incident.status}`)} />
+          <StatusBadge
+            status={incident.status}
+            label={text(`statuses.incident.${incident.status}`)}
+          />
           <AppText tone="muted">
             {new Date(incident.createdAt).toLocaleString()}
           </AppText>
           <AppText numberOfLines={3}>{incident.description}</AppText>
           <AppButton
+            icon="arrow-forward-outline"
+            variant="tertiary"
             label={text("driver.details")}
             onPress={() =>
               router.push({

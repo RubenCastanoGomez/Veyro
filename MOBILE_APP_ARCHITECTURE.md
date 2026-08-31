@@ -2001,6 +2001,22 @@ No se declaran como aprobados el smoke nativo iOS, el soak físico Android, la
 entrega real APNs/FCM, el scheduler de producción ni la auditoría física de
 accesibilidad. Son bloqueos externos explícitos para Production QA.
 
+### 28.5 Base visual móvil (31 de agosto de 2026)
+
+La Fase 5 consolida tokens light/dark, tipografía, controles, estados, headers,
+tabs, formularios y mapas sin modificar contratos, permisos ni lógica operativa.
+La referencia visual no introduce funcionalidades ni datos nuevos.
+
+Convenciones: `docs/mobile/MOBILE_DESIGN_SYSTEM.md`. Evidencia y pendientes:
+`docs/mobile/MOBILE_UI_UX.md`. Expo 57.0.18 / React Native 0.86.3 ya están
+alineados: Doctor 20/20, exports Android/iOS y nuevo build Android local correctos;
+audit sin vulnerabilidades. No se amplían comandos de Home ni flujos operativos.
+La recuperación de archivos iCloud quedó resuelta. La regresión focalizada de
+los tres roles, QA visual Android, 266 tests Vitest y 147 tests Jest pasan;
+también TypeScript, ESLint y build Webpack. La publicación exige una PR protegida
+con validate y Vercel aprobados. La siguiente fase es QA física, incluidos iOS
+nativo, entrega push y preparación para producción; no se declara ya validada.
+
 ## 29. Conclusión ejecutiva
 
 Veyro ya tiene un núcleo web y backend suficientemente rico para una app única por roles. El principal trabajo arquitectónico no es replicar pantallas: es convertir los casos de uso protegidos por cookies/Server Actions en contratos móviles Bearer, endurecer la escritura de ubicación para turno activo, añadir push/outbox y extraer únicamente código neutral.

@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { Image, StyleSheet, View } from "react-native";
 
 import { signInSchema } from "@veyro/validation";
 
@@ -82,7 +82,12 @@ export function LoginScreen() {
   return (
     <Screen testID="login-screen">
       <View style={styles.heading}>
-        <AppText variant="title">{text("auth.login.title")}</AppText>
+        <Image
+          source={require("../../../assets/icon.png")}
+          accessible={false}
+          style={styles.brand}
+        />
+        <AppText variant="largeTitle">{text("auth.login.title")}</AppText>
         <AppText tone="muted">{text("auth.login.description")}</AppText>
       </View>
       <AppCard>
@@ -110,6 +115,8 @@ export function LoginScreen() {
           value={password}
         />
         <AppButton
+          icon={showPassword ? "eye-off-outline" : "eye-outline"}
+          variant="tertiary"
           label={text(
             showPassword
               ? "auth.actions.hidePassword"
@@ -127,6 +134,8 @@ export function LoginScreen() {
           </AppText>
         ) : null}
         <AppButton
+          loading={submitting}
+          icon="arrow-forward-outline"
           disabled={submitting}
           label={text(
             submitting ? "auth.actions.signingIn" : "auth.actions.signIn"
@@ -136,6 +145,7 @@ export function LoginScreen() {
           variant="primary"
         />
         <AppButton
+          variant="tertiary"
           disabled={submitting}
           label={text("auth.actions.forgotPassword")}
           onPress={() => router.push("/(auth)/recovery")}
@@ -147,6 +157,9 @@ export function LoginScreen() {
 
 const styles = StyleSheet.create({
   heading: {
-    gap: 8
-  }
+    gap: 12,
+    paddingTop: 32,
+    paddingBottom: 16
+  },
+  brand: { width: 64, height: 64, borderRadius: 16, marginBottom: 12 }
 });

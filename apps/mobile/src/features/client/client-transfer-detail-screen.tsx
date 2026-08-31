@@ -1,4 +1,5 @@
 import { Alert } from "react-native";
+import { router } from "expo-router";
 import { useState } from "react";
 
 import type { ClientTransferDto } from "@veyro/api-contracts";
@@ -12,7 +13,8 @@ import {
   ErrorState,
   LoadingState,
   Screen,
-  StatusBadge
+  StatusBadge,
+  TripSummary
 } from "@mobile/components";
 import { useMobileI18n } from "@mobile/features/i18n";
 
@@ -104,13 +106,21 @@ function ClientTransferDetailContent({
 
   return (
     <Screen testID="client-transfer-detail-screen">
-      <AppHeader title={text("client.transferDetail")} />
+      <AppHeader
+        onBack={() => router.back()}
+        backLabel={text("common.back")}
+        title={text("client.transferDetail")}
+      />
       <AppCard>
-        <StatusBadge label={text(`client.states.${data.publicState}`)} />
-        <AppText>{`${data.origin.name} → ${data.destination.name}`}</AppText>
-        <AppText tone="muted">
-          {new Date(data.requestedPickupAt).toLocaleString()}
-        </AppText>
+        <StatusBadge
+          status={data.publicState}
+          label={text(`client.states.${data.publicState}`)}
+        />
+        <TripSummary
+          origin={data.origin.name}
+          destination={data.destination.name}
+          time={new Date(data.requestedPickupAt).toLocaleString()}
+        />
         <AppText tone="muted">
           {text("client.passengersLuggage", {
             luggage: data.luggageCount,
@@ -119,7 +129,7 @@ function ClientTransferDetailContent({
         </AppText>
       </AppCard>
       <AppCard>
-        <AppText>{text("client.liveStatus")}</AppText>
+        <AppText variant="section">{text("client.liveStatus")}</AppText>
         <AppText tone="muted">
           {data.assignedDriver
             ? text("client.driverValue", { name: data.assignedDriver.name })
@@ -149,7 +159,7 @@ function ClientTransferDetailContent({
       </AppCard>
       {data.isFlightRelated ? (
         <AppCard>
-          <AppText>{text("client.flight")}</AppText>
+          <AppText variant="section">{text("client.flight")}</AppText>
           <AppText tone="muted">
             {[data.airline, data.flightNumber, data.flightTerminal]
               .filter(Boolean)
@@ -158,7 +168,9 @@ function ClientTransferDetailContent({
         </AppCard>
       ) : null}
       <AppCard>
-        <AppText>{text("client.notes")}</AppText>
+        {!data.canEditNotes ? (
+          <AppText variant="section">{text("client.notes")}</AppText>
+        ) : null}
         {data.canEditNotes ? (
           <>
             <AppInput
@@ -169,6 +181,8 @@ function ClientTransferDetailContent({
               value={notes}
             />
             <AppButton
+              loading={updateNotes.isPending}
+              icon="checkmark-outline"
               disabled={updateNotes.isPending}
               label={text(
                 updateNotes.isPending ? "client.savingNote" : "client.saveNotes"
@@ -193,7 +207,7 @@ function ClientTransferDetailContent({
       ) : null}
       {data.timeline.length ? (
         <AppCard>
-          <AppText>{text("client.timeline")}</AppText>
+          <AppText variant="section">{text("client.timeline")}</AppText>
           {data.timeline.map((event) => (
             <AppText key={`${event.type}-${event.at}`} tone="muted">
               {`${text(`client.timelineEvents.${event.type}`)} · ${new Date(event.at).toLocaleString()}`}

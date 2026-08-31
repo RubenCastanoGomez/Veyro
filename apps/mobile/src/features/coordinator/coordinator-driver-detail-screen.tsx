@@ -8,7 +8,8 @@ import {
   ErrorState,
   LoadingState,
   Screen,
-  StatusBadge
+  StatusBadge,
+  InfoRow
 } from "@mobile/components";
 import { useMobileI18n } from "@mobile/features/i18n";
 
@@ -42,18 +43,33 @@ export function CoordinatorDriverDetailScreen({
 
   return (
     <Screen testID="coordinator-driver-detail-screen">
-      <AppHeader subtitle={driver.vehicleLabel} title={driver.name} />
+      <AppHeader
+        onBack={() => router.back()}
+        backLabel={text("common.back")}
+        subtitle={driver.vehicleLabel}
+        title={driver.name}
+      />
       <AppCard>
-        <AppText>{text("coordinator.operationalStatus")}</AppText>
-        <StatusBadge label={text(`statuses.driver.${driver.status}`)} />
-        <StatusBadge label={text(`statuses.activity.${driver.activity}`)} />
+        <AppText variant="section">
+          {text("coordinator.operationalStatus")}
+        </AppText>
         <StatusBadge
-          label={text(`statuses.freshness.${driver.freshness}`)}
-          tone={driver.freshness === "fresh" ? "positive" : "warning"}
+          status={driver.status}
+          label={text(`statuses.driver.${driver.status}`)}
+        />
+        <InfoRow
+          label={text("coordinator.operationalStatus")}
+          value={text(`statuses.activity.${driver.activity}`)}
+        />
+        <StatusBadge
+          status={driver.freshness}
+          label={text("coordinator.freshnessValue", {
+            freshness: text(`statuses.freshness.${driver.freshness}`)
+          })}
         />
       </AppCard>
       <AppCard>
-        <AppText>{text("coordinator.shift")}</AppText>
+        <AppText variant="section">{text("coordinator.shift")}</AppText>
         <AppText tone="muted">
           {driver.shiftStartedAt
             ? text("coordinator.shiftStarted", {
@@ -71,12 +87,13 @@ export function CoordinatorDriverDetailScreen({
       </AppCard>
       {driver.phone ? (
         <AppCard>
-          <AppText>{text("coordinator.contact")}</AppText>
+          <AppText variant="section">{text("coordinator.contact")}</AppText>
           <AppText>{driver.phone}</AppText>
         </AppCard>
       ) : null}
       {driver.currentTransferId ? (
         <AppButton
+          icon="car-outline"
           label={text("coordinator.openCurrentTransfer")}
           onPress={() =>
             router.push({

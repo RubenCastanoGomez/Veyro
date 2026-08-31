@@ -1,31 +1,22 @@
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-const ignoredDirectories = new Set([
-  ".next",
-  ".git",
-  "node_modules",
-  ".codex",
-  ".agents"
-]);
 const textFilePattern =
   /\.(css|json|md|mjs|svg|ts|tsx|txt|yaml|yml)$|(^|\/)(README|PLAN|ROADMAP|ARCHITECTURE|DATABASE|DEPLOYMENT|BRANDING|DESIGN_SYSTEM|LANDING_PAGE|LIVE_MAP|MVP_CHECKLIST|UI_REDESIGN_SUMMARY)$/;
 
 function collectTextFiles(directory: string): string[] {
-  return readdirSync(directory).flatMap((entry) => {
-    const absolutePath = join(directory, entry);
-    const stats = statSync(absolutePath);
-
-    if (stats.isDirectory()) {
-      return ignoredDirectories.has(entry)
-        ? []
-        : collectTextFiles(absolutePath);
-    }
-
-    return textFilePattern.test(absolutePath) ? [absolutePath] : [];
-  });
+  // Scan authored files, including new work, without traversing generated Pods.
+  return execFileSync(
+    "git",
+    ["ls-files", "--cached", "--others", "--exclude-standard", "-z"],
+    { cwd: directory, encoding: "utf8" }
+  )
+    .split("\0")
+    .filter((file) => file && textFilePattern.test(file))
+    .map((file) => join(directory, file));
 }
 
 describe("legacy brand references", () => {

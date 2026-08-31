@@ -1085,6 +1085,14 @@
     "open": "Open"
   },
   "mobile": {
+    "ui": {
+      "trip": "Your trip",
+      "when": "When",
+      "passengers": "Passengers and luggage",
+      "whereTo": "Where do you need to go?",
+      "dateFormat": "YYYY-MM-DD",
+      "timeFormat": "HH:MM"
+    },
     "errors": {
       "conflict": "This item changed. Refresh and try again.",
       "forbidden": "You are not allowed to perform this action.",
@@ -1165,9 +1173,12 @@
       }
     },
     "common": {
+      "back": "Back",
+      "increase": "Increase {label}",
+      "decrease": "Decrease {label}",
       "cancel": "Cancel",
       "offline": "You are offline",
-      "offlineDescription": "Saved information remains available. Actions that require the server will resume when your connection returns.",
+      "offlineDescription": "Showing saved information. Queued changes will sync when you reconnect.",
       "refresh": "Refresh",
       "retry": "Try again"
     },

@@ -1,6 +1,12 @@
 import { router, type Href } from "expo-router";
 import { useState } from "react";
-import { AppButton, AppCard, AppText, Screen } from "@mobile/components";
+import {
+  AppButton,
+  AppHeader,
+  IdentityCard,
+  AppText,
+  Screen
+} from "@mobile/components";
 import { useAuth } from "@mobile/features/auth";
 import { useActiveEvent } from "@mobile/features/event-context";
 import { useMobileI18n } from "@mobile/features/i18n";
@@ -17,18 +23,18 @@ export function CoordinatorMoreScreen() {
 
   return (
     <Screen>
-      <AppText variant="title">{text("coordinator.more")}</AppText>
-      <AppCard>
-        <AppText>
-          {event.profile?.fullName ?? text("shell.profileNameUnavailable")}
-        </AppText>
-        <AppText tone="muted">{event.membership?.eventName}</AppText>
-      </AppCard>
+      <AppHeader title={text("coordinator.more")} />
+      <IdentityCard
+        name={event.profile?.fullName ?? text("shell.profileNameUnavailable")}
+        detail={event.membership?.eventName}
+      />
       <AppButton
+        icon="people-outline"
         label={text("coordinator.drivers")}
         onPress={() => router.push("/(coordinator)/more/drivers" as Href)}
       />
       <AppButton
+        icon="notifications-outline"
         label={text("coordinator.enableNotifications")}
         onPress={() =>
           void registerMobilePushNotifications(locale)
@@ -36,9 +42,14 @@ export function CoordinatorMoreScreen() {
             .catch(() => setPushStatus("failed"))
         }
       />
-      {pushStatus ? <AppText tone="muted">{pushStatus}</AppText> : null}
+      {pushStatus ? (
+        <AppText tone="muted">
+          {text(`driver.notificationStatuses.${pushStatus}`)}
+        </AppText>
+      ) : null}
       {event.availableMemberships.length > 1 ? (
         <AppButton
+          icon="swap-horizontal-outline"
           label={text("events.change")}
           onPress={() =>
             void event.clearEvent().then(() => router.replace("/select-event"))
@@ -46,6 +57,7 @@ export function CoordinatorMoreScreen() {
         />
       ) : null}
       <AppButton
+        icon="log-out-outline"
         label={text("auth.actions.signOut")}
         onPress={() =>
           void disableMobilePushNotifications()
@@ -53,7 +65,7 @@ export function CoordinatorMoreScreen() {
             .then(() => auth.signOut())
             .then(() => router.replace("/(auth)/login"))
         }
-        variant="primary"
+        variant="danger"
       />
     </Screen>
   );

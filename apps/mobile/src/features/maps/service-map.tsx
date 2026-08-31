@@ -13,7 +13,8 @@ import type {
   DriverTransferDto,
   MobileCoordinateDto
 } from "@veyro/api-contracts";
-import { AppButton } from "@mobile/components";
+import { AppButton, IconButton } from "@mobile/components";
+import { useMobileTheme } from "@mobile/theme";
 
 import { coordinateBounds, toLngLat } from "./service-map.geometry";
 
@@ -51,6 +52,7 @@ export function ServiceMap({
   route,
   transfer
 }: Props) {
+  const theme = useMobileTheme();
   const cameraRef = useRef<CameraRef>(null);
   const [mapReady, setMapReady] = useState(false);
   const coordinates = useMemo(
@@ -107,7 +109,7 @@ export function ServiceMap({
         attribution
         attributionPosition={{ bottom: 8, right: 8 }}
         compass
-        compassPosition={{ top: 8, right: 8 }}
+        compassPosition={{ top: 12, left: 12 }}
         mapStyle={OPEN_FREE_MAP_STYLE}
         onDidFinishLoadingMap={() => setMapReady(true)}
         style={styles.map}
@@ -126,7 +128,7 @@ export function ServiceMap({
             <Layer
               id="driver-service-route-line"
               paint={{
-                "line-color": "#2563EB",
+                "line-color": theme.colors.mapRoute,
                 "line-opacity": 0.9,
                 "line-width": 5
               }}
@@ -142,9 +144,9 @@ export function ServiceMap({
             <Layer
               id="driver-current-location-dot"
               paint={{
-                "circle-color": "#2563EB",
+                "circle-color": theme.colors.mapRoute,
                 "circle-radius": 8,
-                "circle-stroke-color": "#FFFFFF",
+                "circle-stroke-color": theme.colors.mapHalo,
                 "circle-stroke-width": 3
               }}
               type="circle"
@@ -158,9 +160,9 @@ export function ServiceMap({
           <Layer
             id="transfer-pickup-dot"
             paint={{
-              "circle-color": "#0F8F83",
+              "circle-color": theme.colors.mapPickup,
               "circle-radius": 8,
-              "circle-stroke-color": "#FFFFFF",
+              "circle-stroke-color": theme.colors.mapHalo,
               "circle-stroke-width": 3
             }}
             type="circle"
@@ -173,29 +175,37 @@ export function ServiceMap({
           <Layer
             id="transfer-destination-dot"
             paint={{
-              "circle-color": "#B42318",
+              "circle-color": theme.colors.mapDestination,
               "circle-radius": 8,
-              "circle-stroke-color": "#FFFFFF",
+              "circle-stroke-color": theme.colors.mapHalo,
               "circle-stroke-width": 3
             }}
             type="circle"
           />
         </GeoJSONSource>
       </Map>
-      <View style={styles.actions}>
-        <AppButton
+      <View style={styles.controls}>
+        <IconButton
+          icon="locate-outline"
           label={recenterLabel}
           onPress={() => {
             const point = driverLocation ?? transfer.origin;
             cameraRef.current?.easeTo({
               center: toLngLat(point),
-              duration: 250,
+              duration: 0,
               zoom: 15
             });
           }}
         />
-        <AppButton label={fitLabel} onPress={() => fitRoute(350)} />
+        <IconButton
+          icon="scan-outline"
+          label={fitLabel}
+          onPress={() => fitRoute()}
+        />
+      </View>
+      <View style={styles.actions}>
         <AppButton
+          icon="navigate-outline"
           label={navigateLabel}
           onPress={onNavigate}
           variant="primary"
@@ -206,7 +216,8 @@ export function ServiceMap({
 }
 
 const styles = StyleSheet.create({
-  actions: { gap: 8, padding: 12 },
+  controls: { position: "absolute", right: 12, top: 12, gap: 8 },
+  actions: { padding: 12 },
   container: { flex: 1 },
-  map: { flex: 1, minHeight: 360 }
+  map: { flex: 1, minHeight: 220 }
 });

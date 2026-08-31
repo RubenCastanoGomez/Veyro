@@ -15,6 +15,7 @@ export function AppCard({
       {...props}
       style={[
         styles.card,
+        theme.shadow,
         {
           backgroundColor: theme.colors.surface,
           borderColor: theme.colors.border,
@@ -30,7 +31,6 @@ export function AppCard({
 
 const styles = StyleSheet.create({
   card: {
-    borderWidth: 1,
     gap: 12,
     padding: 16
   }

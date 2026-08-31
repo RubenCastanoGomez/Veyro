@@ -1,29 +1,45 @@
 import { StyleSheet, View } from "react-native";
 
 import { useMobileTheme } from "@mobile/theme";
+import { getStatusTone, type StatusTone } from "@mobile/theme/status";
 
 import { AppText } from "./app-text";
 
 export function StatusBadge({
   label,
-  tone = "neutral"
+  status,
+  tone
 }: {
   label: string;
-  tone?: "danger" | "neutral" | "positive" | "warning";
+  status?: string;
+  tone?: StatusTone;
 }) {
   const theme = useMobileTheme();
+  const semanticTone = status ? getStatusTone(status) : (tone ?? "neutral");
   const color =
-    tone === "danger"
+    semanticTone === "danger"
       ? theme.colors.danger
-      : tone === "positive"
+      : semanticTone === "positive"
         ? theme.colors.accent
-        : tone === "warning"
+        : semanticTone === "warning"
           ? theme.colors.warning
-          : theme.colors.textMuted;
+          : semanticTone === "info"
+            ? theme.colors.primary
+            : theme.colors.textMuted;
+  const backgroundColor =
+    semanticTone === "danger"
+      ? theme.colors.dangerSoft
+      : semanticTone === "positive"
+        ? theme.colors.successSoft
+        : semanticTone === "warning"
+          ? theme.colors.warningSoft
+          : semanticTone === "info"
+            ? theme.colors.primarySoft
+            : theme.colors.background;
   return (
     <View
       accessibilityLabel={label}
-      style={[styles.badge, { borderColor: color }]}
+      style={[styles.badge, { backgroundColor }]}
     >
       <AppText style={{ color }} variant="caption">
         {label}
@@ -35,9 +51,8 @@ export function StatusBadge({
 const styles = StyleSheet.create({
   badge: {
     alignSelf: "flex-start",
-    borderWidth: 1,
-    borderRadius: 999,
-    paddingHorizontal: 10,
+    borderRadius: 8,
+    paddingHorizontal: 8,
     paddingVertical: 4
   }
 });

@@ -7,6 +7,7 @@ import {
   AppButton,
   AppCard,
   AppInput,
+  AppHeader,
   AppText,
   Screen
 } from "@mobile/components";
@@ -57,8 +58,12 @@ export function RecoveryScreen() {
 
   return (
     <Screen testID="recovery-screen">
-      <AppText variant="title">{text("auth.recovery.title")}</AppText>
-      <AppText tone="muted">{text("auth.recovery.description")}</AppText>
+      <AppHeader
+        onBack={() => router.back()}
+        backLabel={text("common.back")}
+        title={text("auth.recovery.title")}
+        subtitle={text("auth.recovery.description")}
+      />
       <AppCard>
         <AppInput
           autoCapitalize="none"
@@ -77,6 +82,8 @@ export function RecoveryScreen() {
           </AppText>
         ) : null}
         <AppButton
+          loading={submitting}
+          icon="mail-outline"
           disabled={submitting}
           label={text(
             submitting
@@ -87,6 +94,7 @@ export function RecoveryScreen() {
           variant="primary"
         />
         <AppButton
+          variant="tertiary"
           label={text("auth.actions.backToLogin")}
           onPress={() => router.replace("/(auth)/login")}
         />

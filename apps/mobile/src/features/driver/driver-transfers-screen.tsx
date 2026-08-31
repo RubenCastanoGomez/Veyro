@@ -8,7 +8,8 @@ import {
   ErrorState,
   LoadingState,
   Screen,
-  StatusBadge
+  StatusBadge,
+  TripSummary
 } from "@mobile/components";
 import { useMobileI18n } from "@mobile/features/i18n";
 import { useDriverTransfers } from "./driver.queries";
@@ -32,20 +33,24 @@ export function DriverTransfersScreen() {
           retryLabel={text("common.retry")}
         />
       ) : null}
-      <AppText>{text("driver.activeTransfers")}</AppText>
+      <AppText variant="section">{text("driver.activeTransfers")}</AppText>
       {activeItems.map((transfer) => (
         <AppCard key={transfer.id}>
-          <AppText>
-            {transfer.origin.name + " → " + transfer.destination.name}
-          </AppText>
-          <AppText tone="muted">
-            {new Date(transfer.requestedPickupAt).toLocaleString()}
-          </AppText>
-          <StatusBadge label={text(`statuses.transfer.${transfer.status}`)} />
+          <StatusBadge
+            status={transfer.status}
+            label={text(`statuses.transfer.${transfer.status}`)}
+          />
+          <TripSummary
+            origin={transfer.origin.name}
+            destination={transfer.destination.name}
+            time={new Date(transfer.requestedPickupAt).toLocaleString()}
+          />
           {transfer.notes ? (
             <AppText tone="muted">{text("driver.hasInstructions")}</AppText>
           ) : null}
           <AppButton
+            icon="arrow-forward-outline"
+            variant="tertiary"
             label={text("driver.details")}
             onPress={() =>
               router.push({
@@ -59,17 +64,21 @@ export function DriverTransfersScreen() {
       {!active.isLoading && !activeItems.length ? (
         <EmptyState message={text("driver.noActiveTransfers")} />
       ) : null}
-      <AppText>{text("driver.recentHistory")}</AppText>
+      <AppText variant="section">{text("driver.recentHistory")}</AppText>
       {historyItems.map((transfer) => (
         <AppCard key={transfer.id}>
-          <AppText>
-            {transfer.origin.name + " → " + transfer.destination.name}
-          </AppText>
-          <AppText tone="muted">
-            {new Date(transfer.requestedPickupAt).toLocaleString()}
-          </AppText>
-          <StatusBadge label={text(`statuses.transfer.${transfer.status}`)} />
+          <StatusBadge
+            status={transfer.status}
+            label={text(`statuses.transfer.${transfer.status}`)}
+          />
+          <TripSummary
+            origin={transfer.origin.name}
+            destination={transfer.destination.name}
+            time={new Date(transfer.requestedPickupAt).toLocaleString()}
+          />
           <AppButton
+            icon="arrow-forward-outline"
+            variant="tertiary"
             label={text("driver.details")}
             onPress={() =>
               router.push({

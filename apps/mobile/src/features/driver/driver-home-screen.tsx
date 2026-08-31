@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { Alert } from "react-native";
+import { Alert, View } from "react-native";
 
 import { getDriverLocationFreshness } from "@veyro/domain";
 import {
@@ -11,7 +11,8 @@ import {
   ErrorState,
   LoadingState,
   Screen,
-  StatusBadge
+  StatusBadge,
+  TripSummary
 } from "@mobile/components";
 import { useActiveEvent } from "@mobile/features/event-context";
 import { useMobileI18n } from "@mobile/features/i18n";
@@ -140,33 +141,38 @@ export function DriverHomeScreen() {
         title={text("driver.homeTitle")}
       />
 
-      <AppCard>
-        <AppText>{text("driver.shift")}</AppText>
-        <StatusBadge
-          label={text(data.shift ? "driver.shiftActive" : "driver.offShift")}
-          tone={data.shift ? "positive" : "neutral"}
-        />
+      <View style={{ gap: 8 }}>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+          <StatusBadge
+            label={text(data.shift ? "driver.shiftActive" : "driver.offShift")}
+            tone={data.shift ? "positive" : "neutral"}
+          />
+          <StatusBadge
+            label={text(`statuses.network.${network.status}`)}
+            tone={network.status === "online" ? "positive" : "neutral"}
+          />
+          <StatusBadge
+            label={text(`statuses.tracking.${tracking.status}`)}
+            tone={tracking.status === "active" ? "positive" : "neutral"}
+          />
+        </View>
         {data.shift ? (
           <>
-            <AppText tone="muted">
+            <AppText variant="caption" tone="muted">
               {text("driver.shiftSince", {
                 time: new Date(data.shift.startedAt).toLocaleTimeString()
               })}
             </AppText>
-            <AppText tone="muted">
+            <AppText variant="caption" tone="muted">
               {text("driver.currentDuration", {
                 duration: formatDuration(shiftDuration)
               })}
             </AppText>
-            <AppButton
-              disabled={endShift.isPending}
-              label={text("driver.endShift")}
-              onPress={requestEnd}
-              variant="danger"
-            />
           </>
         ) : (
           <AppButton
+            icon="play-outline"
+            loading={startShift.isPending}
             disabled={startShift.isPending}
             label={text("driver.startShift")}
             onPress={requestStart}
@@ -182,82 +188,39 @@ export function DriverHomeScreen() {
             )}
           </AppText>
         ) : null}
-      </AppCard>
+      </View>
+      {tracking.status === "denied" ? (
+        <AppButton
+          label={text("driver.openSettings")}
+          onPress={() => void tracking.openSettings()}
+        />
+      ) : null}
 
       <AppCard>
-        <AppText>{text("driver.operation")}</AppText>
-        <AppText tone="muted">
-          {text("driver.statusValue", {
-            status: text(`statuses.driver.${data.driverStatus}`)
-          })}
+        <AppText variant="secondary" tone="muted">
+          {text("driver.currentService")}
         </AppText>
-        <AppText tone="muted">
-          {text("driver.activityValue", {
-            activity: text(`statuses.activity.${data.activity}`)
-          })}
-        </AppText>
-        <AppText tone="muted">
-          {text("driver.connectivityValue", {
-            status: text(`statuses.network.${network.status}`)
-          })}
-        </AppText>
-        <AppText tone="muted">
-          {text("driver.trackingValue", {
-            status: text(`statuses.tracking.${tracking.status}`)
-          })}
-        </AppText>
-        <AppText tone="muted">
-          {text("driver.locationValue", {
-            status: text(`statuses.freshness.${freshness}`)
-          })}
-        </AppText>
-        <AppText tone="muted">
-          {data.vehicle
-            ? text("driver.vehicleValue", {
-                vehicle:
-                  data.vehicle.make +
-                  " " +
-                  data.vehicle.model +
-                  " · " +
-                  data.vehicle.plate
-              })
-            : text("driver.noVehicle")}
-        </AppText>
-        {tracking.status === "denied" ? (
-          <AppButton
-            label={text("driver.openSettings")}
-            onPress={() => void tracking.openSettings()}
-          />
-        ) : null}
-      </AppCard>
-
-      <AppCard>
-        <AppText>{text("driver.currentService")}</AppText>
         {data.currentTransfer ? (
           <>
-            <AppText>
-              {data.currentTransfer.origin.name +
-                " → " +
-                data.currentTransfer.destination.name}
-            </AppText>
-            <AppText tone="muted">
-              {new Date(
+            <StatusBadge
+              status={data.currentTransfer.status}
+              label={text(`statuses.transfer.${data.currentTransfer.status}`)}
+            />
+            <TripSummary
+              origin={data.currentTransfer.origin.name}
+              destination={data.currentTransfer.destination.name}
+              time={new Date(
                 data.currentTransfer.requestedPickupAt
               ).toLocaleString()}
-            </AppText>
-            <AppText tone="muted">
+            />
+            <AppText variant="secondary" tone="muted">
               {text("driver.passengersLuggage", {
                 luggage: data.currentTransfer.luggageCount,
                 passengers: data.currentTransfer.passengerCount
               })}
             </AppText>
-            <AppText tone="muted">
-              {text("driver.statusValue", {
-                status: text(`statuses.transfer.${data.currentTransfer.status}`)
-              })}
-            </AppText>
             {data.currentTransfer.isFlightRelated ? (
-              <AppText tone="muted">
+              <AppText variant="secondary" tone="muted">
                 {text("driver.flightSummary", {
                   flight:
                     [
@@ -271,7 +234,7 @@ export function DriverHomeScreen() {
               </AppText>
             ) : null}
             {data.currentTransfer.allowedActions[0] ? (
-              <AppText tone="muted">
+              <AppText variant="caption" tone="muted">
                 {text("driver.nextAction", {
                   action: text(
                     "driver.actions." + data.currentTransfer.allowedActions[0]
@@ -280,11 +243,12 @@ export function DriverHomeScreen() {
               </AppText>
             ) : null}
             {data.currentTransfer.notes ? (
-              <AppText>
+              <AppText variant="secondary" numberOfLines={2}>
                 {text("driver.notes", { notes: data.currentTransfer.notes })}
               </AppText>
             ) : null}
             <AppButton
+              icon="arrow-forward-outline"
               label={text("driver.openService")}
               onPress={() =>
                 router.push({
@@ -301,15 +265,17 @@ export function DriverHomeScreen() {
       </AppCard>
 
       <AppCard>
-        <AppText>{text("driver.nextService")}</AppText>
+        <AppText variant="secondary" tone="muted">
+          {text("driver.nextService")}
+        </AppText>
         {data.nextTransfer ? (
-          <AppText>
-            {data.nextTransfer.origin.name +
-              " → " +
-              data.nextTransfer.destination.name +
-              " · " +
-              new Date(data.nextTransfer.requestedPickupAt).toLocaleString()}
-          </AppText>
+          <TripSummary
+            origin={data.nextTransfer.origin.name}
+            destination={data.nextTransfer.destination.name}
+            time={new Date(
+              data.nextTransfer.requestedPickupAt
+            ).toLocaleString()}
+          />
         ) : (
           <AppText tone="muted">{text("driver.noNextService")}</AppText>
         )}
@@ -317,7 +283,7 @@ export function DriverHomeScreen() {
 
       {data.activeIncident ? (
         <AppCard>
-          <AppText>{text("driver.activeIncident")}</AppText>
+          <StatusBadge tone="warning" label={text("driver.activeIncident")} />
           <AppText>{data.activeIncident.description}</AppText>
           <AppButton
             label={text("driver.openIncident")}
@@ -330,6 +296,40 @@ export function DriverHomeScreen() {
           />
         </AppCard>
       ) : null}
+      <AppCard>
+        <AppText variant="section">{text("driver.operation")}</AppText>
+        <AppText variant="secondary">
+          {text("driver.activityValue", {
+            activity: text(`statuses.activity.${data.activity}`)
+          })}
+        </AppText>
+        <AppText variant="secondary" tone="muted">
+          {text("driver.statusValue", {
+            status: text(`statuses.driver.${data.driverStatus}`)
+          })}
+        </AppText>
+        <AppText variant="secondary" tone="muted">
+          {text("driver.locationValue", {
+            status: text(`statuses.freshness.${freshness}`)
+          })}
+        </AppText>
+        <AppText variant="secondary" tone="muted">
+          {data.vehicle
+            ? text("driver.vehicleValue", {
+                vehicle: `${data.vehicle.make} ${data.vehicle.model} · ${data.vehicle.plate}`
+              })
+            : text("driver.noVehicle")}
+        </AppText>
+        {data.shift ? (
+          <AppButton
+            loading={endShift.isPending}
+            label={text("driver.endShift")}
+            icon="stop-circle-outline"
+            onPress={requestEnd}
+            variant="danger"
+          />
+        ) : null}
+      </AppCard>
     </Screen>
   );
 }
