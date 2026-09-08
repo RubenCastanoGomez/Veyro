@@ -40,7 +40,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     name: environmentConfig.name,
     owner: "rubencastano",
     slug: "veyro-mobile",
-    version: "0.1.0",
+    version: "0.1.1",
     orientation: "portrait",
     scheme: environmentConfig.scheme,
     icon: "./assets/icon.png",
