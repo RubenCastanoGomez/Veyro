@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { z } from "zod";
 
-import type { ClientCreateTransferRequest } from "@veyro/api-contracts";
+import { createTransferSchema } from "@veyro/validation";
 
 import {
   createClientTransfer,
@@ -57,7 +57,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const correlationId = getMobileCorrelationId(request);
   try {
-    const body = (await request.json()) as ClientCreateTransferRequest;
+    const body = createTransferSchema.parse(await request.json());
     const context = await requireMobileEventRole(
       request,
       body.eventId,

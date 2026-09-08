@@ -49,6 +49,15 @@ export const emptyClientTransferDraft: ClientTransferDraft = {
   pickupTime: ""
 };
 
+export function updateHydratedDraft(
+  current: ClientTransferDraft,
+  next: SetStateAction<ClientTransferDraft>,
+  isHydrated: boolean
+) {
+  if (!isHydrated) return current;
+  return typeof next === "function" ? next(current) : next;
+}
+
 type DateTimeParts = {
   day: number;
   hour: number;
@@ -174,7 +183,7 @@ export function useClientTransferDraft(eventId: string) {
             ? currentState.draft
             : emptyClientTransferDraft;
         return {
-          draft: typeof next === "function" ? next(currentDraft) : next,
+          draft: updateHydratedDraft(currentDraft, next, isHydrated),
           eventId,
           isHydrated: true
         };

@@ -9,6 +9,7 @@ import { createTransferSchema } from "@veyro/validation";
 import {
   AppButton,
   AppCard,
+  AppDateTimeField,
   AppHeader,
   AppInput,
   AppSelect,
@@ -35,6 +36,7 @@ export function ClientRequestScreen() {
   const network = useNetwork();
   const theme = useMobileTheme();
   const eventId = event.membership?.eventId ?? "";
+  const eventTimeZone = event.membership?.timezone ?? "UTC";
   const locations = useClientLocations();
   const createTransfer = useCreateClientTransfer();
   const { clear, draft, isHydrated, setDraft } =
@@ -51,7 +53,8 @@ export function ClientRequestScreen() {
           location.address.toLocaleLowerCase().includes(query)
       )
       .map((location) => ({
-        label: `${location.name} · ${location.address}`,
+        description: location.address,
+        label: location.name,
         value: location.id
       }));
   }, [locationSearch, locations.data]);
@@ -147,6 +150,7 @@ export function ClientRequestScreen() {
               value={locationSearch}
             />
             <AppSelect
+              icon="radio-button-on-outline"
               label={text("client.pickup")}
               onValueChange={(value) => {
                 update("originId", value);
@@ -159,6 +163,7 @@ export function ClientRequestScreen() {
               value={draft.originId}
             />
             <AppSelect
+              icon="location-outline"
               label={text("client.destination")}
               onValueChange={(value) => update("destinationId", value)}
               options={locationOptions.filter(
@@ -217,19 +222,18 @@ export function ClientRequestScreen() {
             />
             {draft.pickupMode === "scheduled" ? (
               <>
-                <AppInput
-                  autoCapitalize="none"
+                <AppDateTimeField
                   label={text("client.pickupDate")}
-                  onChangeText={(value) => update("pickupDate", value)}
-                  placeholder={text("ui.dateFormat")}
+                  mode="date"
+                  onChange={(value) => update("pickupDate", value)}
+                  timeZone={eventTimeZone}
                   value={draft.pickupDate}
                 />
-                <AppInput
-                  autoCapitalize="none"
-                  keyboardType="numbers-and-punctuation"
+                <AppDateTimeField
                   label={text("client.pickupTime")}
-                  onChangeText={(value) => update("pickupTime", value)}
-                  placeholder={text("ui.timeFormat")}
+                  mode="time"
+                  onChange={(value) => update("pickupTime", value)}
+                  timeZone={eventTimeZone}
                   value={draft.pickupTime}
                 />
               </>
@@ -276,19 +280,18 @@ export function ClientRequestScreen() {
                   onChangeText={(value) => update("flightTerminal", value)}
                   value={draft.flightTerminal}
                 />
-                <AppInput
-                  autoCapitalize="none"
+                <AppDateTimeField
                   label={text("client.flightDate")}
-                  onChangeText={(value) => update("flightDate", value)}
-                  placeholder={text("ui.dateFormat")}
+                  mode="date"
+                  onChange={(value) => update("flightDate", value)}
+                  timeZone={eventTimeZone}
                   value={draft.flightDate}
                 />
-                <AppInput
-                  autoCapitalize="none"
-                  keyboardType="numbers-and-punctuation"
+                <AppDateTimeField
                   label={text("client.flightTime")}
-                  onChangeText={(value) => update("flightTime", value)}
-                  placeholder={text("ui.timeFormat")}
+                  mode="time"
+                  onChange={(value) => update("flightTime", value)}
+                  timeZone={eventTimeZone}
                   value={draft.flightTime}
                 />
               </>

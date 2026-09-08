@@ -4,6 +4,7 @@ import { z } from "zod";
 import { updateClientTransferNotes } from "@/features/mobile/client-server";
 import {
   getMobileCorrelationId,
+  getRequiredIdempotencyKey,
   mobileErrorResponse,
   mobileJsonResponse,
   parseMobileResourceId,
@@ -30,6 +31,7 @@ export async function PATCH(
         admin: actor.admin,
         eventId: body.eventId,
         expectedUpdatedAt: body.expectedUpdatedAt,
+        idempotencyKey: getRequiredIdempotencyKey(request),
         notes: body.notes,
         transferId,
         userId: actor.user.id

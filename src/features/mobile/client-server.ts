@@ -38,7 +38,7 @@ const cancellableStatuses = new Set<TransferStatus>([
   "confirmed"
 ]);
 
-function createRequestFingerprint(request: ClientCreateTransferRequest) {
+function createRequestFingerprint(request: Record<string, unknown>) {
   return createHash("sha256")
     .update(JSON.stringify(request, Object.keys(request).sort()))
     .digest("hex");
@@ -540,47 +540,45 @@ export async function updateClientTransferNotes(input: {
   admin: AdminClient;
   eventId: string;
   expectedUpdatedAt: string;
+  idempotencyKey: string;
   notes: string | null;
   transferId: string;
   userId: string;
 }) {
   const parsed = transferNotesSchema.safeParse(input.notes);
   if (!parsed.success) throw new MobileServerError("validation_failed", 400);
-  const transfer = await input.admin
-    .from("transfers")
-    .select("id,status,updated_at")
-    .eq("id", input.transferId)
-    .eq("event_id", input.eventId)
-    .eq("client_id", input.userId)
-    .maybeSingle();
-  if (!transfer.data) throw new MobileServerError("not_found", 404);
-  if (!canClientEditTransferNotes(transfer.data.status)) {
-    throw new MobileServerError("forbidden", 403);
+  const { data, error } = await input.admin.rpc(
+    "mobile_client_update_transfer_notes",
+    {
+      target_user_id: input.userId,
+      target_event_id: input.eventId,
+      target_transfer_id: input.transferId,
+      expected_updated_at: input.expectedUpdatedAt,
+      target_notes: parsed.data,
+      target_idempotency_key: input.idempotencyKey
+    }
+  );
+  if (error) {
+    const status = { PT400: 400, PT403: 403, PT404: 404, PT409: 409 }[
+      error.code
+    ];
+    const codes: Record<
+      string,
+      "validation_failed" | "forbidden" | "not_found" | "conflict"
+    > = {
+      PT400: "validation_failed",
+      PT403: "forbidden",
+      PT404: "not_found",
+      PT409: "conflict"
+    };
+    const code = codes[error.code];
+    throw new MobileServerError(code ?? "internal", status ?? 500);
   }
-  if (transfer.data.updated_at !== input.expectedUpdatedAt) {
-    throw new MobileServerError("conflict", 409);
+  const result = data as { updatedAt?: unknown } | null;
+  if (typeof result?.updatedAt !== "string") {
+    throw new MobileServerError("internal", 500);
   }
-  const updated = await input.admin
-    .from("transfers")
-    .update({ notes: parsed.data })
-    .eq("id", input.transferId)
-    .eq("event_id", input.eventId)
-    .eq("client_id", input.userId)
-    .eq("updated_at", input.expectedUpdatedAt)
-    .select("updated_at")
-    .maybeSingle();
-  if (!updated.data) throw new MobileServerError("conflict", 409);
-  await input.admin.from("transfer_events").insert({
-    actor_user_id: input.userId,
-    event_type: "transfer_note_updated",
-    metadata: {
-      actor_role: "client",
-      has_note: Boolean(parsed.data),
-      source: "mobile"
-    },
-    transfer_id: input.transferId
-  });
-  return { updatedAt: updated.data.updated_at };
+  return { updatedAt: result.updatedAt };
 }
 
 export async function cancelClientTransfer(input: {

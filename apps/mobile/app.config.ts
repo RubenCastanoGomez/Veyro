@@ -79,6 +79,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       "expo-dev-client",
       "expo-font",
       "@maplibre/maplibre-react-native",
+      "@react-native-community/datetimepicker",
       [
         "expo-location",
         {

@@ -10,6 +10,7 @@ let mockLocale: Locale = "en";
 let mockPending = false;
 const mockPush = jest.fn();
 const mockTransition = jest.fn();
+const mockRefetchHome = jest.fn();
 const mockTracking = {
   status: "active",
   start: jest.fn(),
@@ -34,6 +35,26 @@ const mockTransfer = {
   flightNumber: "QA100",
   flightTerminal: "T1",
   assignedVehicle: { make: "Demo", model: "Van", plate: "TEST" }
+};
+const defaultHomeData = {
+  shift: {
+    id: "fixture-shift",
+    startedAt: "2026-08-31T08:00:00Z",
+    durationSeconds: 3600
+  },
+  currentTransfer: mockTransfer,
+  nextTransfer: null,
+  activeIncident: null,
+  vehicle: mockTransfer.assignedVehicle,
+  driverStatus: "available",
+  activity: "available",
+  lastLocationAt: new Date().toISOString()
+};
+let mockHome: Record<string, unknown> = {
+  data: defaultHomeData,
+  isError: false,
+  isLoading: false,
+  refetch: mockRefetchHome
 };
 
 jest.mock("expo-router", () => ({
@@ -62,22 +83,7 @@ jest.mock("@mobile/features/network", () => ({
   useNetwork: () => ({ status: "online" })
 }));
 jest.mock("./driver.queries", () => ({
-  useDriverHome: () => ({
-    data: {
-      shift: {
-        id: "fixture-shift",
-        startedAt: "2026-08-31T08:00:00Z",
-        durationSeconds: 3600
-      },
-      currentTransfer: mockTransfer,
-      nextTransfer: null,
-      activeIncident: null,
-      vehicle: mockTransfer.assignedVehicle,
-      driverStatus: "available",
-      activity: "available",
-      lastLocationAt: new Date().toISOString()
-    }
-  }),
+  useDriverHome: () => mockHome,
   useStartDriverShift: () => ({ mutateAsync: jest.fn() }),
   useEndDriverShift: () => ({ mutateAsync: jest.fn() }),
   useDriverTransfer: () => ({ data: mockTransfer }),
@@ -99,6 +105,12 @@ describe.each<Locale>(["en", "es"])(
       mockPending = false;
       mockTransfer.allowedActions = ["confirm"];
       mockTransfer.status = "assigned";
+      mockHome = {
+        data: defaultHomeData,
+        isError: false,
+        isLoading: false,
+        refetch: mockRefetchHome
+      };
       jest.clearAllMocks();
     });
 
@@ -169,6 +181,43 @@ describe.each<Locale>(["en", "es"])(
       expect(alert).toHaveBeenCalled();
       expect(mockTransition).not.toHaveBeenCalled();
       alert.mockRestore();
+    });
+
+    it("renders off-shift, no-transfer and no-vehicle states without failing", async () => {
+      mockHome = {
+        data: {
+          ...defaultHomeData,
+          activity: "off_shift",
+          currentTransfer: null,
+          nextTransfer: null,
+          shift: null,
+          vehicle: null
+        },
+        isError: false,
+        isLoading: false,
+        refetch: mockRefetchHome
+      };
+      const view = await renderWithMobileProviders(<DriverHomeScreen />);
+
+      expect(view.getByText(text("driver.offShift"))).toBeOnTheScreen();
+      expect(view.getByText(text("driver.noCurrentService"))).toBeOnTheScreen();
+      expect(view.getByText(text("driver.noNextService"))).toBeOnTheScreen();
+      expect(view.getByText(text("driver.noVehicle"))).toBeOnTheScreen();
+    });
+
+    it("renders a retryable error instead of an infinite loading state", async () => {
+      mockHome = {
+        data: null,
+        isError: true,
+        isLoading: false,
+        refetch: mockRefetchHome
+      };
+      const view = await renderWithMobileProviders(<DriverHomeScreen />);
+
+      await fireEvent.press(
+        view.getByRole("button", { name: text("common.retry") })
+      );
+      expect(mockRefetchHome).toHaveBeenCalledTimes(1);
     });
   }
 );

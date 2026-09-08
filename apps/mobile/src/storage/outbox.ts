@@ -108,6 +108,14 @@ export const outbox = {
     );
     return rows.map(mapRow);
   },
+  async nextRetryAt(eventId: string) {
+    const database = await getPrivateDatabase();
+    const row = await database.getFirstAsync<{ retry_at: string | null }>(
+      "SELECT MIN(retry_at) AS retry_at FROM outbox_items WHERE event_id = ? AND status = 'failed' AND retry_at IS NOT NULL",
+      eventId
+    );
+    return row?.retry_at ?? null;
+  },
   async setStatus(
     id: string,
     status: OutboxStatus,

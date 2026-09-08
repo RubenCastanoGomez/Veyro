@@ -1,5 +1,27 @@
 # Mobile Final Test Matrix
 
+## Phase 6 supplement - 2026-09-07
+
+This supplement supersedes release-level claims below, but preserves the earlier
+phase's historical results. See [Phase 6 system evidence](../END_TO_END_SYSTEM_VALIDATION.md)
+and [review findings](../CODEX_REVIEW_FINDINGS.md).
+
+| Scenario                                  | Automated / database               | Android API 36                              | iPhone 17 Simulator          | Remaining                             |
+| ----------------------------------------- | ---------------------------------- | ------------------------------------------- | ---------------------------- | ------------------------------------- |
+| Request timezone / DST / draft hydration  | PASS                               | Native date/time and location controls PASS | Native controls PASS         | Physical-device picker feel           |
+| Driver Operations empty/error states      | PASS                               | Off-shift/vehicle/empty transfers PASS      | Off-shift/empty/detail PASS  | Physical background behavior          |
+| User A to B cache and late responses      | PASS                               | Existing role navigation smoke              | Session restore PASS         | Physical multi-account QA             |
+| Mandatory update slow/required/foreground | PASS                               | NOT RUN with forced policy                  | NOT RUN with forced policy   | Native forced-policy scenario         |
+| Note replay / conflict / audit atomicity  | PASS, rollback SQL                 | Service covered                             | Service covered              | Native offline UX                     |
+| Retry wake-up continuously online         | PASS, fake timers                  | NOT RUN                                     | NOT RUN                      | Device suspend/resume QA              |
+| Primary request-assignment-lifecycle      | PASS, real BFF/RPC development run | Screens inspected separately                | Role screens inspected       | Six simultaneous UI observers not run |
+| Realtime notes to Client/Coordinator      | PASS, live subscriptions           | Separate screen smoke                       | Screens inspected separately | Full UI observer matrix               |
+| iOS launch / Metro / session restore      | N/A                                | N/A                                         | PASS                         | Physical-device smoke                 |
+
+Current suite totals: Vitest 281 tests / 45 files; mobile Jest 187 tests / 42
+suites. These are new Phase 6 results, not the earlier counts below. Overall
+acceptance remains OPEN until the Phase 6 report's outstanding gates are met.
+
 Execution date: 2026-08-24
 Branch: `feature/mobile-functional-completion`
 Android target: API 36 development build
@@ -112,7 +134,7 @@ does not imply a physical-device or external-provider pass.
 | X-016 | Android        | All                | API 36 role smoke                          | Local dev build               | Login/navigate/maps/tracking/logout      | No crash/blank screen                         | PASS      | PASS             | BLOCKED          | N/A     | PASS    | All three roles exercised.                                                           |
 | X-017 | Android        | Driver             | 8-hour battery/background soak             | Physical Android              | Drive/background/network changes         | Stable cadence and acceptable battery         | N/A       | N/A              | BLOCKED          | N/A     | BLOCKED | BLOCKED EXTERNAL.                                                                    |
 | X-018 | iOS            | All                | Expo export/config                         | No Apple credentials required | Export iOS                               | Bundle succeeds                               | PASS      | N/A              | N/A              | PASS    | PASS    | Native runtime is separate.                                                          |
-| X-019 | iOS            | All                | Native role/background smoke               | Apple account/device          | Install and run                          | Role flows/background location pass           | N/A       | N/A              | N/A              | BLOCKED | BLOCKED | BLOCKED EXTERNAL.                                                                    |
+| X-019 | iOS            | All                | Native role smoke                          | iPhone 17 Simulator           | Install, login and navigate roles        | Role flows, maps and pickers work             | N/A       | N/A              | N/A              | PASS    | PASS    | Physical background location remains external under D-013.                           |
 | X-020 | Accessibility  | All                | TalkBack/VoiceOver/Dynamic Type            | Physical devices              | Navigate all role screens                | Labels/focus/large text usable                | PASS      | NOT RUN          | BLOCKED          | BLOCKED | BLOCKED | Automated labels exist; physical assistive-tech audit pending.                       |
 
 ## Mobile functional acceptance
@@ -122,6 +144,7 @@ does not imply a physical-device or external-provider pass.
 - Android API 36 development smoke: `PASS` for auth, event selection, all role
   trees, coordinator map/data, client data/request UI and driver shift/tracking.
 - Android physical soak: `BLOCKED EXTERNAL`.
-- iOS export: `PASS` (1,705 modules).
-- iOS native smoke: `BLOCKED EXTERNAL`.
+- iOS export: `PASS` (1,722 modules).
+- iOS native smoke: `PASS` on iPhone 17 Simulator; physical-device background
+  validation remains external.
 - APNs/FCM real delivery: `BLOCKED EXTERNAL`.

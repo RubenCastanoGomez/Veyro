@@ -26,7 +26,12 @@ import {
   subscribeToAuthLifecycle,
   SupabaseConfigurationError
 } from "@mobile/services/supabase";
-import { purgePrivateDatabase, secureStorage } from "@mobile/storage";
+import {
+  claimLegacyPrivateDatabase,
+  purgePrivateDatabase,
+  secureStorage,
+  setPrivateCacheUser
+} from "@mobile/storage";
 
 import { applyRecoveryLink, parseRecoveryLink } from "./auth-deep-link";
 import { mapAuthError } from "./auth.errors";
@@ -39,6 +44,7 @@ import type {
 } from "./auth.types";
 
 const AuthContext = createContext<AuthContextValue | null>(null);
+const PRIVATE_USER_STORAGE_KEY = "veyro-private-user-v1";
 
 type AuthProviderProps = PropsWithChildren<{
   client?: SupabaseClient<Database>;
@@ -55,6 +61,8 @@ export function AuthProvider({ children, client }: AuthProviderProps) {
   const { status: networkStatus } = useNetwork();
   const clientRef = useRef<SupabaseClient<Database> | null>(client ?? null);
   const activeUserIdRef = useRef<string | null>(null);
+  const privateTransitionRef = useRef(Promise.resolve());
+  const privateRevisionRef = useRef(0);
   const [session, setSession] = useState<AuthContextValue["session"]>(null);
   const [status, setStatus] = useState<AuthStatus>("initializing");
   const [errorCode, setErrorCode] = useState<AuthErrorCode | null>(null);
@@ -70,17 +78,70 @@ export function AuthProvider({ children, client }: AuthProviderProps) {
   }, []);
 
   const clearPrivateState = useCallback(async () => {
-    await stopDriverTracking().catch(() => {});
-    await queryClient.cancelQueries();
-    queryClient.clear();
-    await secureStorage.removeItem(MOBILE_AUTH_STORAGE_KEY).catch(() => {});
-    await purgePrivateDatabase().catch(() => {});
+    const revision = ++privateRevisionRef.current;
+    setPrivateCacheUser(null);
     activeUserIdRef.current = null;
     setSession(null);
+    setStatus("initializing");
+    const cleanup = privateTransitionRef.current.then(async () => {
+      await stopDriverTracking().catch(() => {});
+      await queryClient.cancelQueries();
+      queryClient.clear();
+      await secureStorage.removeItem(MOBILE_AUTH_STORAGE_KEY).catch(() => {});
+      await purgePrivateDatabase();
+      await secureStorage.removeItem(PRIVATE_USER_STORAGE_KEY);
+    });
+    privateTransitionRef.current = cleanup.catch(() => {});
+    try {
+      await cleanup;
+    } catch {
+      if (revision === privateRevisionRef.current) setStatus("error");
+      return;
+    }
+    if (revision !== privateRevisionRef.current) return;
     setErrorCode(null);
     setRecoveryLinkStatus("idle");
     setStatus("unauthenticated");
   }, [queryClient]);
+
+  const preparePrivateUser = useCallback(
+    async (userId: string) => {
+      const revision = ++privateRevisionRef.current;
+      const previousUserId = activeUserIdRef.current;
+      const changingUser = previousUserId !== userId;
+      if (changingUser) {
+        setPrivateCacheUser(null);
+        setSession(null);
+        setStatus("initializing");
+      }
+      const prepare = privateTransitionRef.current.then(async () => {
+        const storedUserId = await secureStorage.getItem(
+          PRIVATE_USER_STORAGE_KEY
+        );
+        if (previousUserId && changingUser) {
+          await stopDriverTracking().catch(() => {});
+          await queryClient.cancelQueries();
+          queryClient.clear();
+          await purgePrivateDatabase();
+        } else if (storedUserId === null) {
+          await claimLegacyPrivateDatabase(userId);
+        } else if (storedUserId !== userId) {
+          await stopDriverTracking().catch(() => {});
+          await queryClient.cancelQueries();
+          queryClient.clear();
+          await purgePrivateDatabase();
+        }
+        await secureStorage.setItem(PRIVATE_USER_STORAGE_KEY, userId);
+      });
+      privateTransitionRef.current = prepare.catch(() => {});
+      await prepare;
+      if (revision !== privateRevisionRef.current) return false;
+      setPrivateCacheUser(userId);
+      activeUserIdRef.current = userId;
+      return true;
+    },
+    [queryClient]
+  );
 
   const processRecoveryUrl = useCallback(
     async (url: string | null) => {
@@ -106,6 +167,7 @@ export function AuthProvider({ children, client }: AuthProviderProps) {
 
   useEffect(() => {
     let mounted = true;
+    let authEventRevision = 0;
     let unsubscribeLifecycle = () => {};
 
     try {
@@ -113,7 +175,8 @@ export function AuthProvider({ children, client }: AuthProviderProps) {
       const {
         data: { subscription }
       } = supabase.auth.onAuthStateChange((event, nextSession) => {
-        queueMicrotask(() => {
+        authEventRevision += 1;
+        queueMicrotask(async () => {
           if (!mounted) {
             return;
           }
@@ -125,13 +188,18 @@ export function AuthProvider({ children, client }: AuthProviderProps) {
             return;
           }
 
-          const previousUserId = activeUserIdRef.current;
-          activeUserIdRef.current = nextSession.user.id;
-
-          if (previousUserId && previousUserId !== nextSession.user.id) {
-            void queryClient.cancelQueries().finally(() => {
-              queryClient.clear();
-            });
+          try {
+            if (!(await preparePrivateUser(nextSession.user.id)) || !mounted)
+              return;
+          } catch (error) {
+            if (mounted) {
+              secureLogger.event("private_state_prepare_failed", {
+                errorName: error instanceof Error ? error.name : "unknown"
+              });
+              setErrorCode("unexpected");
+              setStatus("error");
+            }
+            return;
           }
 
           setSession(nextSession);
@@ -144,10 +212,11 @@ export function AuthProvider({ children, client }: AuthProviderProps) {
         });
       });
 
+      const initialAuthRevision = authEventRevision;
       void supabase.auth
         .getSession()
-        .then(({ data, error }) => {
-          if (!mounted) {
+        .then(async ({ data, error }) => {
+          if (!mounted || initialAuthRevision !== authEventRevision) {
             return;
           }
 
@@ -158,8 +227,14 @@ export function AuthProvider({ children, client }: AuthProviderProps) {
             return;
           }
 
+          if (data.session) {
+            if (!(await preparePrivateUser(data.session.user.id)) || !mounted)
+              return;
+          } else {
+            setPrivateCacheUser(null);
+            activeUserIdRef.current = null;
+          }
           setSession(data.session);
-          activeUserIdRef.current = data.session?.user.id ?? null;
           setStatus(data.session ? "authenticated" : "unauthenticated");
         })
         .catch((error: unknown) => {
@@ -177,7 +252,7 @@ export function AuthProvider({ children, client }: AuthProviderProps) {
 
           void supabase.auth
             .refreshSession()
-            .then(({ data, error }) => {
+            .then(async ({ data, error }) => {
               if (!mounted) {
                 return;
               }
@@ -191,6 +266,13 @@ export function AuthProvider({ children, client }: AuthProviderProps) {
                 return;
               }
 
+              if (data.session) {
+                if (
+                  !(await preparePrivateUser(data.session.user.id)) ||
+                  !mounted
+                )
+                  return;
+              }
               setSession(data.session);
               setStatus(data.session ? "authenticated" : "unauthenticated");
             })
@@ -243,6 +325,7 @@ export function AuthProvider({ children, client }: AuthProviderProps) {
   }, [
     clearPrivateState,
     networkStatus,
+    preparePrivateUser,
     processRecoveryUrl,
     queryClient,
     resolveClient
@@ -266,8 +349,9 @@ export function AuthProvider({ children, client }: AuthProviderProps) {
           return { code, ok: false };
         }
 
+        if (!(await preparePrivateUser(data.session.user.id)))
+          return { code: "unexpected", ok: false };
         setSession(data.session);
-        activeUserIdRef.current = data.session.user.id;
         setStatus("authenticated");
         return { ok: true };
       } catch (error) {
@@ -277,7 +361,7 @@ export function AuthProvider({ children, client }: AuthProviderProps) {
         return { code, ok: false };
       }
     },
-    [resolveClient]
+    [preparePrivateUser, resolveClient]
   );
 
   const requestPasswordReset = useCallback(
@@ -347,8 +431,9 @@ export function AuthProvider({ children, client }: AuthProviderProps) {
         return { code, ok: false };
       }
 
+      if (!(await preparePrivateUser(data.session.user.id)))
+        return { code: "unexpected", ok: false };
       setSession(data.session);
-      activeUserIdRef.current = data.session.user.id;
       setErrorCode(null);
       setStatus("authenticated");
       return { ok: true };
@@ -364,7 +449,7 @@ export function AuthProvider({ children, client }: AuthProviderProps) {
 
       return { code, ok: false };
     }
-  }, [clearPrivateState, resolveClient]);
+  }, [clearPrivateState, preparePrivateUser, resolveClient]);
 
   const signOut = useCallback(async () => {
     const supabase = clientRef.current;

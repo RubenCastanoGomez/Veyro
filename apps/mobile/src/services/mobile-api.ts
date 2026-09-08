@@ -22,7 +22,9 @@ export async function mobileApiFetch<T>(
   init: RequestInit = {},
   signal?: AbortSignal
 ): Promise<T> {
+  throwIfAborted(signal);
   const { data } = await getSupabaseClient().auth.getSession();
+  throwIfAborted(signal);
   const token = data.session?.access_token;
   if (!token) throw new MobileApiError(401, "unauthorized", null, false);
   if (!publicConfig.apiBaseUrl)
@@ -87,4 +89,12 @@ export async function mobileApiFetch<T>(
       true
     );
   return payload;
+}
+
+function throwIfAborted(signal?: AbortSignal) {
+  if (!signal?.aborted) return;
+  if (signal.reason instanceof Error) throw signal.reason;
+  const error = new Error("The operation was aborted.");
+  error.name = "AbortError";
+  throw error;
 }

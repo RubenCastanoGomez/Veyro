@@ -5,6 +5,7 @@ import type { AppRole } from "@veyro/domain";
 
 import { useAuth } from "@mobile/features/auth";
 import { useActiveEvent } from "@mobile/features/event-context";
+import { useUpgradeStatus } from "@mobile/features/upgrade";
 
 type RoleGuardProps = PropsWithChildren<{
   role: AppRole;
@@ -15,17 +16,33 @@ type RoleAccessInput = {
   eventStatus: ReturnType<typeof useActiveEvent>["status"];
   selectedRole: AppRole | null;
   targetRole: AppRole;
+  upgradeStatus: ReturnType<typeof useUpgradeStatus>["status"];
 };
 
 export type RoleAccessDecision =
-  "allow" | "bootstrap" | "login" | "offline" | "select_event" | "unauthorized";
+  | "allow"
+  | "bootstrap"
+  | "login"
+  | "offline"
+  | "select_event"
+  | "unauthorized"
+  | "upgrade_required";
 
 export function resolveRoleAccess({
   authStatus,
   eventStatus,
   selectedRole,
-  targetRole
+  targetRole,
+  upgradeStatus
 }: RoleAccessInput): RoleAccessDecision {
+  if (upgradeStatus === "upgrade_required") {
+    return "upgrade_required";
+  }
+
+  if (upgradeStatus === "resolving") {
+    return "bootstrap";
+  }
+
   if (
     authStatus === "initializing" ||
     authStatus === "refreshing" ||
@@ -58,11 +75,13 @@ export function resolveRoleAccess({
 export function RoleGuard({ children, role }: RoleGuardProps) {
   const auth = useAuth();
   const event = useActiveEvent();
+  const upgrade = useUpgradeStatus();
   const decision = resolveRoleAccess({
     authStatus: auth.status,
     eventStatus: event.status,
     selectedRole: event.membership?.role ?? null,
-    targetRole: role
+    targetRole: role,
+    upgradeStatus: upgrade.status
   });
 
   if (decision === "bootstrap") {
@@ -83,6 +102,10 @@ export function RoleGuard({ children, role }: RoleGuardProps) {
 
   if (decision === "unauthorized") {
     return <Redirect href="/unauthorized" />;
+  }
+
+  if (decision === "upgrade_required") {
+    return <Redirect href="/upgrade-required" />;
   }
 
   return children;

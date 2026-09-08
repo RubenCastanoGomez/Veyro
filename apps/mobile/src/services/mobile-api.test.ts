@@ -2,15 +2,15 @@ import type { MobileApiErrorResponse } from "@veyro/api-contracts";
 
 import { mobileApiFetch, MobileApiError } from "./mobile-api";
 
+const mockGetSession = jest.fn();
+
 jest.mock("@mobile/config", () => ({
   publicConfig: { apiBaseUrl: "https://api.example.test" }
 }));
 jest.mock("@mobile/services/supabase", () => ({
   getSupabaseClient: () => ({
     auth: {
-      getSession: jest.fn().mockResolvedValue({
-        data: { session: { access_token: "test-access-token" } }
-      })
+      getSession: mockGetSession
     }
   })
 }));
@@ -40,6 +40,11 @@ describe("MobileApiError", () => {
 });
 
 describe("mobileApiFetch", () => {
+  beforeEach(() => {
+    mockGetSession.mockResolvedValue({
+      data: { session: { access_token: "test-access-token" } }
+    });
+  });
   afterEach(() => {
     jest.useRealTimers();
     jest.restoreAllMocks();
@@ -68,20 +73,53 @@ describe("mobileApiFetch", () => {
     await result;
   });
 
-  it("propagates a caller signal aborted before fetch starts", async () => {
+  it("does not start fetch for a caller signal already aborted", async () => {
     const controller = new AbortController();
     controller.abort("query-cancelled");
     const fetchMock = jest
       .spyOn(global, "fetch")
-      .mockImplementation((_input, init) => {
-        expect(init?.signal?.aborted).toBe(true);
-        expect(init?.signal?.reason).toBe("query-cancelled");
-        return Promise.reject(new Error("caller-aborted"));
-      });
+      .mockRejectedValue(new Error("fetch must not start"));
 
     await expect(
       mobileApiFetch("/cancelled", {}, controller.signal)
-    ).rejects.toThrow("caller-aborted");
+    ).rejects.toMatchObject({ name: "AbortError" });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("does not start fetch when aborted during session lookup", async () => {
+    let resolveSession: ((value: unknown) => void) | undefined;
+    mockGetSession.mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveSession = resolve;
+      })
+    );
+    const fetchMock = jest.spyOn(global, "fetch");
+    const controller = new AbortController();
+    const request = mobileApiFetch(
+      "/cancel-during-auth",
+      {},
+      controller.signal
+    );
+
+    controller.abort();
+    resolveSession?.({
+      data: { session: { access_token: "test-access-token" } }
+    });
+
+    await expect(request).rejects.toMatchObject({ name: "AbortError" });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("cleans up normally after a successful request", async () => {
+    const fetchMock = jest.spyOn(global, "fetch").mockResolvedValue(
+      new Response(JSON.stringify({ ok: true }), {
+        headers: { "content-type": "application/json" },
+        status: 200
+      })
+    );
+    await expect(mobileApiFetch<{ ok: boolean }>("/ok")).resolves.toEqual({
+      ok: true
+    });
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });
