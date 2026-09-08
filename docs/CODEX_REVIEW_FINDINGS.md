@@ -28,6 +28,10 @@ acceptance. Physical-device QA and PR checks remain separate gates.
   corruption. Four database tests cover keying, recovery, failed replacement
   and keyed purge. Android and iOS native Home rendered safe off-shift,
   vehicle and empty-transfer states.
+- **PR review compatibility:** the existing SQLCipher raw-key syntax is retained
+  so an upgrade does not derive a different encryption key. On the first build
+  with user-scoped cache keys, unprefixed legacy cache rows are claimed for the
+  restored authenticated user instead of purging that user's drafts and outbox.
 - **Metro native build cache:** excluded generated Android CMake/build trees from
   Metro's file map. Native artifacts remain ignored and are not source inputs.
 - **iOS local build:** Finder/file-provider extended attributes interfered with

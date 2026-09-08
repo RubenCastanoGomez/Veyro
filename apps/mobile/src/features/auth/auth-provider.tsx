@@ -27,6 +27,7 @@ import {
   SupabaseConfigurationError
 } from "@mobile/services/supabase";
 import {
+  claimLegacyPrivateDatabase,
   purgePrivateDatabase,
   secureStorage,
   setPrivateCacheUser
@@ -117,7 +118,14 @@ export function AuthProvider({ children, client }: AuthProviderProps) {
         const storedUserId = await secureStorage.getItem(
           PRIVATE_USER_STORAGE_KEY
         );
-        if ((previousUserId && changingUser) || storedUserId !== userId) {
+        if (previousUserId && changingUser) {
+          await stopDriverTracking().catch(() => {});
+          await queryClient.cancelQueries();
+          queryClient.clear();
+          await purgePrivateDatabase();
+        } else if (storedUserId === null) {
+          await claimLegacyPrivateDatabase(userId);
+        } else if (storedUserId !== userId) {
           await stopDriverTracking().catch(() => {});
           await queryClient.cancelQueries();
           queryClient.clear();

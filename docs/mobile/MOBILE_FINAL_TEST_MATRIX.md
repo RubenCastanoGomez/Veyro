@@ -18,7 +18,7 @@ and [review findings](../CODEX_REVIEW_FINDINGS.md).
 | Realtime notes to Client/Coordinator      | PASS, live subscriptions           | Separate screen smoke                       | Screens inspected separately | Full UI observer matrix               |
 | iOS launch / Metro / session restore      | N/A                                | N/A                                         | PASS                         | Physical-device smoke                 |
 
-Current suite totals: Vitest 281 tests / 45 files; mobile Jest 185 tests / 42
+Current suite totals: Vitest 281 tests / 45 files; mobile Jest 187 tests / 42
 suites. These are new Phase 6 results, not the earlier counts below. Overall
 acceptance remains OPEN until the Phase 6 report's outstanding gates are met.
 

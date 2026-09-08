@@ -81,7 +81,7 @@ async function migrate(database: SQLite.SQLiteDatabase) {
 async function openConfiguredDatabase(name: string, key: string) {
   const database = await SQLite.openDatabaseAsync(name);
   try {
-    await database.execAsync(`PRAGMA key = '${key}';`);
+    await database.execAsync(`PRAGMA key = "x'${key}'";`);
     await database.execAsync("PRAGMA cipher_memory_security = ON;");
     await database.execAsync("PRAGMA journal_mode = WAL;");
     await migrate(database);
@@ -119,6 +119,16 @@ export async function getPrivateDatabase() {
     });
   }
   return databasePromise;
+}
+
+export async function claimLegacyPrivateDatabase(userId: string) {
+  const database = await getPrivateDatabase();
+  await database.withTransactionAsync(async () => {
+    await database.runAsync(
+      "UPDATE cache_entries SET entity_id = ? || ':' || entity_id WHERE instr(entity_id, ':') = 0",
+      userId
+    );
+  });
 }
 
 export async function purgePrivateDatabase() {

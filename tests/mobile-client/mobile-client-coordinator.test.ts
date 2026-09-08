@@ -103,7 +103,7 @@ describe("mobile encrypted cache, outbox and privacy", () => {
 
     expect(config).toContain('"expo-sqlite"');
     expect(config).toContain("useSQLCipher: true");
-    expect(database).toContain("PRAGMA key = '${key}';");
+    expect(database).toContain("PRAGMA key = \"x'${key}'\";");
     expect(database).toContain("PRAGMA user_version = 1");
     expect(database).toContain("secureStorage.setItem(DATABASE_KEY, created)");
     expect(database).not.toContain("AsyncStorage");

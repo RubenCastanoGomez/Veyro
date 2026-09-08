@@ -28,6 +28,7 @@ function createDatabase(options?: { failWith?: Error }) {
       }
     }),
     getFirstAsync: jest.fn(async () => ({ user_version: 1 })),
+    runAsync: jest.fn(async () => undefined),
     withTransactionAsync: jest.fn(async (task: () => Promise<void>) => task())
   };
   return database;
@@ -72,7 +73,7 @@ describe("private database recovery", () => {
     );
     expect(recovered.execAsync).toHaveBeenNthCalledWith(
       1,
-      `PRAGMA key = '${"a".repeat(64)}';`
+      `PRAGMA key = "x'${"a".repeat(64)}'";`
     );
     expect(unreadable.closeAsync).toHaveBeenCalledTimes(1);
     expect(mockSetSecureItem).toHaveBeenCalledWith(
@@ -119,6 +120,23 @@ describe("private database recovery", () => {
 
     expect(database.withTransactionAsync).toHaveBeenCalledTimes(1);
     expect(database.execAsync).toHaveBeenCalledWith(
+      "DELETE FROM cache_entries; DELETE FROM outbox_items; DELETE FROM sync_metadata;"
+    );
+  });
+
+  it("claims legacy cache rows for the authenticated user without purging", async () => {
+    const database = createDatabase();
+    mockOpenDatabaseAsync.mockResolvedValue(database);
+
+    const { claimLegacyPrivateDatabase } = loadPrivateDatabaseModule();
+    await claimLegacyPrivateDatabase("user-a");
+
+    expect(database.withTransactionAsync).toHaveBeenCalledTimes(1);
+    expect(database.runAsync).toHaveBeenCalledWith(
+      "UPDATE cache_entries SET entity_id = ? || ':' || entity_id WHERE instr(entity_id, ':') = 0",
+      "user-a"
+    );
+    expect(database.execAsync).not.toHaveBeenCalledWith(
       "DELETE FROM cache_entries; DELETE FROM outbox_items; DELETE FROM sync_metadata;"
     );
   });

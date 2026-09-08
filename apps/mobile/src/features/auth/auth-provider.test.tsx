@@ -13,6 +13,9 @@ import { AuthProvider, useAuth } from "./auth-provider";
 
 let mockNetworkStatus = "online";
 const mockPurgePrivateDatabase = jest.fn(async () => undefined);
+const mockClaimLegacyPrivateDatabase = jest.fn(
+  async (_userId: string) => undefined
+);
 const mockSetPrivateCacheUser = jest.fn();
 const mockSecureStorageRemove = jest.fn(async (_key: string) => undefined);
 const mockSecureStorageGet = jest.fn(
@@ -31,6 +34,8 @@ jest.mock("@mobile/features/location/tracking", () => ({
 }));
 
 jest.mock("@mobile/storage", () => ({
+  claimLegacyPrivateDatabase: (userId: string) =>
+    mockClaimLegacyPrivateDatabase(userId),
   purgePrivateDatabase: () => mockPurgePrivateDatabase(),
   secureStorage: {
     getItem: (key: string) => mockSecureStorageGet(key),
@@ -146,6 +151,7 @@ describe("AuthProvider", () => {
   beforeEach(() => {
     mockNetworkStatus = "online";
     mockPurgePrivateDatabase.mockReset().mockResolvedValue(undefined);
+    mockClaimLegacyPrivateDatabase.mockReset().mockResolvedValue(undefined);
     mockSecureStorageGet.mockReset().mockResolvedValue(session.user.id);
     mockSecureStorageSet.mockClear();
     mockSetPrivateCacheUser.mockClear();
@@ -378,6 +384,24 @@ describe("AuthProvider", () => {
       expect(view.getByTestId("status")).toHaveTextContent("authenticated")
     );
     expect(mockPurgePrivateDatabase).toHaveBeenCalled();
+    expect(mockSecureStorageSet).toHaveBeenCalledWith(
+      "veyro-private-user-v1",
+      session.user.id
+    );
+  });
+
+  it("claims legacy private data for the restored user without purging it", async () => {
+    mockSecureStorageGet.mockResolvedValue(null);
+    const mock = createAuthClient(session);
+    const view = await renderAuth(mock.client);
+
+    await waitFor(() =>
+      expect(view.getByTestId("status")).toHaveTextContent("authenticated")
+    );
+    expect(mockClaimLegacyPrivateDatabase).toHaveBeenCalledWith(
+      session.user.id
+    );
+    expect(mockPurgePrivateDatabase).not.toHaveBeenCalled();
     expect(mockSecureStorageSet).toHaveBeenCalledWith(
       "veyro-private-user-v1",
       session.user.id

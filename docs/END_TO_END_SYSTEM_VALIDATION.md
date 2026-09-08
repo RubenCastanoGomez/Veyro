@@ -102,7 +102,7 @@ GPS, APNs delivery, battery or device accessibility validation.
 - Frozen installation: PASS.
 - Web / package / mobile TypeScript: PASS in the current validation cycle.
 - Vitest: **45 files, 281 tests PASS**.
-- Mobile Jest: **42 suites, 185 tests PASS**.
+- Mobile Jest: **42 suites, 187 tests PASS**.
 - Note transaction SQL: PASS with rollback; wrong actor/event, oversize, stale
   version, same-key replay, changed payload, late replay and one audit event.
 - RPC grants: anonymous false; authenticated false; service_role true.
