@@ -99,6 +99,40 @@ describe("secureStorage", () => {
     );
   });
 
+  it("preserves the previous session when a replacement chunk write fails", async () => {
+    const previousSession = "previous-".repeat(300);
+    await secureStorage.setItem("session", previousSession);
+
+    let failed = false;
+    mockedSecureStore.setItemAsync.mockImplementation(async (key, value) => {
+      if (!failed && key.includes(".generation.") && key.endsWith(".chunk.1")) {
+        failed = true;
+        throw new Error("native");
+      }
+      values.set(key, value);
+    });
+
+    await expect(
+      secureStorage.setItem("session", "replacement-".repeat(300))
+    ).rejects.toMatchObject({ operation: "write" });
+    await expect(secureStorage.getItem("session")).resolves.toBe(
+      previousSession
+    );
+  });
+
+  it("rotates generations and removes the superseded chunks", async () => {
+    await secureStorage.setItem("session", "previous-".repeat(300));
+    const previousChunkKeys = [...values.keys()].filter((key) =>
+      key.includes(".generation.")
+    );
+
+    const replacement = "replacement-".repeat(300);
+    await secureStorage.setItem("session", replacement);
+
+    expect(previousChunkKeys.every((key) => !values.has(key))).toBe(true);
+    await expect(secureStorage.getItem("session")).resolves.toBe(replacement);
+  });
+
   it("wraps native read and write errors without leaking values", async () => {
     mockedSecureStore.getItemAsync.mockRejectedValueOnce(new Error("native"));
     await expect(secureStorage.getItem("session")).rejects.toMatchObject({

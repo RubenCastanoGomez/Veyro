@@ -1,5 +1,26 @@
 # Mobile Functional Audit
 
+## Phase 6 continuation - 2026-09-07
+
+The inventory below is historical evidence from Phase 4. Current review and
+release status are recorded in [Phase 6 system validation](../END_TO_END_SYSTEM_VALIDATION.md)
+and [Codex review findings](../CODEX_REVIEW_FINDINGS.md).
+
+Phase 6 verified the real development BFF/RPC primary lifecycle and notification
+deduplication, added native request pickers, repaired cache ownership and late
+responses, gated mandatory updates, made note replay transactional and scheduled
+offline retries. No transfer state machine, assignment algorithm or RLS policy
+was relaxed. A restricted note RPC migration was added and applied to development.
+
+Driver Operations was checked on Android and iOS with off-shift/no-transfer data;
+an unreadable local SQLCipher cache now recovers into a new initialized
+generation without deleting the old database. Private-data purge stays on the
+keyed connection. Error/empty states have regression coverage.
+
+iOS native build, install, Metro, session restoration and interactive smoke for
+Coordinator, Client and Driver passed on iPhone 17 Simulator. Native date/time
+pickers and role maps were exercised. Physical iOS/GPS/push is not claimed.
+
 Execution date: 2026-08-24
 Initial commit: `709fb95`
 Audit branch: `feature/mobile-functional-completion`
@@ -83,17 +104,17 @@ suite, `EXT` = external physical/provider validation.
 
 ## Cross-role and infrastructure findings
 
-| ID     | Finding                                                                                                                          | Severity         | Result                                                                                                                                                           |
-| ------ | -------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| FX-01  | Coordinator incident resolution updated incident and transfer event but could leave driver incident linkage/status inconsistent. | High             | Fixed through one shared server-only resolution use case and regression test.                                                                                    |
-| FX-02  | Successful BFF responses could remain behind an awaited SQLCipher cache write.                                                   | High             | Fixed: persistence is best-effort after returning network data; regression test added.                                                                           |
-| FX-03  | BFF calls had no client timeout and could show an indefinite spinner when local Next was absent.                                 | High             | Fixed with a 15-second abort timeout and safe retryable 504 error.                                                                                               |
-| FX-04  | Registered Expo task was treated as active native tracking after force-stop.                                                     | High             | Fixed with `hasStartedLocationUpdatesAsync`; verified by restart, native service and GPS upsert.                                                                 |
-| OBS-01 | Supabase auth emitted occasional zero-timeout `processLock` warnings during concurrent refresh.                                  | Low              | No functional failure observed. Current official React Native guidance still uses `processLock`; retained and documented rather than replacing it speculatively. |
-| OBS-02 | Android emulator GPS needed a temporary shell test provider; normal `adb emu geo fix` did not wake this AVD provider.            | Test environment | Test provider was removed after the run; application tracking and RPC passed once Android emitted a location.                                                    |
-| EXT-01 | Native iOS/background behavior.                                                                                                  | External         | Blocked until Apple Developer credentials and an iOS device are available.                                                                                       |
-| EXT-02 | Real APNs/FCM delivery and production scheduler.                                                                                 | External         | Repository pipeline is tested; provider setup/deployment remains external.                                                                                       |
-| EXT-03 | Long Android physical battery/background soak.                                                                                   | External         | Requires physical device and extended run.                                                                                                                       |
+| ID     | Finding                                                                                                                           | Severity         | Result                                                                                                                                          |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| FX-01  | Coordinator incident resolution updated incident and transfer event but could leave driver incident linkage/status inconsistent.  | High             | Fixed through one shared server-only resolution use case and regression test.                                                                   |
+| FX-02  | Successful BFF responses could remain behind an awaited SQLCipher cache write.                                                    | High             | Fixed: persistence is best-effort after returning network data; regression test added.                                                          |
+| FX-03  | BFF calls had no client timeout and could show an indefinite spinner when local Next was absent.                                  | High             | Fixed with a 15-second abort timeout and safe retryable 504 error.                                                                              |
+| FX-04  | Registered Expo task was treated as active native tracking after force-stop.                                                      | High             | Fixed with `hasStartedLocationUpdatesAsync`; verified by restart, native service and GPS upsert.                                                |
+| OBS-01 | Initial native bootstrap could overlap `getSession` and `refreshSession`, producing a zero-timeout auth lock and delayed startup. | Low              | Fixed by starting auto-refresh on initial active mount without a concurrent refresh; background-to-foreground still forces server revalidation. |
+| OBS-02 | Android emulator GPS needed a temporary shell test provider; normal `adb emu geo fix` did not wake this AVD provider.             | Test environment | Test provider was removed after the run; application tracking and RPC passed once Android emitted a location.                                   |
+| EXT-01 | Physical iOS/background behavior.                                                                                                 | External         | Simulator role, picker and map smoke passed; physical background GPS and battery validation still require an iPhone.                            |
+| EXT-02 | Real APNs/FCM delivery and production scheduler.                                                                                  | External         | Repository pipeline is tested; provider setup/deployment remains external.                                                                      |
+| EXT-03 | Long Android physical battery/background soak.                                                                                    | External         | Requires physical device and extended run.                                                                                                      |
 
 ## Supabase evidence
 
@@ -111,6 +132,6 @@ suite, `EXT` = external physical/provider validation.
 
 Critical functional failures: `0`
 High functional failures after fixes: `0`
-External blockers: iOS native smoke, physical Android soak and external push/email
-delivery. These do not represent a passed test and remain explicit in the final
-matrix.
+External blockers: physical iPhone/Android background and battery soak, assistive
+technology review and external push/email delivery. These do not represent a
+passed test and remain explicit in the final matrix.

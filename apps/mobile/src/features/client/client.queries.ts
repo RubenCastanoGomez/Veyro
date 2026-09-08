@@ -145,12 +145,14 @@ export function useUpdateClientTransferNotes() {
             updatedAt: input.expectedUpdatedAt
           }));
       }
-      return updateClientTransferNotes({ ...input, eventId }).then(
-        (result) => ({
-          ...result,
-          queued: false as const
-        })
-      );
+      return updateClientTransferNotes({
+        ...input,
+        eventId,
+        idempotencyKey: randomUUID()
+      }).then((result) => ({
+        ...result,
+        queued: false as const
+      }));
     },
     onSuccess: invalidate
   });

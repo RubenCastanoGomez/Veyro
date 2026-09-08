@@ -11,17 +11,26 @@ export function subscribeToAuthLifecycle({
   startAutoRefresh,
   stopAutoRefresh
 }: AuthLifecycleOptions) {
+  let previousState = AppState.currentState;
   const handleStateChange = (state: AppStateStatus) => {
     if (state === "active") {
       startAutoRefresh();
-      onForeground();
+      if (previousState !== "active") {
+        onForeground();
+      }
+      previousState = state;
       return;
     }
 
     stopAutoRefresh();
+    previousState = state;
   };
 
-  handleStateChange(AppState.currentState);
+  if (previousState === "active") {
+    startAutoRefresh();
+  } else {
+    stopAutoRefresh();
+  }
   const subscription = AppState.addEventListener("change", handleStateChange);
 
   return () => {

@@ -10,23 +10,12 @@ import type { AppRole } from "@veyro/domain";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createMobileRouteClient } from "@/lib/supabase/mobile-route";
 import { privateJsonResponse } from "@/lib/security/private-response";
+import {
+  MobileServerError,
+  normalizeMobileServerError
+} from "@/lib/mobile/server-error";
 
-export class MobileServerError extends Error {
-  constructor(
-    readonly code:
-      | "conflict"
-      | "forbidden"
-      | "internal"
-      | "not_found"
-      | "rate_limited"
-      | "unauthorized"
-      | "validation_failed",
-    readonly status: number
-  ) {
-    super(code);
-    this.name = "MobileServerError";
-  }
-}
+export { MobileServerError } from "@/lib/mobile/server-error";
 
 export function getMobileCorrelationId(request: NextRequest) {
   const value = request.headers.get("x-correlation-id");
@@ -36,23 +25,23 @@ export function getMobileCorrelationId(request: NextRequest) {
 }
 
 export function mobileErrorResponse(error: unknown, correlationId: string) {
-  const normalized =
-    error instanceof MobileServerError
-      ? error
-      : new MobileServerError("internal", 500);
+  const normalized = normalizeMobileServerError(error);
 
   return privateJsonResponse(
     {
       error: {
-        code: normalized.code,
+        code: normalized.error.code,
         correlationId,
-        messageKey: `mobile.errors.${normalized.code}`,
-        retryable: normalized.status >= 500
+        ...(normalized.fieldErrors
+          ? { fieldErrors: normalized.fieldErrors }
+          : {}),
+        messageKey: `mobile.errors.${normalized.error.code}`,
+        retryable: normalized.error.status >= 500
       }
     },
     {
       headers: { "X-Correlation-Id": correlationId },
-      status: normalized.status
+      status: normalized.error.status
     }
   );
 }

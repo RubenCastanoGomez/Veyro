@@ -3,6 +3,7 @@ import type { AppRole } from "@veyro/domain";
 import type { AuthStatus } from "@mobile/features/auth";
 import type { EventContextStatus } from "@mobile/features/event-context";
 import type { NetworkStatus } from "@mobile/features/network";
+import type { VersionStatus } from "@mobile/features/upgrade";
 
 export type BootstrapState =
   | "error"
@@ -23,7 +24,7 @@ type BootstrapInput = {
   hasConfiguration: boolean;
   networkStatus: NetworkStatus;
   role: AppRole | null;
-  upgradeRequired: boolean;
+  upgradeStatus: VersionStatus;
 };
 
 export function resolveBootstrapState({
@@ -32,14 +33,18 @@ export function resolveBootstrapState({
   hasConfiguration,
   networkStatus,
   role,
-  upgradeRequired
+  upgradeStatus
 }: BootstrapInput): BootstrapState {
   if (!hasConfiguration) {
     return "missing_configuration";
   }
 
-  if (upgradeRequired) {
+  if (upgradeStatus === "upgrade_required") {
     return "upgrade_required";
+  }
+
+  if (upgradeStatus === "resolving") {
+    return "initializing";
   }
 
   if (authStatus === "initializing" || authStatus === "refreshing") {

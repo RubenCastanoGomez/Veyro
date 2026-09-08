@@ -1,5 +1,5 @@
 import { router, useFocusEffect } from "expo-router";
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
 
 import type { AppRole } from "@veyro/domain";
 
@@ -9,6 +9,7 @@ import { useActiveEvent } from "@mobile/features/event-context";
 import { useMobileI18n } from "@mobile/features/i18n";
 import { useNetwork } from "@mobile/features/network";
 import { useUpgradeStatus } from "@mobile/features/upgrade";
+import { secureLogger } from "@mobile/services/secure-logger";
 
 import { BootstrapScreen } from "./bootstrap-screen";
 import { resolveBootstrapState } from "./bootstrap-decision";
@@ -70,11 +71,33 @@ export function BootstrapRoute() {
     hasConfiguration: hasRequiredSupabaseConfiguration,
     networkStatus: network.status,
     role: event.membership?.role ?? null,
-    upgradeRequired: upgrade.status === "upgrade_required"
+    upgradeStatus: upgrade.status
   });
 
   const role = event.membership?.role ?? null;
   const destination = resolveBootstrapDestination(state, role);
+
+  useEffect(() => {
+    if (state !== "error") return;
+    secureLogger.event("bootstrap_state_error", {
+      authError: auth.errorCode,
+      authStatus: auth.status,
+      eventError: event.errorCode,
+      eventStatus: event.status,
+      networkStatus: network.status,
+      role,
+      upgradeStatus: upgrade.status
+    });
+  }, [
+    auth.errorCode,
+    auth.status,
+    event.errorCode,
+    event.status,
+    network.status,
+    role,
+    state,
+    upgrade.status
+  ]);
 
   useFocusEffect(
     useCallback(() => {

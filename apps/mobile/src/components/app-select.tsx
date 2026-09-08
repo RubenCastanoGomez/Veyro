@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import type { ComponentProps } from "react";
 import { useState } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -10,10 +11,15 @@ import { AppButton } from "./app-button";
 import { AppCard } from "./app-card";
 import { AppText } from "./app-text";
 
-export type AppSelectOption<T extends string> = { label: string; value: T };
+export type AppSelectOption<T extends string> = {
+  description?: string;
+  label: string;
+  value: T;
+};
 
 export function AppSelect<T extends string>({
   disabled,
+  icon,
   label,
   onValueChange,
   options,
@@ -21,6 +27,7 @@ export function AppSelect<T extends string>({
   value
 }: {
   disabled?: boolean;
+  icon?: ComponentProps<typeof Ionicons>["name"];
   label: string;
   onValueChange: (value: T) => void;
   options: AppSelectOption<T>[];
@@ -52,6 +59,14 @@ export function AppSelect<T extends string>({
           }
         ]}
       >
+        {icon ? (
+          <Ionicons
+            accessible={false}
+            color={theme.colors.primary}
+            name={icon}
+            size={20}
+          />
+        ) : null}
         <AppText
           style={{ flex: 1, minWidth: 0 }}
           tone={selected ? "default" : "muted"}
@@ -108,11 +123,19 @@ export function AppSelect<T extends string>({
                         pressed || option.value === value
                           ? theme.colors.primarySoft
                           : theme.colors.surface,
+                      borderBottomColor: theme.colors.border,
                       borderRadius: theme.radius.sm
                     }
                   ]}
                 >
-                  <AppText style={{ flex: 1 }}>{option.label}</AppText>
+                  <View style={styles.optionText}>
+                    <AppText variant="bodyStrong">{option.label}</AppText>
+                    {option.description ? (
+                      <AppText tone="muted" variant="secondary">
+                        {option.description}
+                      </AppText>
+                    ) : null}
+                  </View>
                   {option.value === value ? (
                     <Ionicons
                       name="checkmark-outline"
@@ -142,14 +165,17 @@ const styles = StyleSheet.create({
     padding: 12
   },
   field: { gap: 6 },
-  options: { gap: 8 },
+  options: { gap: 4 },
   option: {
-    minHeight: 52,
-    padding: 12,
+    minHeight: 64,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
     flexDirection: "row",
     alignItems: "center",
-    gap: 12
+    gap: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth
   },
+  optionText: { flex: 1, minWidth: 0, gap: 3 },
   sheet: {
     maxHeight: "82%",
     maxWidth: 720,

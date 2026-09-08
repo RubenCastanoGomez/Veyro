@@ -6,13 +6,17 @@ const readyInput = {
   hasConfiguration: true,
   networkStatus: "online" as const,
   role: "driver" as const,
-  upgradeRequired: false
+  upgradeStatus: "supported" as const
 };
 
 describe("bootstrap decision", () => {
   it.each([
     [{ ...readyInput, hasConfiguration: false }, "missing_configuration"],
-    [{ ...readyInput, upgradeRequired: true }, "upgrade_required"],
+    [
+      { ...readyInput, upgradeStatus: "upgrade_required" as const },
+      "upgrade_required"
+    ],
+    [{ ...readyInput, upgradeStatus: "resolving" as const }, "initializing"],
     [{ ...readyInput, authStatus: "initializing" as const }, "initializing"],
     [
       { ...readyInput, authStatus: "unauthenticated" as const },

@@ -12,6 +12,15 @@ import type { Database } from "@veyro/database-types";
 import { AuthProvider, useAuth } from "./auth-provider";
 
 let mockNetworkStatus = "online";
+const mockPurgePrivateDatabase = jest.fn(async () => undefined);
+const mockSetPrivateCacheUser = jest.fn();
+const mockSecureStorageRemove = jest.fn(async (_key: string) => undefined);
+const mockSecureStorageGet = jest.fn(
+  async (_key: string): Promise<string | null> => null
+);
+const mockSecureStorageSet = jest.fn(
+  async (_key: string, _value: string) => undefined
+);
 
 jest.mock("@mobile/features/network", () => ({
   useNetwork: () => ({ status: mockNetworkStatus })
@@ -19,6 +28,17 @@ jest.mock("@mobile/features/network", () => ({
 
 jest.mock("@mobile/features/location/tracking", () => ({
   stopDriverTracking: jest.fn(async () => undefined)
+}));
+
+jest.mock("@mobile/storage", () => ({
+  purgePrivateDatabase: () => mockPurgePrivateDatabase(),
+  secureStorage: {
+    getItem: (key: string) => mockSecureStorageGet(key),
+    setItem: (key: string, value: string) => mockSecureStorageSet(key, value),
+    removeItem: (key: string) => mockSecureStorageRemove(key)
+  },
+  setPrivateCacheUser: (userId: string | null) =>
+    mockSetPrivateCacheUser(userId)
 }));
 
 const session = {
@@ -125,6 +145,15 @@ async function renderAuth(
 describe("AuthProvider", () => {
   beforeEach(() => {
     mockNetworkStatus = "online";
+    mockPurgePrivateDatabase.mockReset().mockResolvedValue(undefined);
+    mockSecureStorageGet.mockReset().mockResolvedValue(session.user.id);
+    mockSecureStorageSet.mockClear();
+    mockSetPrivateCacheUser.mockClear();
+    mockSecureStorageRemove.mockClear();
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
   });
 
   it("restores an initial session and cleans subscriptions", async () => {
@@ -217,6 +246,37 @@ describe("AuthProvider", () => {
     });
   });
 
+  it("purges private state before exposing a different authenticated user", async () => {
+    const mock = createAuthClient(session);
+    const queryClient = new QueryClient();
+    const view = await renderAuth(mock.client, queryClient);
+    await waitFor(() =>
+      expect(view.getByTestId("user")).toHaveTextContent(session.user.id)
+    );
+    queryClient.setQueryData(["mobile", "event-scoped", "private"], {
+      passenger: "User A"
+    });
+    mockPurgePrivateDatabase.mockClear();
+
+    const nextSession = {
+      ...session,
+      user: {
+        ...session.user,
+        id: "22222222-2222-4222-8222-222222222222"
+      }
+    } as Session;
+    await act(async () => mock.emit("SIGNED_IN", nextSession));
+
+    await waitFor(() => {
+      expect(view.getByTestId("user")).toHaveTextContent(nextSession.user.id);
+      expect(mockPurgePrivateDatabase).toHaveBeenCalledTimes(1);
+      expect(queryClient.getQueryCache().getAll()).toHaveLength(0);
+      expect(mockSetPrivateCacheUser).toHaveBeenLastCalledWith(
+        nextSession.user.id
+      );
+    });
+  });
+
   it("clears an expired session during refresh", async () => {
     const mock = createAuthClient(session);
     mock.auth.refreshSession.mockResolvedValueOnce({
@@ -235,15 +295,33 @@ describe("AuthProvider", () => {
   });
 
   it("handles a foreground refresh network rejection without losing the session", async () => {
+    let appStateListener:
+      ((state: "active" | "background") => void) | undefined;
     Object.defineProperty(AppState, "currentState", {
       configurable: true,
       value: "active"
     });
+    jest
+      .spyOn(AppState, "addEventListener")
+      .mockImplementation((_type, nextListener) => {
+        appStateListener = nextListener as (
+          state: "active" | "background"
+        ) => void;
+        return { remove: jest.fn() };
+      });
     const mock = createAuthClient(session);
     mock.auth.refreshSession.mockRejectedValueOnce(
       new TypeError("Network request failed")
     );
     const view = await renderAuth(mock.client);
+
+    await waitFor(() =>
+      expect(view.getByTestId("status")).toHaveTextContent("authenticated")
+    );
+    await act(async () => {
+      appStateListener?.("background");
+      appStateListener?.("active");
+    });
 
     await waitFor(() => {
       expect(view.getByTestId("status")).toHaveTextContent("authenticated");
@@ -252,6 +330,80 @@ describe("AuthProvider", () => {
         "network_unavailable"
       );
     });
+  });
+
+  it("discards a superseded account transition while cleanup is still pending", async () => {
+    const mock = createAuthClient(session);
+    const view = await renderAuth(mock.client);
+    await waitFor(() =>
+      expect(view.getByTestId("status")).toHaveTextContent("authenticated")
+    );
+    let finishCleanup!: () => void;
+    mockPurgePrivateDatabase.mockImplementationOnce(
+      () =>
+        new Promise<undefined>((resolve) => {
+          finishCleanup = () => resolve(undefined);
+        })
+    );
+    const userB = {
+      ...session,
+      user: { ...session.user, id: "user-b" }
+    } as Session;
+    const userC = {
+      ...session,
+      user: { ...session.user, id: "user-c" }
+    } as Session;
+    await act(async () => mock.emit("SIGNED_IN", userB));
+    await waitFor(() =>
+      expect(view.getByTestId("user")).toHaveTextContent("none")
+    );
+    expect(mockSetPrivateCacheUser).toHaveBeenLastCalledWith(null);
+    await act(async () => mock.emit("SIGNED_IN", userC));
+    await act(async () => finishCleanup());
+    await waitFor(() =>
+      expect(view.getByTestId("user")).toHaveTextContent("user-c")
+    );
+    expect(mockSetPrivateCacheUser).not.toHaveBeenCalledWith("user-b");
+    expect(mockSecureStorageSet).toHaveBeenLastCalledWith(
+      "veyro-private-user-v1",
+      "user-c"
+    );
+  });
+
+  it("purges the previous persisted owner's data on a fresh provider mount", async () => {
+    mockSecureStorageGet.mockResolvedValue("previous-installation-user");
+    const mock = createAuthClient(session);
+    const view = await renderAuth(mock.client);
+    await waitFor(() =>
+      expect(view.getByTestId("status")).toHaveTextContent("authenticated")
+    );
+    expect(mockPurgePrivateDatabase).toHaveBeenCalled();
+    expect(mockSecureStorageSet).toHaveBeenCalledWith(
+      "veyro-private-user-v1",
+      session.user.id
+    );
+  });
+
+  it("fails closed if the old user's private data cannot be purged", async () => {
+    const mock = createAuthClient(session);
+    const view = await renderAuth(mock.client);
+    await waitFor(() =>
+      expect(view.getByTestId("status")).toHaveTextContent("authenticated")
+    );
+    mockPurgePrivateDatabase.mockRejectedValueOnce(
+      new Error("database unavailable")
+    );
+    await act(async () =>
+      mock.emit("SIGNED_IN", {
+        ...session,
+        user: { ...session.user, id: "user-b" }
+      } as Session)
+    );
+    await waitFor(() =>
+      expect(view.getByTestId("status")).toHaveTextContent("error")
+    );
+    expect(view.getByTestId("user")).toHaveTextContent("none");
+    expect(mockSetPrivateCacheUser).not.toHaveBeenCalledWith("user-b");
   });
 
   it.each(["offline", "unknown"])(

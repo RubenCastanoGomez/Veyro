@@ -155,6 +155,9 @@ export function EventProvider({ children, client }: EventProviderProps) {
       setStatus("ready");
       return { ok: true };
     } catch (error) {
+      if (requestId !== requestIdRef.current) {
+        return { code: "unexpected", ok: false };
+      }
       const code = asContextError(error);
       secureLogger.event("bootstrap_failed", { code });
       setErrorCode(code);

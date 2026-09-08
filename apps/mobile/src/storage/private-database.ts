@@ -5,9 +5,19 @@ import { secureStorage } from "./secure-storage";
 
 const DATABASE_NAME = "veyro-private.db";
 const DATABASE_KEY = "veyro-private-database-key-v1";
+const DATABASE_NAME_KEY = "veyro-private-database-name-v1";
 const DATABASE_VERSION = 1;
 
 let databasePromise: Promise<SQLite.SQLiteDatabase> | null = null;
+
+function isUnreadableDatabaseError(error: unknown) {
+  if (!(error instanceof Error)) return false;
+  const message = error.message.toLowerCase();
+  return (
+    message.includes("file is not a database") ||
+    message.includes("file is encrypted or is not a database")
+  );
+}
 
 async function getDatabaseKey() {
   const existing = await secureStorage.getItem(DATABASE_KEY);
@@ -15,6 +25,10 @@ async function getDatabaseKey() {
   const created = `${randomUUID()}${randomUUID()}`.replaceAll("-", "");
   await secureStorage.setItem(DATABASE_KEY, created);
   return created;
+}
+
+async function getDatabaseName() {
+  return (await secureStorage.getItem(DATABASE_NAME_KEY)) ?? DATABASE_NAME;
 }
 
 async function migrate(database: SQLite.SQLiteDatabase) {
@@ -64,16 +78,41 @@ async function migrate(database: SQLite.SQLiteDatabase) {
   `);
 }
 
+async function openConfiguredDatabase(name: string, key: string) {
+  const database = await SQLite.openDatabaseAsync(name);
+  try {
+    await database.execAsync(`PRAGMA key = '${key}';`);
+    await database.execAsync("PRAGMA cipher_memory_security = ON;");
+    await database.execAsync("PRAGMA journal_mode = WAL;");
+    await migrate(database);
+    return database;
+  } catch (error) {
+    await database.closeAsync().catch(() => {});
+    throw error;
+  }
+}
+
 export async function getPrivateDatabase() {
   if (!databasePromise) {
     databasePromise = (async () => {
-      const database = await SQLite.openDatabaseAsync(DATABASE_NAME);
       const key = await getDatabaseKey();
-      await database.execAsync(`PRAGMA key = "x'${key}'";`);
-      await database.execAsync("PRAGMA cipher_memory_security = ON;");
-      await database.execAsync("PRAGMA journal_mode = WAL;");
-      await migrate(database);
-      return database;
+      const name = await getDatabaseName();
+      try {
+        return await openConfiguredDatabase(name, key);
+      } catch (error) {
+        if (!isUnreadableDatabaseError(error)) throw error;
+        const replacementName = `veyro-private-${randomUUID()}.db`;
+        let replacement: SQLite.SQLiteDatabase;
+        try {
+          replacement = await openConfiguredDatabase(replacementName, key);
+        } catch (replacementError) {
+          throw new Error("Private database recovery failed.", {
+            cause: replacementError
+          });
+        }
+        await secureStorage.setItem(DATABASE_NAME_KEY, replacementName);
+        return replacement;
+      }
     })().catch((error) => {
       databasePromise = null;
       throw error;
@@ -84,8 +123,8 @@ export async function getPrivateDatabase() {
 
 export async function purgePrivateDatabase() {
   const database = await getPrivateDatabase();
-  await database.withExclusiveTransactionAsync(async (transaction) => {
-    await transaction.execAsync(
+  await database.withTransactionAsync(async () => {
+    await database.execAsync(
       "DELETE FROM cache_entries; DELETE FROM outbox_items; DELETE FROM sync_metadata;"
     );
   });

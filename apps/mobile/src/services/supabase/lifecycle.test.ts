@@ -30,11 +30,12 @@ describe("Supabase auth lifecycle", () => {
     });
 
     expect(startAutoRefresh).toHaveBeenCalledTimes(1);
-    expect(onForeground).toHaveBeenCalledTimes(1);
+    expect(onForeground).not.toHaveBeenCalled();
     listeners[0]?.("background");
     expect(stopAutoRefresh).toHaveBeenCalledTimes(1);
     listeners[0]?.("active");
     expect(startAutoRefresh).toHaveBeenCalledTimes(2);
+    expect(onForeground).toHaveBeenCalledTimes(1);
 
     unsubscribe();
     expect(remove).toHaveBeenCalledTimes(1);

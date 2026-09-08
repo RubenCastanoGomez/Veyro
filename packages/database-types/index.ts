@@ -729,6 +729,17 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      mobile_client_update_transfer_notes: {
+        Args: {
+          target_user_id: string;
+          target_event_id: string;
+          target_transfer_id: string;
+          expected_updated_at: string;
+          target_notes: string | null;
+          target_idempotency_key: string;
+        };
+        Returns: Json;
+      };
       claim_mobile_notification_outbox: {
         Args: { target_limit?: number };
         Returns: Database["public"]["Tables"]["notification_outbox"]["Row"][];

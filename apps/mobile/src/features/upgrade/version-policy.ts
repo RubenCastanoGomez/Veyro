@@ -1,4 +1,5 @@
-export type VersionStatus = "recommended" | "supported" | "upgrade_required";
+export type VersionStatus =
+  "recommended" | "resolving" | "supported" | "upgrade_required";
 
 export function compareVersions(current: string, target: string) {
   const left = current

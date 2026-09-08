@@ -87,6 +87,7 @@ export function createClientTransfer(
 export function updateClientTransferNotes(input: {
   eventId: string;
   expectedUpdatedAt: string;
+  idempotencyKey: string;
   notes: string | null;
   transferId: string;
 }) {
@@ -98,6 +99,7 @@ export function updateClientTransferNotes(input: {
         expectedUpdatedAt: input.expectedUpdatedAt,
         notes: input.notes
       }),
+      headers: { "Idempotency-Key": input.idempotencyKey },
       method: "PATCH"
     }
   );

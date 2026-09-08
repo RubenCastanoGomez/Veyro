@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { fireEvent, render, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { useEffect } from "react";
 import { Pressable, Text } from "react-native";
 
 import type {
@@ -19,6 +20,7 @@ const mockPreferenceSet = jest.fn();
 const mockPreferenceClear = jest.fn();
 const mockSetProfileLocale = jest.fn();
 let mockNetworkStatus = "online";
+let triggerRefresh: (() => Promise<unknown>) | null = null;
 const mockUser = {
   id: "11111111-1111-4111-8111-111111111111"
 };
@@ -86,6 +88,13 @@ function membership(
 function EventProbe() {
   const event = useActiveEvent();
 
+  useEffect(() => {
+    triggerRefresh = event.refreshMemberships;
+    return () => {
+      triggerRefresh = null;
+    };
+  }, [event.refreshMemberships]);
+
   return (
     <>
       <Text testID="status">{event.status}</Text>
@@ -134,6 +143,7 @@ async function renderEventProvider() {
 describe("EventProvider", () => {
   beforeEach(() => {
     mockNetworkStatus = "online";
+    triggerRefresh = null;
     mockFetchProfile.mockReset().mockResolvedValue(profile);
     mockFetchMemberships.mockReset().mockResolvedValue([membership("driver")]);
     mockPreferenceGet.mockReset().mockResolvedValue(null);
@@ -246,5 +256,61 @@ describe("EventProvider", () => {
       expect(view.getByTestId("status")).toHaveTextContent("unauthorized")
     );
     expect(mockFetchMemberships).toHaveBeenCalledTimes(2);
+  });
+
+  it("deduplicates overlapping authorization refreshes without entering an error state", async () => {
+    let resolveProfile: (value: MobileUserProfile) => void = () => {};
+    mockFetchProfile.mockReturnValueOnce(
+      new Promise<MobileUserProfile>((resolve) => {
+        resolveProfile = resolve;
+      })
+    );
+    const view = await renderEventProvider();
+
+    await waitFor(() => expect(mockFetchProfile).toHaveBeenCalledTimes(1));
+    await act(async () => {
+      const refreshPromise = triggerRefresh?.();
+      resolveProfile(profile);
+      await refreshPromise;
+    });
+
+    await waitFor(() =>
+      expect(view.getByTestId("status")).toHaveTextContent("ready")
+    );
+    expect(mockFetchProfile).toHaveBeenCalledTimes(1);
+    expect(mockFetchMemberships).toHaveBeenCalledTimes(1);
+  });
+
+  it("makes a newly granted membership visible immediately", async () => {
+    mockFetchMemberships.mockResolvedValueOnce([]);
+    const view = await renderEventProvider();
+    await waitFor(() =>
+      expect(view.getByTestId("status")).toHaveTextContent("unauthorized")
+    );
+
+    mockFetchMemberships.mockResolvedValueOnce([membership("client")]);
+    await fireEvent.press(view.getByRole("button", { name: "refresh" }));
+
+    await waitFor(() => {
+      expect(view.getByTestId("status")).toHaveTextContent("ready");
+      expect(view.getByTestId("role")).toHaveTextContent("client");
+    });
+  });
+
+  it("reconciles a role change immediately", async () => {
+    const event = membership("driver");
+    const view = await renderEventProvider();
+    await waitFor(() =>
+      expect(view.getByTestId("role")).toHaveTextContent("driver")
+    );
+
+    mockFetchMemberships.mockResolvedValueOnce([
+      { ...event, role: "coordinator" }
+    ]);
+    await fireEvent.press(view.getByRole("button", { name: "refresh" }));
+
+    await waitFor(() =>
+      expect(view.getByTestId("role")).toHaveTextContent("coordinator")
+    );
   });
 });

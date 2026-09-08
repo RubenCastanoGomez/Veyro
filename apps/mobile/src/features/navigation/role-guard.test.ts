@@ -4,7 +4,8 @@ const readyDriver = {
   authStatus: "authenticated" as const,
   eventStatus: "ready" as const,
   selectedRole: "driver" as const,
-  targetRole: "driver" as const
+  targetRole: "driver" as const,
+  upgradeStatus: "supported" as const
 };
 
 describe("role route guards", () => {
@@ -41,5 +42,17 @@ describe("role route guards", () => {
     expect(resolveRoleAccess({ ...readyDriver, eventStatus: "offline" })).toBe(
       "offline"
     );
+  });
+
+  it("never enters a role tree before the mandatory update policy resolves", () => {
+    expect(
+      resolveRoleAccess({ ...readyDriver, upgradeStatus: "resolving" })
+    ).toBe("bootstrap");
+    expect(
+      resolveRoleAccess({
+        ...readyDriver,
+        upgradeStatus: "upgrade_required"
+      })
+    ).toBe("upgrade_required");
   });
 });
