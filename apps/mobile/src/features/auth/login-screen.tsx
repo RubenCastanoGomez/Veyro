@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { Image, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { signInSchema } from "@veyro/validation";
 
@@ -9,6 +9,7 @@ import {
   AppCard,
   AppInput,
   AppText,
+  BrandLockup,
   Screen
 } from "@mobile/components";
 import { useMobileI18n } from "@mobile/features/i18n";
@@ -82,11 +83,7 @@ export function LoginScreen() {
   return (
     <Screen testID="login-screen">
       <View style={styles.heading}>
-        <Image
-          source={require("../../../assets/icon.png")}
-          accessible={false}
-          style={styles.brand}
-        />
+        <BrandLockup style={styles.brand} />
         <AppText variant="largeTitle">{text("auth.login.title")}</AppText>
         <AppText tone="muted">{text("auth.login.description")}</AppText>
       </View>
@@ -161,5 +158,5 @@ const styles = StyleSheet.create({
     paddingTop: 32,
     paddingBottom: 16
   },
-  brand: { width: 64, height: 64, borderRadius: 16, marginBottom: 12 }
+  brand: { marginBottom: 12 }
 });

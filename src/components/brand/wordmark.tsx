@@ -1,35 +1,41 @@
+import { productTagline, productWordmark } from "@/config/branding";
 import { cn } from "@/lib/utils/cn";
 
 type WordmarkProps = {
   className?: string;
-  markClassName?: string;
+  showTagline?: boolean;
   textClassName?: string;
+  tone?: "default" | "inverse";
 };
 
 export function Wordmark({
   className,
-  markClassName,
+  showTagline = false,
+  tone = "default",
   textClassName
 }: WordmarkProps) {
   return (
     <span className={cn("inline-flex items-center gap-3", className)}>
-      <span
-        aria-hidden="true"
-        className={cn(
-          "relative flex h-9 w-9 items-center justify-center overflow-hidden rounded-2xl border border-white/40 bg-[linear-gradient(135deg,#1cc8bf,#6d8cff_52%,#f7fbff)] shadow-glow",
-          markClassName
-        )}
-      >
-        <span className="absolute h-5 w-5 rounded-full border border-white/70" />
-        <span className="absolute h-1.5 w-6 rotate-[-28deg] rounded-full bg-white/85" />
-      </span>
-      <span
-        className={cn(
-          "text-lg font-semibold tracking-normal text-ink",
-          textClassName
-        )}
-      >
-        Veyro
+      <span className="grid gap-0.5">
+        <span
+          className={cn(
+            "text-lg font-semibold tracking-normal",
+            tone === "inverse" ? "text-brand-foreground" : "text-ink",
+            textClassName
+          )}
+        >
+          {productWordmark}
+        </span>
+        {showTagline ? (
+          <span
+            className={cn(
+              "text-[10px] font-medium tracking-normal",
+              tone === "inverse" ? "text-brand-foreground/72" : "text-muted"
+            )}
+          >
+            {productTagline}
+          </span>
+        ) : null}
       </span>
     </span>
   );

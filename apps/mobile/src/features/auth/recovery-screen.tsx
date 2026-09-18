@@ -9,6 +9,7 @@ import {
   AppInput,
   AppHeader,
   AppText,
+  BrandLockup,
   Screen
 } from "@mobile/components";
 import { useMobileI18n } from "@mobile/features/i18n";
@@ -58,6 +59,7 @@ export function RecoveryScreen() {
 
   return (
     <Screen testID="recovery-screen">
+      <BrandLockup compact />
       <AppHeader
         onBack={() => router.back()}
         backLabel={text("common.back")}

@@ -13,6 +13,7 @@ import Link from "next/link";
 
 import { GlassCard } from "@/components/ui/glass-card";
 import { StatusPill } from "@/components/ui/status-pill";
+import { productTagline } from "@/config/branding";
 import { PlatformPreview } from "@/features/public-site/platform-preview";
 import { PublicLayout } from "@/features/public-site/public-layout";
 import { getServerDictionary } from "@/i18n/server";
@@ -80,36 +81,44 @@ export default async function LandingPage() {
 
   return (
     <PublicLayout>
-      <section className="mx-auto grid min-h-[78vh] w-full max-w-7xl content-center gap-10 px-4 pb-10 pt-6 sm:px-6 lg:px-8">
+      <section className="brand-hero grid min-h-[78vh] w-full content-center gap-10 px-4 pb-12 pt-8 sm:px-6 lg:px-8">
         <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-          <div>
-            <StatusPill tone="info">{t("public.heroBadge")}</StatusPill>
-            <h1 className="mt-5 text-5xl font-semibold tracking-normal text-ink sm:text-7xl">
+          <div className="mx-auto w-full max-w-xl lg:ml-auto">
+            <span className="inline-flex h-7 items-center rounded-full border border-brand-foreground/24 bg-brand-foreground/8 px-3 text-xs font-semibold text-brand-foreground/82">
+              {t("public.heroBadge")}
+            </span>
+            <h1 className="mt-5 text-5xl font-semibold tracking-normal text-brand-foreground sm:text-7xl">
               {t("public.heroTitle")}
             </h1>
-            <p className="mt-5 text-2xl font-semibold text-ink sm:text-3xl">
+            <p className="mt-3 text-sm font-semibold text-brand-foreground/76 uppercase">
+              {productTagline}
+            </p>
+            <p className="mt-6 text-2xl font-semibold text-brand-foreground sm:text-3xl">
               {t("public.heroSubtitle")}
             </p>
-            <p className="mt-5 max-w-xl text-base leading-7 text-muted">
+            <p className="mt-5 max-w-xl text-base leading-7 text-brand-foreground/72">
               {t("public.heroBody")}
             </p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
               <Link
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl border border-action/80 bg-action px-5 text-sm font-semibold text-white shadow-glow"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-brand-foreground bg-brand-foreground px-5 text-sm font-semibold shadow-soft"
                 href="/contact"
+                style={{ color: "rgb(var(--color-brand))" }}
               >
                 {t("common.requestDemo")}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
-                className="inline-flex h-12 items-center justify-center rounded-2xl border border-line/70 bg-panel/70 px-5 text-sm font-semibold text-ink shadow-soft backdrop-blur-xl"
+                className="inline-flex h-12 items-center justify-center rounded-xl border border-brand-foreground/28 bg-brand-foreground/8 px-5 text-sm font-semibold text-brand-foreground"
                 href="/login"
               >
                 {t("common.accessPlatform")}
               </Link>
             </div>
           </div>
-          <PlatformPreview />
+          <div className="mx-auto w-full max-w-3xl lg:mr-auto">
+            <PlatformPreview />
+          </div>
         </div>
       </section>
 
@@ -233,7 +242,7 @@ export default async function LandingPage() {
           </h2>
           <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
             <Link
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl border border-action/80 bg-action px-5 text-sm font-semibold text-white shadow-glow"
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl border border-action/80 bg-action px-5 text-sm font-semibold text-action-foreground shadow-glow"
               href="/contact"
             >
               {t("common.requestDemo")}

@@ -82,7 +82,7 @@ export function ContactForm() {
         </p>
       ) : null}
       <button
-        className="interactive-lift inline-flex h-12 items-center justify-center gap-2 rounded-2xl border border-action/80 bg-action px-5 text-sm font-semibold text-white shadow-glow sm:col-span-2"
+        className="interactive-lift inline-flex h-12 items-center justify-center gap-2 rounded-2xl border border-action/80 bg-action px-5 text-sm font-semibold text-action-foreground shadow-glow sm:col-span-2"
         type="submit"
       >
         {t("public.sendEmail")}

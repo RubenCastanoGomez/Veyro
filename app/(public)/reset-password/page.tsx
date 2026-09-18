@@ -29,7 +29,7 @@ export default async function ResetPasswordPage() {
     <main className="flex min-h-screen items-center justify-center px-4 py-10">
       <section className="glass-surface-strong w-full max-w-md rounded-glass p-6">
         <div className="mb-6">
-          <Wordmark markClassName="h-8 w-8" />
+          <Wordmark showTagline />
           <h1 className="mt-2 text-2xl font-semibold text-ink">
             {t("auth.newPasswordTitle")}
           </h1>

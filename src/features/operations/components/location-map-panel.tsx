@@ -568,7 +568,7 @@ function RealMapSurface({
               className={cn(
                 "flex h-11 w-11 items-center justify-center border-2 border-white shadow-glow transition-transform",
                 marker.tone === "driver"
-                  ? "rounded-full bg-action text-white"
+                  ? "rounded-full bg-action text-action-foreground"
                   : "rounded-2xl bg-panel text-action",
                 isDraggable && "cursor-grab active:cursor-grabbing",
                 marker.selected && "scale-110 ring-4 ring-action/25"
@@ -1109,7 +1109,7 @@ export function DriverLocationMap({
           </Link>
           {currentTransfer ? (
             <Link
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-2xl border border-action/60 bg-action px-3 text-sm font-semibold text-white shadow-glow"
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-2xl border border-action/60 bg-action px-3 text-sm font-semibold text-action-foreground shadow-glow"
               href={`/coordinator/transfers/${currentTransfer.id}`}
             >
               <Route className="h-4 w-4" aria-hidden="true" />

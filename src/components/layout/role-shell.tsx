@@ -340,8 +340,8 @@ export function RoleShell({ children, profile, role }: RoleShellProps) {
       >
         <Wordmark
           className={isCollapsed ? "justify-center" : undefined}
-          markClassName="h-10 w-10 rounded-2xl"
-          textClassName={isCollapsed ? "sr-only" : undefined}
+          textClassName={isCollapsed ? "text-[11px]" : undefined}
+          tone="inverse"
         />
         <Button
           aria-label={
@@ -370,7 +370,7 @@ export function RoleShell({ children, profile, role }: RoleShellProps) {
   const desktopSidebar = (
     <GlassSurface
       as="aside"
-      className={`!fixed left-4 top-4 z-40 hidden h-fit max-h-[calc(100dvh-2rem)] shrink-0 overflow-y-auto p-4 transition-[width] duration-200 ease-fluid lg:flex lg:flex-col ${
+      className={`brand-navigation !fixed left-4 top-4 z-40 hidden h-fit max-h-[calc(100dvh-2rem)] shrink-0 overflow-y-auto p-4 transition-[width] duration-200 ease-fluid lg:flex lg:flex-col ${
         isCollapsed ? "w-[88px]" : "w-[248px]"
       }`}
       data-testid="desktop-sidebar"
@@ -413,12 +413,12 @@ export function RoleShell({ children, profile, role }: RoleShellProps) {
             as="aside"
             aria-label={t("roles.openNavigation")}
             aria-modal="true"
-            className="!absolute bottom-3 left-3 top-3 flex w-[min(320px,calc(100vw-1.5rem))] flex-col p-4"
+            className="brand-navigation !absolute bottom-3 left-3 top-3 flex w-[min(320px,calc(100vw-1.5rem))] flex-col p-4"
             material="prominent"
             role="dialog"
           >
             <div className="flex items-center justify-between gap-3">
-              <Wordmark markClassName="h-10 w-10 rounded-2xl" />
+              <Wordmark tone="inverse" />
               <Button
                 aria-label={t("roles.closeNavigation")}
                 size="icon"

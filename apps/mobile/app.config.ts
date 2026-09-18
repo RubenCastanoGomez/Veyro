@@ -1,6 +1,10 @@
 import type { ConfigContext, ExpoConfig } from "expo/config";
 
 const easProjectId = "7c713559-756e-4a23-a32c-f3be883aebf0";
+const nativeBrandColors = {
+  accent: "#2F7FD9",
+  deepNavy: "#04162B"
+} as const;
 
 const appEnvironments = {
   development: {
@@ -71,7 +75,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       predictiveBackGestureEnabled: false,
       adaptiveIcon: {
         foregroundImage: "./assets/adaptive-icon.png",
-        backgroundColor: "#071316"
+        backgroundColor: nativeBrandColors.deepNavy
       }
     },
     plugins: [
@@ -95,7 +99,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       [
         "expo-notifications",
         {
-          color: "#2563EB",
+          color: nativeBrandColors.accent,
           defaultChannel: "driver-operations"
         }
       ],
@@ -118,9 +122,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
           image: "./assets/splash-icon.png",
           imageWidth: 180,
           resizeMode: "contain",
-          backgroundColor: "#F4F8FA",
+          backgroundColor: nativeBrandColors.deepNavy,
           dark: {
-            backgroundColor: "#071316"
+            backgroundColor: nativeBrandColors.deepNavy
           }
         }
       ]

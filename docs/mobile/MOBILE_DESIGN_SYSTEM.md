@@ -3,8 +3,9 @@
 ## Purpose
 
 Veyro Mobile uses one task-focused visual language for Driver, Client and
-Coordinator Light. The Phase 5 reference image informed hierarchy and restraint,
-not product scope: no invented metrics, messaging, revenue or passenger data.
+Coordinator Light. The approved Veyro identity adds navy, warm white, the
+`VEYRO` wordmark and `Smart Event Mobility` tagline without changing product
+scope: no invented metrics, messaging, revenue or passenger data.
 The existing DTOs, commands and role boundaries remain authoritative.
 
 The implementation lives in `apps/mobile/src/theme` and
@@ -15,18 +16,22 @@ Ionicons library, without a new UI framework or native dependency.
 
 | Semantic purpose | Light     | Dark      |
 | ---------------- | --------- | --------- |
-| Background       | `#F5F6F8` | `#111418` |
-| Surface          | `#FFFFFF` | `#1B2027` |
-| Elevated surface | `#FFFFFF` | `#252C35` |
-| Main text        | `#18212F` | `#F3F5F8` |
-| Secondary text   | `#465468` | `#CBD2DD` |
-| Muted text       | `#637084` | `#9AA8BB` |
-| Primary          | `#1557E8` | `#8BB4FF` |
+| Brand Navy       | `#0A2342` | `#0A2342` |
+| Deep Navy        | `#04162B` | `#04162B` |
+| Brand foreground | `#F7F4EC` | `#F7F4EC` |
+| Background       | `#F7F4EC` | `#04162B` |
+| Surface          | `#FFFFFF` | `#0E2237` |
+| Elevated surface | `#FCFBF7` | `#142B44` |
+| Main text        | `#0C2238` | `#F7F4EC` |
+| Secondary text   | `#40546A` | `#CBD5DF` |
+| Muted text       | `#5E7082` | `#AEBCCB` |
+| Primary          | `#0A2342` | `#599EEB` |
 | Success          | `#147D50` | `#75D5A3` |
 | Warning          | `#946000` | `#F3CD75` |
 | Danger           | `#BD313B` | `#FFA3AA` |
 
-Primary blue is reserved for commands, selection and navigation. Statuses have
+Brand navy is used for light-theme commands and navigation; the dark theme uses
+an accessible blue action token against Deep Navy. Statuses have
 soft semantic backgrounds, with readable labels rather than color alone.
 Light cards use minimal elevation; dark cards rely on surface contrast without
 shadows. Do not nest operational cards inside other cards.
@@ -117,3 +122,11 @@ development screenshots.
 No blur layers, new polling, new Realtime channels, business hooks or provider
 changes were introduced. Existing query lifetimes and paginated lists remain.
 See [UI/UX QA](MOBILE_UI_UX.md) for actual evidence and release blockers.
+
+## Native brand assets
+
+The current Expo icon, adaptive icon and splash PNGs predate the approved Veyro
+symbol and remain build placeholders. App configuration already uses the Veyro
+Deep Navy background. Final raster assets must be exported from the approved
+clean symbol master; the supplied presentation image must not be cropped or used
+as a runtime asset.

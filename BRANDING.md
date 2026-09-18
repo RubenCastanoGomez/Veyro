@@ -1,50 +1,67 @@
-# BRANDING
+# Veyro Branding
 
-## Product Name
-
-The product is called **Veyro**.
-
-Default metadata:
+## Identity
 
 - Product name: `Veyro`
-- Default title: `Veyro`
-- Title template: `%s | Veyro`
-- Description: `Una plataforma inteligente para automatizar y optimizar transfers, shuttles, drivers y vehículos en eventos.`
+- Wordmark: `VEYRO`
+- Tagline: `Smart Event Mobility`
+- Character: premium, technological, professional, minimal and international.
 
-## Wordmark
+The approved reference combines a V, a road and a location pin. That symbol
+must not be redrawn, approximated or extracted from the supplied presentation
+image. The repository does not currently contain the approved clean SVG or a
+transparent master PNG.
 
-The MVP uses a text-based wordmark rendered by `src/components/brand/wordmark.tsx`.
+## Asset status
 
-It combines the word `Veyro` with a simple CSS symbol built from gradients and geometric shapes. No external logo asset is required.
+`app/icon.svg` and the PNG files under `apps/mobile/assets` are legacy technical
+placeholders. They keep the existing web and native build pipelines operational,
+but they are not the approved Veyro symbol and must not be used as a source
+master.
 
-## Demo Identity
+Before store or production-brand release, replace these placeholders from the
+approved master:
 
-Demo users use the `veyro-demo.local` domain:
+- web favicon and relevant browser icons;
+- Apple touch icon;
+- iOS app icon;
+- Android adaptive foreground icon;
+- native splash mark;
+- social sharing artwork when supplied.
 
-- `coordinator@veyro-demo.local`
-- `client1@veyro-demo.local`
-- `driver01@veyro-demo.local`
+Until that master arrives, runtime surfaces use only the approved `VEYRO`
+wordmark and tagline. No substitute symbol or reconstructed mark is introduced.
 
-Demo organization:
+## Core palette
 
-- `Veyro Demo Org`
+| Token       | Value     | Use                                               |
+| ----------- | --------- | ------------------------------------------------- |
+| Veyro Navy  | `#0A2342` | Primary brand, navigation and light-theme actions |
+| Deep Navy   | `#04162B` | Premium dark surfaces and splash background       |
+| Warm White  | `#F7F4EC` | Brand foreground and light background             |
+| Accent Blue | `#2F7FD9` | Focus, routes and supporting emphasis             |
 
-## Root Folder Rename
+Neutral and semantic colors live in `app/globals.css` for web and
+`apps/mobile/src/theme/tokens.ts` for mobile. Operational status colors remain
+separate from the brand palette.
 
-The current workspace is open at:
+## Typography
 
-```bash
-/Users/rubeengomez_/Documents/veyro
-```
+Veyro keeps the existing system stack. Hierarchy comes from weight and size; no
+external font or proprietary file is bundled.
 
-Because the active Codex workspace points to that folder, renaming it while the project is open may break the running session and local paths.
+## Usage rules
 
-To rename it safely, close or reopen the workspace from the parent folder and run:
+- Use navy for navigation, brand surfaces and primary actions.
+- Use warm white for foreground on navy and spacious light backgrounds.
+- Keep success, warning, danger, incident, offline and transfer-state colors
+  semantically distinct.
+- Never use the full reference image as a logo or runtime asset.
+- Never place the wordmark or tagline inside the small app icon.
+- Do not publish final icons until the approved clean symbol master is supplied.
 
-```bash
-cd /Users/rubeengomez_/Documents
-mv "New project" veyro
-cd veyro
-```
+## Demo identity
 
-After that, reopen the project in Codex from `/Users/rubeengomez_/Documents/veyro`.
+Demo accounts continue to use the `veyro-demo.local` domain and the
+`Veyro Demo Org` organization name. Branding changes do not alter demo access or
+application behavior.

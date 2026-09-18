@@ -120,7 +120,7 @@ export function PublicNavbar() {
           <LanguageSwitcher />
           <ThemeToggle compact />
           <Link
-            className="inline-flex h-10 items-center justify-center rounded-2xl border border-action/60 bg-action px-4 text-sm font-semibold text-white shadow-glow"
+            className="inline-flex h-10 items-center justify-center rounded-2xl border border-action/60 bg-action px-4 text-sm font-semibold text-action-foreground shadow-glow"
             href="/login"
           >
             {t("common.login")}
@@ -159,7 +159,7 @@ export function PublicNavbar() {
             role="dialog"
           >
             <div className="flex items-center justify-between gap-3">
-              <Wordmark markClassName="h-9 w-9" />
+              <Wordmark />
               <Button
                 aria-label={t("public.closeMenu")}
                 size="icon"
@@ -186,7 +186,7 @@ export function PublicNavbar() {
               <LanguageSwitcher />
               <ThemeToggle />
               <Link
-                className="inline-flex h-11 items-center justify-center rounded-2xl border border-action/60 bg-action px-4 text-sm font-semibold text-white shadow-glow"
+                className="inline-flex h-11 items-center justify-center rounded-2xl border border-action/60 bg-action px-4 text-sm font-semibold text-action-foreground shadow-glow"
                 href="/login"
                 onClick={() => setIsOpen(false)}
               >
@@ -206,7 +206,7 @@ export function PublicFooter() {
   return (
     <footer className="border-t border-line/60 px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <Wordmark markClassName="h-8 w-8" textClassName="text-base" />
+        <Wordmark textClassName="text-base" />
         <nav className="flex flex-wrap gap-4 text-sm font-medium text-muted">
           <Link href="/about">{t("common.about")}</Link>
           <Link href="/how-it-works">{t("common.howItWorks")}</Link>

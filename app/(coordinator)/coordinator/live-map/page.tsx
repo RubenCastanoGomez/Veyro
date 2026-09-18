@@ -82,7 +82,7 @@ export default async function CoordinatorLiveMapPage({
       <PageHeader
         actions={
           <Link
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-action/80 bg-action px-4 text-sm font-medium text-white shadow-glow"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-action/80 bg-action px-4 text-sm font-medium text-action-foreground shadow-glow"
             href="/coordinator/drivers"
           >
             {t("roles.drivers")}

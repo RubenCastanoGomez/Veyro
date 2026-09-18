@@ -76,7 +76,7 @@ const markerClassName: Record<MapTone, string> = {
   danger: "border-red-200 bg-red-600 text-white",
   info: "border-blue-200 bg-blue-600 text-white",
   neutral: "border-line bg-panel text-ink",
-  ok: "border-emerald-200 bg-action text-white",
+  ok: "border-emerald-200 bg-success text-white",
   warning: "border-amber-200 bg-warning text-white"
 };
 

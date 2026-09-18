@@ -3,6 +3,8 @@ import * as Location from "expo-location";
 
 import type { TransferStatus } from "@veyro/domain";
 
+import { mobileBrand } from "@mobile/config/branding";
+
 import { DRIVER_LOCATION_TASK } from "./background-task";
 import { getInstallationId } from "./installation";
 import { sendCurrentDriverLocation } from "./location-client";
@@ -93,7 +95,7 @@ export async function startDriverTracking(
             notificationBody:
               options?.notificationBody ??
               "Veyro is using your location during your shift.",
-            notificationColor: "#2563EB",
+            notificationColor: mobileBrand.colors.accent,
             notificationTitle:
               options?.notificationTitle ?? "Veyro tracking active"
           }

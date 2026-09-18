@@ -6,6 +6,7 @@ import {
   AppCard,
   AppInput,
   AppText,
+  BrandLockup,
   Screen
 } from "@mobile/components";
 import { useMobileI18n } from "@mobile/features/i18n";
@@ -51,6 +52,7 @@ export function ResetPasswordScreen() {
 
   return (
     <Screen testID="reset-password-screen">
+      <BrandLockup compact />
       <AppText variant="title">{text("auth.recovery.resetTitle")}</AppText>
       <AppText tone="muted">
         {auth.recoveryLinkStatus === "invalid"

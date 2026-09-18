@@ -13,6 +13,16 @@ describe("mobile theme", () => {
     expect(lightTheme.spacing.md).toBe(darkTheme.spacing.md);
   });
 
+  it("shares the approved brand identity without replacing status colors", () => {
+    expect(lightTheme.colors.brand).toBe("#0A2342");
+    expect(lightTheme.colors.brandDeep).toBe("#04162B");
+    expect(lightTheme.colors.brandForeground).toBe("#F7F4EC");
+    expect(lightTheme.colors.brandAccent).toBe("#2F7FD9");
+    expect(lightTheme.colors.success).not.toBe(lightTheme.colors.brand);
+    expect(lightTheme.colors.warning).not.toBe(lightTheme.colors.brand);
+    expect(lightTheme.colors.danger).not.toBe(lightTheme.colors.brand);
+  });
+
   it.each([lightTheme, darkTheme])(
     "keeps $mode text and actions readable",
     (theme) => {

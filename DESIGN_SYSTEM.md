@@ -2,7 +2,9 @@
 
 ## Direction
 
-Veyro uses a premium B2B interface inspired by modern translucent operating systems and Liquid Glass principles. The style is original: layered, calm, precise and operational, without copying Apple assets or proprietary UI.
+Veyro uses a premium B2B interface built around navy, warm white and restrained
+neutral surfaces. Translucent materials remain available for compact navigation
+and overlays, while operational screens prioritize legibility and density.
 
 ## Tokens
 
@@ -10,13 +12,18 @@ Core tokens live in `app/globals.css` and are exposed to Tailwind through `tailw
 
 ### Color Tokens
 
+- `--color-brand`: Veyro Navy (`#0A2342`).
+- `--color-brand-deep`: Deep Navy (`#04162B`).
+- `--color-brand-foreground`: Warm White (`#F7F4EC`).
+- `--color-accent`: supporting blue (`#2F7FD9`).
 - `--color-surface`: main app background.
 - `--color-panel`: translucent panel base.
+- `--color-panel-elevated`: elevated panel base.
 - `--color-panel-solid`: stable readable surface for forms and tables.
 - `--color-line`: borders and dividers.
 - `--color-ink`: primary text.
 - `--color-muted`: secondary text.
-- `--color-action`: main action/accent.
+- `--color-action`: primary command color; Veyro Navy in light mode and an accessible blue in dark mode.
 - `--color-success`, `--color-warning`, `--color-danger`, `--color-info`: semantic states.
 
 ### Material Tokens
@@ -49,13 +56,15 @@ All glass materials include blur, saturation, translucent border, inner highligh
 
 ## Typography
 
-The stack uses system fonts:
+The approved wordmark is `VEYRO` and the tagline is `Smart Event Mobility`.
+The interface stack remains system-native:
 
 ```css
 -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Inter, system-ui, ui-sans-serif, "Segoe UI", sans-serif
 ```
 
-No proprietary font files are bundled.
+No proprietary font files are bundled. Letter spacing remains zero in product
+UI; hierarchy uses size and weight.
 
 ## Components
 

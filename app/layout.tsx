@@ -1,8 +1,10 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 
 import {
+  brandColors,
   productDescription,
   productName,
+  productTagline,
   titleTemplate
 } from "@/config/branding";
 import { I18nProvider } from "@/i18n/client";
@@ -20,9 +22,10 @@ export const metadata: Metadata = {
   },
   description: productDescription,
   applicationName: productName,
+  category: "business",
+  keywords: ["Veyro", productTagline, "event mobility"],
   openGraph: {
-    description:
-      "Veyro automatiza transfers, asignaciones de drivers, coordinación de vehículos y operaciones en tiempo real para eventos complejos.",
+    description: productDescription,
     siteName: productName,
     title: productName,
     type: "website"
@@ -32,6 +35,14 @@ export const metadata: Metadata = {
     description: productDescription,
     title: productName
   }
+};
+
+export const viewport: Viewport = {
+  colorScheme: "light dark",
+  themeColor: [
+    { color: brandColors.warmWhite, media: "(prefers-color-scheme: light)" },
+    { color: brandColors.deepNavy, media: "(prefers-color-scheme: dark)" }
+  ]
 };
 
 export default async function RootLayout({

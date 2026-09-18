@@ -13,7 +13,7 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 
 const variantClassName: Record<ButtonVariant, string> = {
   primary:
-    "border-action/75 bg-action text-white shadow-glow hover:bg-[rgb(var(--color-action-strong))] active:shadow-soft",
+    "border-action/75 bg-action text-action-foreground shadow-glow hover:bg-[rgb(var(--color-action-strong))] active:shadow-soft",
   secondary:
     "border-line/70 bg-panel/82 text-ink shadow-soft backdrop-blur-xl hover:bg-panel",
   glass:

@@ -10,6 +10,18 @@ function readProjectFile(path: string) {
 }
 
 describe("visual design system", () => {
+  it("defines the approved Veyro brand tokens separately from status colors", () => {
+    const css = readProjectFile("app/globals.css");
+
+    expect(css).toContain("--color-brand: 10 35 66");
+    expect(css).toContain("--color-brand-deep: 4 22 43");
+    expect(css).toContain("--color-brand-foreground: 247 244 236");
+    expect(css).toContain("--color-accent: 47 127 217");
+    expect(css).toContain("--color-success");
+    expect(css).toContain("--color-warning");
+    expect(css).toContain("--color-danger");
+  });
+
   it("defines liquid glass materials with accessible fallbacks", () => {
     const css = readProjectFile("app/globals.css");
 

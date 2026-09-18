@@ -38,7 +38,7 @@ export function PlatformPreview() {
               <div className="absolute bottom-[22%] left-[48%] rounded-2xl bg-panel/90 px-3 py-2 text-xs font-semibold text-ink shadow-soft">
                 {t("public.previewVenue")}
               </div>
-              <div className="absolute left-[24%] top-[42%] flex h-11 w-11 items-center justify-center rounded-full border-4 border-white bg-action text-white shadow-glow">
+              <div className="absolute left-[24%] top-[42%] flex h-11 w-11 items-center justify-center rounded-full border-4 border-white bg-action text-action-foreground shadow-glow">
                 <CarFront className="h-4 w-4" aria-hidden="true" />
               </div>
               <div className="absolute right-[26%] top-[36%] flex h-11 w-11 items-center justify-center rounded-full border-4 border-white bg-warning text-white shadow-glow">

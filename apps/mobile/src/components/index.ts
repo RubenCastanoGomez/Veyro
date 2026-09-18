@@ -7,6 +7,7 @@ export * from "./app-select";
 export * from "./app-state";
 export * from "./app-stepper";
 export * from "./app-text";
+export * from "./brand-lockup";
 export * from "./offline-banner";
 export * from "./screen";
 export * from "./status-badge";

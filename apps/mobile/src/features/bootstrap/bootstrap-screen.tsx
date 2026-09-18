@@ -1,4 +1,10 @@
-import { AppButton, AppCard, AppText, Screen } from "@mobile/components";
+import {
+  AppButton,
+  AppCard,
+  AppText,
+  BrandLockup,
+  Screen
+} from "@mobile/components";
 
 type BootstrapScreenProps = {
   description: string;
@@ -17,6 +23,7 @@ export function BootstrapScreen({
 }: BootstrapScreenProps) {
   return (
     <Screen testID="bootstrap-screen">
+      <BrandLockup />
       <AppText variant="title">{title}</AppText>
       <AppCard>
         <AppText accessibilityLiveRegion="polite">{description}</AppText>

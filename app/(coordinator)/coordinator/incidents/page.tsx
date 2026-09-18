@@ -89,7 +89,7 @@ export default async function CoordinatorIncidentsPage({
           </p>
         </div>
         <Link
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-panel border border-action bg-action px-4 text-sm font-medium text-white shadow-soft"
+          className="inline-flex h-11 items-center justify-center gap-2 rounded-panel border border-action bg-action px-4 text-sm font-medium text-action-foreground shadow-soft"
           href="/coordinator/alerts"
         >
           {t("roles.alerts")}

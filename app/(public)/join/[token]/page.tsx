@@ -44,7 +44,7 @@ export default async function JoinPage({
     <main className="flex min-h-screen items-center justify-center px-4 py-10">
       <section className="glass-surface-strong w-full max-w-lg rounded-glass p-6">
         <div className="mb-6 flex items-start justify-between gap-3">
-          <Wordmark markClassName="h-8 w-8" />
+          <Wordmark showTagline />
           <LanguageSwitcher compact />
         </div>
 
@@ -85,7 +85,7 @@ export default async function JoinPage({
               <form action={joinEventAsClientAction}>
                 <input name="token" type="hidden" value={token} />
                 <button
-                  className="focus-ring h-11 w-full rounded-2xl border border-action/70 bg-action px-4 text-sm font-semibold text-white shadow-soft"
+                  className="focus-ring h-11 w-full rounded-2xl border border-action/70 bg-action px-4 text-sm font-semibold text-action-foreground shadow-soft"
                   type="submit"
                 >
                   {t("invitations.joinEvent")}
@@ -94,7 +94,7 @@ export default async function JoinPage({
             ) : (
               <div className="grid gap-3 sm:grid-cols-2">
                 <Link
-                  className="focus-ring inline-flex h-11 items-center justify-center rounded-2xl border border-action/70 bg-action px-4 text-sm font-semibold text-white shadow-soft"
+                  className="focus-ring inline-flex h-11 items-center justify-center rounded-2xl border border-action/70 bg-action px-4 text-sm font-semibold text-action-foreground shadow-soft"
                   href={`/login?next=${encodeURIComponent(next)}`}
                 >
                   {t("common.login")}

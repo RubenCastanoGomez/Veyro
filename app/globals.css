@@ -3,17 +3,23 @@
 
 :root {
   color-scheme: light;
-  --color-action: 20 119 255;
-  --color-action-strong: 0 83 210;
+  --color-brand: 10 35 66;
+  --color-brand-deep: 4 22 43;
+  --color-brand-foreground: 247 244 236;
+  --color-accent: 47 127 217;
+  --color-action: 10 35 66;
+  --color-action-foreground: 247 244 236;
+  --color-action-strong: 4 22 43;
   --color-danger: 190 38 61;
   --color-info: 54 104 214;
-  --color-ink: 15 23 33;
-  --color-line: 207 218 229;
-  --color-muted: 93 108 125;
+  --color-ink: 12 34 56;
+  --color-line: 208 216 225;
+  --color-muted: 83 101 119;
   --color-panel: 255 255 255;
-  --color-panel-solid: 250 252 255;
+  --color-panel-elevated: 255 255 255;
+  --color-panel-solid: 252 251 247;
   --color-success: 8 137 101;
-  --color-surface: 239 244 249;
+  --color-surface: 247 244 236;
   --color-warning: 188 112 15;
   --glass-bg: rgba(255, 255, 255, 0.62);
   --glass-bg-muted: rgba(255, 255, 255, 0.46);
@@ -38,7 +44,7 @@
   --shadow-glass:
     0 18px 55px rgba(15, 23, 33, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.74),
     inset 0 -1px 0 rgba(255, 255, 255, 0.22);
-  --shadow-glow: 0 18px 42px rgba(20, 119, 255, 0.2);
+  --shadow-glow: 0 18px 42px rgba(10, 35, 66, 0.18);
   --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
   --duration-fast: 140ms;
   --duration-panel: 240ms;
@@ -49,17 +55,23 @@
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --color-action: 96 165 250;
-    --color-action-strong: 147 197 253;
+    --color-brand: 10 35 66;
+    --color-brand-deep: 4 22 43;
+    --color-brand-foreground: 247 244 236;
+    --color-accent: 89 158 235;
+    --color-action: 89 158 235;
+    --color-action-foreground: 4 22 43;
+    --color-action-strong: 122 181 245;
     --color-danger: 251 113 133;
     --color-info: 125 165 255;
-    --color-ink: 238 245 249;
-    --color-line: 76 91 107;
-    --color-muted: 162 176 190;
-    --color-panel: 16 25 34;
-    --color-panel-solid: 17 26 36;
+    --color-ink: 247 244 236;
+    --color-line: 65 84 104;
+    --color-muted: 171 184 198;
+    --color-panel: 14 34 55;
+    --color-panel-elevated: 20 43 68;
+    --color-panel-solid: 12 31 51;
     --color-success: 52 211 153;
-    --color-surface: 7 13 21;
+    --color-surface: 4 22 43;
     --color-warning: 251 191 36;
     --glass-bg: rgba(19, 29, 42, 0.66);
     --glass-bg-muted: rgba(22, 32, 45, 0.42);
@@ -81,17 +93,23 @@
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --color-action: 20 119 255;
-  --color-action-strong: 0 83 210;
+  --color-brand: 10 35 66;
+  --color-brand-deep: 4 22 43;
+  --color-brand-foreground: 247 244 236;
+  --color-accent: 47 127 217;
+  --color-action: 10 35 66;
+  --color-action-foreground: 247 244 236;
+  --color-action-strong: 4 22 43;
   --color-danger: 190 38 61;
   --color-info: 54 104 214;
-  --color-ink: 15 23 33;
-  --color-line: 207 218 229;
-  --color-muted: 93 108 125;
+  --color-ink: 12 34 56;
+  --color-line: 208 216 225;
+  --color-muted: 83 101 119;
   --color-panel: 255 255 255;
-  --color-panel-solid: 250 252 255;
+  --color-panel-elevated: 255 255 255;
+  --color-panel-solid: 252 251 247;
   --color-success: 8 137 101;
-  --color-surface: 239 244 249;
+  --color-surface: 247 244 236;
   --color-warning: 188 112 15;
   --glass-bg: rgba(255, 255, 255, 0.62);
   --glass-bg-muted: rgba(255, 255, 255, 0.46);
@@ -107,22 +125,28 @@
   --shadow-glass:
     0 18px 55px rgba(15, 23, 33, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.74),
     inset 0 -1px 0 rgba(255, 255, 255, 0.22);
-  --shadow-glow: 0 18px 42px rgba(20, 119, 255, 0.2);
+  --shadow-glow: 0 18px 42px rgba(10, 35, 66, 0.18);
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-action: 96 165 250;
-  --color-action-strong: 147 197 253;
+  --color-brand: 10 35 66;
+  --color-brand-deep: 4 22 43;
+  --color-brand-foreground: 247 244 236;
+  --color-accent: 89 158 235;
+  --color-action: 89 158 235;
+  --color-action-foreground: 4 22 43;
+  --color-action-strong: 122 181 245;
   --color-danger: 251 113 133;
   --color-info: 125 165 255;
-  --color-ink: 238 245 249;
-  --color-line: 76 91 107;
-  --color-muted: 162 176 190;
-  --color-panel: 16 25 34;
-  --color-panel-solid: 17 26 36;
+  --color-ink: 247 244 236;
+  --color-line: 65 84 104;
+  --color-muted: 171 184 198;
+  --color-panel: 14 34 55;
+  --color-panel-elevated: 20 43 68;
+  --color-panel-solid: 12 31 51;
   --color-success: 52 211 153;
-  --color-surface: 7 13 21;
+  --color-surface: 4 22 43;
   --color-warning: 251 191 36;
   --glass-bg: rgba(19, 29, 42, 0.66);
   --glass-bg-muted: rgba(22, 32, 45, 0.42);
@@ -152,19 +176,7 @@ html {
 body {
   min-height: 100vh;
   margin: 0;
-  background:
-    radial-gradient(
-      circle at 18% 8%,
-      rgba(20, 119, 255, 0.13),
-      transparent 30rem
-    ),
-    radial-gradient(
-      circle at 86% 14%,
-      rgba(8, 137, 101, 0.1),
-      transparent 28rem
-    ),
-    linear-gradient(145deg, rgba(255, 255, 255, 0.58), transparent 40%),
-    rgb(var(--color-surface));
+  background: rgb(var(--color-surface));
   color: rgb(var(--color-ink));
   font-family:
     -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Inter,
@@ -184,8 +196,12 @@ a {
   text-decoration: none;
 }
 
+.text-action-foreground {
+  color: rgb(var(--color-action-foreground));
+}
+
 ::selection {
-  background: rgba(20, 119, 255, 0.2);
+  background: rgb(var(--color-accent) / 0.24);
 }
 
 .veyro-map-interaction-surface {
@@ -329,23 +345,25 @@ a {
 }
 
 .app-shell-bg {
-  background:
-    radial-gradient(
-      circle at 10% 8%,
-      rgba(20, 119, 255, 0.11),
-      transparent 26rem
-    ),
-    radial-gradient(
-      circle at 94% 4%,
-      rgba(8, 137, 101, 0.08),
-      transparent 24rem
-    ),
-    radial-gradient(
-      circle at 55% 100%,
-      rgba(111, 97, 255, 0.06),
-      transparent 30rem
-    ),
-    rgb(var(--color-surface));
+  background: rgb(var(--color-surface));
+}
+
+.brand-navigation {
+  --color-ink: 247 244 236;
+  --color-muted: 183 197 211;
+  --color-line: 69 93 119;
+  --color-panel: 15 43 73;
+  --glass-bg: rgba(4, 22, 43, 0.96);
+  --glass-bg-muted: rgba(4, 22, 43, 0.92);
+  --glass-bg-strong: rgba(4, 22, 43, 0.98);
+  --glass-border: rgba(247, 244, 236, 0.14);
+  --glass-edge: rgba(247, 244, 236, 0.2);
+  --glass-reflection: rgba(247, 244, 236, 0.09);
+}
+
+.brand-hero {
+  background: rgb(var(--color-brand-deep));
+  color: rgb(var(--color-brand-foreground));
 }
 
 .focus-ring {

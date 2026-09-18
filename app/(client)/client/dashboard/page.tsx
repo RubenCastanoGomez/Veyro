@@ -59,7 +59,7 @@ export default async function ClientDashboardPage() {
           </p>
         </div>
         <Link
-          className="interactive-lift inline-flex h-12 items-center justify-center gap-2 rounded-2xl border border-action bg-action px-5 text-sm font-semibold text-white shadow-glow"
+          className="interactive-lift inline-flex h-12 items-center justify-center gap-2 rounded-2xl border border-action bg-action px-5 text-sm font-semibold text-action-foreground shadow-glow"
           href="/client/transfers/new"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />

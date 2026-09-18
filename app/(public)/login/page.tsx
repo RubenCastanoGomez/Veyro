@@ -43,7 +43,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
       <section className="glass-surface-strong w-full max-w-md rounded-glass p-6">
         <div className="mb-6 flex items-start justify-between gap-3">
           <div>
-            <Wordmark markClassName="h-8 w-8" />
+            <Wordmark showTagline />
             <h1 className="mt-2 text-2xl font-semibold text-ink">
               {t("auth.loginTitle")}
             </h1>

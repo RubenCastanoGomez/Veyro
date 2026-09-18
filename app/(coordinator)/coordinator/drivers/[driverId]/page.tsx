@@ -106,7 +106,7 @@ export default async function CoordinatorDriverDetailsPage({
           </Link>
           {currentTransfer ? (
             <Link
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-action/70 bg-action px-4 text-sm font-semibold text-white shadow-glow"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-action/70 bg-action px-4 text-sm font-semibold text-action-foreground shadow-glow"
               href={`/coordinator/transfers/${currentTransfer.id}`}
             >
               {t("map.currentTransfer")}
