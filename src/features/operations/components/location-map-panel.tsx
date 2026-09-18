@@ -442,6 +442,10 @@ function RealMapSurface({
         ))
       )}
 
+      <div className="pointer-events-none absolute bottom-2 left-2 z-20 rounded bg-panel/85 px-2 py-1 text-[10px] text-muted shadow-sm">
+        {[...new Set(layers.map((layer) => layer.attribution))].join(" · ")}
+      </div>
+
       <div className="pointer-events-none absolute inset-x-3 top-3 z-20 flex flex-wrap items-start gap-2">
         <div
           className="pointer-events-auto liquid-edge flex min-w-0 flex-1 flex-wrap items-center gap-2 rounded-2xl border border-white/45 bg-panel/88 p-2 shadow-floating backdrop-blur-2xl"

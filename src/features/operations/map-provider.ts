@@ -9,7 +9,7 @@ export type TileLayer = {
 export type MapProviderStatus =
   | {
       mapTypes: LiveMapType[];
-      provider: "open-web-tiles";
+      provider: "server-map-tiles";
       status: "ready";
     }
   | {
@@ -38,7 +38,7 @@ export function getMapProviderStatus(
 
   return {
     mapTypes: ["standard", "satellite", "hybrid", "terrain"],
-    provider: "open-web-tiles",
+    provider: "server-map-tiles",
     status: "ready"
   };
 }
@@ -47,9 +47,8 @@ export function getTileLayers(mapType: LiveMapType): TileLayer[] {
   if (mapType === "satellite") {
     return [
       {
-        attribution: "Tiles Esri",
-        urlTemplate:
-          "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+        attribution: "© TomTom",
+        urlTemplate: "/api/map-tiles/satellite/{z}/{x}/{y}"
       }
     ];
   }
@@ -57,15 +56,13 @@ export function getTileLayers(mapType: LiveMapType): TileLayer[] {
   if (mapType === "hybrid") {
     return [
       {
-        attribution: "Tiles Esri",
-        urlTemplate:
-          "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+        attribution: "© TomTom",
+        urlTemplate: "/api/map-tiles/satellite/{z}/{x}/{y}"
       },
       {
-        attribution: "Labels CARTO",
+        attribution: "© TomTom",
         opacity: 0.9,
-        urlTemplate:
-          "https://a.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}.png"
+        urlTemplate: "/api/map-tiles/hybrid/{z}/{x}/{y}"
       }
     ];
   }
@@ -73,7 +70,7 @@ export function getTileLayers(mapType: LiveMapType): TileLayer[] {
   if (mapType === "terrain") {
     return [
       {
-        attribution: "Tiles Esri",
+        attribution: "Tiles © Esri",
         urlTemplate:
           "https://services.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}"
       }
@@ -82,8 +79,8 @@ export function getTileLayers(mapType: LiveMapType): TileLayer[] {
 
   return [
     {
-      attribution: "Tiles OpenStreetMap",
-      urlTemplate: "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+      attribution: "© TomTom",
+      urlTemplate: "/api/map-tiles/standard/{z}/{x}/{y}"
     }
   ];
 }

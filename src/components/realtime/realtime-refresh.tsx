@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
+import { syncRealtimeAuth } from "@/components/realtime/realtime-auth";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 type RealtimeRefreshProps = {
@@ -32,7 +33,8 @@ export function RealtimeRefresh({ eventId, tables }: RealtimeRefreshProps) {
     }
 
     const supabase = createSupabaseBrowserClient();
-    const channel = supabase.channel(`ops-refresh-${channelKey}`);
+    let channel: ReturnType<typeof supabase.channel> | null = null;
+    let disposed = false;
 
     function scheduleRefresh() {
       if (refreshTimeoutRef.current) {
@@ -46,30 +48,55 @@ export function RealtimeRefresh({ eventId, tables }: RealtimeRefreshProps) {
       }, 350);
     }
 
-    for (const table of tableNames) {
-      channel.on(
-        "postgres_changes",
-        {
-          event: "*",
-          filter:
-            eventId && eventScopedTables.has(table)
-              ? `event_id=eq.${eventId}`
-              : undefined,
-          schema: "public",
-          table
-        },
-        scheduleRefresh
-      );
+    const {
+      data: { subscription: authSubscription }
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session?.access_token) {
+        void supabase.realtime.setAuth(session.access_token);
+      }
+    });
+
+    async function subscribe() {
+      await syncRealtimeAuth(supabase);
+
+      if (disposed) {
+        return;
+      }
+
+      channel = supabase.channel(`ops-refresh-${channelKey}`);
+
+      for (const table of tableNames) {
+        channel.on(
+          "postgres_changes",
+          {
+            event: "*",
+            filter:
+              eventId && eventScopedTables.has(table)
+                ? `event_id=eq.${eventId}`
+                : undefined,
+            schema: "public",
+            table
+          },
+          scheduleRefresh
+        );
+      }
+
+      channel.subscribe();
     }
 
-    channel.subscribe();
+    void subscribe();
 
     return () => {
+      disposed = true;
+      authSubscription.unsubscribe();
+
       if (refreshTimeoutRef.current) {
         window.clearTimeout(refreshTimeoutRef.current);
       }
 
-      void supabase.removeChannel(channel);
+      if (channel) {
+        void supabase.removeChannel(channel);
+      }
     };
   }, [channelKey, eventId, router, startTransition, tablesKey]);
 

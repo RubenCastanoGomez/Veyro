@@ -820,6 +820,10 @@ export function LiveMapView({ model, providerStatus }: LiveMapViewProps) {
             ))
           )}
 
+          <div className="pointer-events-none absolute bottom-2 left-2 z-20 rounded bg-panel/85 px-2 py-1 text-[10px] text-muted shadow-sm">
+            {[...new Set(layers.map((layer) => layer.attribution))].join(" · ")}
+          </div>
+
           <svg className="pointer-events-none absolute inset-0 h-full w-full">
             {routePolyline ? (
               <>

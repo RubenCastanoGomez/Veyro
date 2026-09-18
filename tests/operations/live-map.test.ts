@@ -89,10 +89,15 @@ describe("live map model", () => {
       "hybrid",
       "terrain"
     ]);
-    expect(getTileLayers("standard")[0]?.urlTemplate).toContain(
-      "openstreetmap"
+    expect(getTileLayers("standard")[0]?.urlTemplate).toBe(
+      "/api/map-tiles/standard/{z}/{x}/{y}"
     );
     expect(getTileLayers("hybrid")).toHaveLength(2);
+    expect(
+      getTileLayers("standard").some((layer) =>
+        layer.urlTemplate.includes("tile.openstreetmap.org")
+      )
+    ).toBe(false);
   });
 
   it("reports missing provider configuration", () => {

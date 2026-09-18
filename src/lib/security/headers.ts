@@ -1,8 +1,4 @@
-const MAP_IMAGE_ORIGINS = [
-  "https://*.openstreetmap.org",
-  "https://services.arcgisonline.com",
-  "https://*.basemaps.cartocdn.com"
-] as const;
+const MAP_IMAGE_ORIGINS = ["https://services.arcgisonline.com"] as const;
 
 function getOrigin(value: string | undefined) {
   if (!value) {
