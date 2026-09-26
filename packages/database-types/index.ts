@@ -706,6 +706,30 @@ export type Database = {
           updated_at?: string;
         }
       >;
+      legal_acceptances: TableDefinition<
+        {
+          id: string;
+          user_id: string;
+          document_type: "terms" | "privacy" | "driver_location_notice";
+          document_version: string;
+          action: "accepted" | "acknowledged";
+          source: "web" | "mobile";
+          event_id: string | null;
+          occurred_at: string;
+          created_at: string;
+        },
+        {
+          id?: string;
+          user_id: string;
+          document_type: "terms" | "privacy" | "driver_location_notice";
+          document_version: string;
+          action: "accepted" | "acknowledged";
+          source: "web" | "mobile";
+          event_id?: string | null;
+          occurred_at?: string;
+          created_at?: string;
+        }
+      >;
       auth_audit_logs: TableDefinition<
         {
           id: string;
@@ -729,6 +753,15 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      acknowledge_legal_document: {
+        Args: {
+          target_document_type: "privacy" | "driver_location_notice";
+          target_document_version: string;
+          target_source: "web" | "mobile";
+          target_event_id?: string | null;
+        };
+        Returns: Database["public"]["Tables"]["legal_acceptances"]["Row"];
+      };
       mobile_client_update_transfer_notes: {
         Args: {
           target_user_id: string;

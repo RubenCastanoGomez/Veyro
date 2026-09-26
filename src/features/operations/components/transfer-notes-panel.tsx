@@ -97,6 +97,9 @@ export function TransferNotesPanel({
               setResult(null);
             }}
           />
+          <p className="text-xs leading-5 text-muted">
+            {t("common.sensitiveInfoHint")}
+          </p>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-xs text-muted">
               {t("transfer.noteCharacterCount", {

@@ -16,6 +16,8 @@ const serverEnvSchema = publicEnvSchema.extend({
     .positive()
     .max(50)
     .default(0.05),
+  CLIENT_ACCESS_LINK_MAX_USES: z.coerce.number().int().positive().default(250),
+  CLIENT_ACCESS_LINK_TTL_DAYS: z.coerce.number().int().positive().default(7),
   EMAIL_FROM: z.string().optional(),
   EMAIL_FROM_ADDRESS: z.string().email().optional().or(z.literal("")),
   EMAIL_FROM_NAME: z.string().optional(),
@@ -82,6 +84,8 @@ export function getServerEnv() {
     APP_BASE_URL: process.env.APP_BASE_URL,
     CRON_SECRET: process.env.CRON_SECRET,
     CLIENT_NEARBY_DRIVER_RADIUS_KM: process.env.CLIENT_NEARBY_DRIVER_RADIUS_KM,
+    CLIENT_ACCESS_LINK_MAX_USES: process.env.CLIENT_ACCESS_LINK_MAX_USES,
+    CLIENT_ACCESS_LINK_TTL_DAYS: process.env.CLIENT_ACCESS_LINK_TTL_DAYS,
     EMAIL_FROM: process.env.EMAIL_FROM,
     EMAIL_FROM_ADDRESS: process.env.EMAIL_FROM_ADDRESS,
     EMAIL_FROM_NAME: process.env.EMAIL_FROM_NAME,

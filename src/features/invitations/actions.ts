@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import { getServerEnv } from "@/config/env";
 import {
   getEventAccessForUser,
   getActiveEventIdFromCookie
@@ -628,6 +629,10 @@ export async function regenerateClientAccessLinkAction(
 
   const admin = createSupabaseAdminClient();
   const token = generateSecureToken();
+  const accessLinkConfig = getServerEnv();
+  const expiresAt = new Date(
+    Date.now() + accessLinkConfig.CLIENT_ACCESS_LINK_TTL_DAYS * 86_400_000
+  ).toISOString();
   await admin
     .from("event_access_links")
     .update({
@@ -645,7 +650,9 @@ export async function regenerateClientAccessLinkAction(
       role: "client",
       status: "active",
       token_hash: hashToken(token),
-      created_by: coordinator.user.id
+      created_by: coordinator.user.id,
+      expires_at: expiresAt,
+      max_uses: accessLinkConfig.CLIENT_ACCESS_LINK_MAX_USES
     })
     .select("*")
     .single();

@@ -1,7 +1,7 @@
 "use client";
 
 import { Moon, Sun } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 
 import { useT } from "@/i18n/client";
 import { cn } from "@/lib/utils/cn";
@@ -9,6 +9,8 @@ import { cn } from "@/lib/utils/cn";
 import { Button } from "./button";
 
 export type ThemePreference = "dark" | "light" | "system";
+
+const themePreferenceEvent = "veyro-theme-preference-changed";
 
 function applyTheme(preference: ThemePreference) {
   if (preference === "system") {
@@ -29,6 +31,25 @@ export function getNextThemePreference(preference: ThemePreference) {
   return preference === "dark" ? "light" : "dark";
 }
 
+function subscribeToThemePreference(onStoreChange: () => void) {
+  window.addEventListener("storage", onStoreChange);
+  window.addEventListener(themePreferenceEvent, onStoreChange);
+
+  return () => {
+    window.removeEventListener("storage", onStoreChange);
+    window.removeEventListener(themePreferenceEvent, onStoreChange);
+  };
+}
+
+function getThemePreferenceSnapshot(): ThemePreference {
+  const stored = window.localStorage.getItem("veyro-theme");
+  return isThemePreference(stored) ? stored : "system";
+}
+
+function getThemePreferenceServerSnapshot(): ThemePreference {
+  return "system";
+}
+
 type ThemeToggleProps = {
   className?: string;
   compact?: boolean;
@@ -36,19 +57,11 @@ type ThemeToggleProps = {
 
 export function ThemeToggle({ className, compact = false }: ThemeToggleProps) {
   const t = useT();
-  const [preference, setPreference] = useState<ThemePreference>(() => {
-    if (typeof window === "undefined") {
-      return "system";
-    }
-
-    const stored = window.localStorage.getItem("veyro-theme");
-
-    if (isThemePreference(stored)) {
-      return stored;
-    }
-
-    return "system";
-  });
+  const preference = useSyncExternalStore(
+    subscribeToThemePreference,
+    getThemePreferenceSnapshot,
+    getThemePreferenceServerSnapshot
+  );
 
   useEffect(() => {
     applyTheme(preference);
@@ -56,9 +69,9 @@ export function ThemeToggle({ className, compact = false }: ThemeToggleProps) {
 
   function toggleTheme() {
     const nextPreference = getNextThemePreference(preference);
-    setPreference(nextPreference);
     window.localStorage.setItem("veyro-theme", nextPreference);
     applyTheme(nextPreference);
+    window.dispatchEvent(new Event(themePreferenceEvent));
   }
 
   const isDark = preference === "dark";

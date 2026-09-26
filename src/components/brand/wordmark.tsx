@@ -8,7 +8,7 @@ type WordmarkProps = {
   symbolOnly?: boolean;
   showTagline?: boolean;
   textClassName?: string;
-  tone?: "default" | "inverse";
+  tone?: "default" | "inverse" | "navigation";
 };
 
 export function Wordmark({
@@ -30,6 +30,11 @@ export function Wordmark({
           height={36}
           src="/brand/veyro-symbol-offwhite.svg"
           width={37}
+        />
+      ) : tone === "navigation" ? (
+        <span
+          aria-hidden="true"
+          className="brand-navigation-symbol h-9 w-[37px] shrink-0"
         />
       ) : (
         <span aria-hidden="true" className="relative h-9 w-[37px] shrink-0">

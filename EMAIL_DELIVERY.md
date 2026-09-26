@@ -56,7 +56,7 @@ pnpm email:test --to you@example.com
 
 Invitation tokens are not logged by the adapter. The seed script prints demo tokens only for local testing.
 
-Before a production pilot, configure a real sending domain, SPF/DKIM, and review the placeholder legal copy.
+Before a production pilot, configure a real sending domain, SPF/DKIM, complete the legal identity configuration, and complete final legal review.
 
 ## Auth Phase Final Verification
 

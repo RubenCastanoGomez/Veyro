@@ -20,6 +20,11 @@ import { useDriverTracking } from "@mobile/features/location";
 import { useNetwork } from "@mobile/features/network";
 
 import { formatDuration } from "./driver-format";
+import { DriverLocationNotice } from "./driver-location-notice";
+import {
+  acknowledgeDriverLocationNotice,
+  hasAcknowledgedDriverLocationNotice
+} from "./driver-location-notice.service";
 import {
   useDriverHome,
   useEndDriverShift,
@@ -35,6 +40,8 @@ export function DriverHomeScreen() {
   const tracking = useDriverTracking();
   const network = useNetwork();
   const [elapsedTick, tick] = useState(0);
+  const [locationNoticeBusy, setLocationNoticeBusy] = useState(false);
+  const [locationNoticeVisible, setLocationNoticeVisible] = useState(false);
   const data = home.data;
 
   useEffect(() => {
@@ -76,7 +83,7 @@ export function DriverHomeScreen() {
     await tracking.start(data?.currentTransfer?.status ?? null);
   }
 
-  function requestStart() {
+  function confirmStart() {
     Alert.alert(
       text("driver.startShiftTitle"),
       text("driver.startShiftExplanation"),
@@ -88,6 +95,41 @@ export function DriverHomeScreen() {
         }
       ]
     );
+  }
+
+  async function requestStart() {
+    try {
+      setLocationNoticeBusy(true);
+      if (await hasAcknowledgedDriverLocationNotice()) {
+        confirmStart();
+      } else {
+        setLocationNoticeVisible(true);
+      }
+    } catch {
+      Alert.alert(
+        text("common.error"),
+        text("legal.locationNotice.checkFailed")
+      );
+    } finally {
+      setLocationNoticeBusy(false);
+    }
+  }
+
+  async function acknowledgeLocationNotice() {
+    if (!event.membership) return;
+    try {
+      setLocationNoticeBusy(true);
+      await acknowledgeDriverLocationNotice(event.membership.eventId);
+      setLocationNoticeVisible(false);
+      confirmStart();
+    } catch {
+      Alert.alert(
+        text("common.error"),
+        text("legal.locationNotice.acknowledgeFailed")
+      );
+    } finally {
+      setLocationNoticeBusy(false);
+    }
   }
 
   async function end() {
@@ -172,10 +214,10 @@ export function DriverHomeScreen() {
         ) : (
           <AppButton
             icon="play-outline"
-            loading={startShift.isPending}
-            disabled={startShift.isPending}
+            loading={startShift.isPending || locationNoticeBusy}
+            disabled={startShift.isPending || locationNoticeBusy}
             label={text("driver.startShift")}
-            onPress={requestStart}
+            onPress={() => void requestStart()}
             variant="primary"
           />
         )}
@@ -330,6 +372,12 @@ export function DriverHomeScreen() {
           />
         ) : null}
       </AppCard>
+      <DriverLocationNotice
+        busy={locationNoticeBusy}
+        onAcknowledge={() => void acknowledgeLocationNotice()}
+        onClose={() => setLocationNoticeVisible(false)}
+        visible={locationNoticeVisible}
+      />
     </Screen>
   );
 }

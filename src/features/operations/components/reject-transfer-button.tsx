@@ -128,6 +128,9 @@ export function RejectTransferButton({
           <p className="text-xs leading-5 text-muted">
             {t("transfer.rejectionSharedWithClient")}
           </p>
+          <p className="text-xs leading-5 text-muted">
+            {t("common.sensitiveInfoHint")}
+          </p>
           {result?.status === "error" ? (
             <ActionMessage result={result} />
           ) : null}

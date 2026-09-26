@@ -23,6 +23,7 @@ import {
   startDriverTracking,
   stopDriverTracking
 } from "./tracking";
+import { isDriverLocationAuthorizationError } from "./location-client";
 
 export type DriverTrackingUiStatus = "active" | "denied" | "idle" | "limited";
 
@@ -67,14 +68,24 @@ export function DriverTrackingProvider({ children }: PropsWithChildren) {
     return () => clearTimeout(timer);
   }, [refresh]);
   useEffect(() => {
+    if (!eventId && ["active", "limited"].includes(status)) {
+      void stopDriverTracking().then(() => setStatus("idle"));
+    }
+  }, [eventId, status]);
+  useEffect(() => {
     const subscription = AppState.addEventListener("change", (nextState) => {
       if (nextState === "active") void refresh();
     });
     return () => subscription.remove();
   }, [refresh]);
   useEffect(() => {
-    if (network.status === "online")
-      void flushPendingDriverLocation().catch(() => {});
+    if (network.status !== "online") return;
+
+    void flushPendingDriverLocation().catch((error: unknown) => {
+      if (isDriverLocationAuthorizationError(error)) {
+        void stopDriverTracking().then(() => setStatus("idle"));
+      }
+    });
   }, [network.status]);
   useEffect(
     () => () => {

@@ -19,7 +19,15 @@ function SubmitButton() {
   );
 }
 
-export function ClientAccessLinkCard({ eventId }: { eventId: string }) {
+export function ClientAccessLinkCard({
+  eventId,
+  maxUses,
+  ttlDays
+}: {
+  eventId: string;
+  maxUses: number;
+  ttlDays: number;
+}) {
   const t = useT();
   const initialState: ActionResult = {
     message: "",
@@ -42,6 +50,9 @@ export function ClientAccessLinkCard({ eventId }: { eventId: string }) {
         </h3>
         <p className="mt-1 text-sm leading-6 text-muted">
           {t("invitations.clientAccessLinkBody")}
+        </p>
+        <p className="mt-1 text-xs leading-5 text-muted">
+          {t("invitations.clientAccessLinkLimits", { maxUses, ttlDays })}
         </p>
       </div>
       <label className="grid gap-1 text-sm font-semibold text-ink">

@@ -311,6 +311,9 @@ export function ClientRequestScreen() {
             <AppText tone="muted" variant="caption">
               {`${draft.notes.length}/2000`}
             </AppText>
+            <AppText tone="muted" variant="caption">
+              {text("common.sensitiveInfoHint")}
+            </AppText>
           </AppCard>
         </>
       )}

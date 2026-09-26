@@ -383,6 +383,7 @@ a {
 }
 
 .brand-navigation {
+  --color-action: 247 244 236;
   --color-ink: 247 244 236;
   --color-muted: 183 197 211;
   --color-line: 69 93 119;
@@ -393,6 +394,68 @@ a {
   --glass-border: rgba(247, 244, 236, 0.14);
   --glass-edge: rgba(247, 244, 236, 0.2);
   --glass-reflection: rgba(247, 244, 236, 0.09);
+  background: rgba(4, 22, 43, 0.96) !important;
+}
+
+.brand-navigation-symbol {
+  background-color: rgb(247, 244, 236);
+  mask: url("/brand/veyro-symbol-offwhite.svg") center / contain no-repeat;
+  -webkit-mask: url("/brand/veyro-symbol-offwhite.svg") center / contain
+    no-repeat;
+}
+
+.brand-navigation .text-ink,
+.brand-navigation button {
+  color: rgb(var(--color-ink)) !important;
+}
+
+.brand-navigation .text-muted {
+  color: rgb(var(--color-muted)) !important;
+}
+
+.brand-navigation .text-action,
+.brand-navigation [aria-current="page"] {
+  color: rgb(var(--color-action)) !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .brand-navigation {
+    --color-action: 10 35 66;
+    --color-ink: 12 34 56;
+    --color-line: 208 216 225;
+    --color-muted: 83 101 119;
+    --color-panel: 255 255 255;
+    --glass-bg: rgba(247, 244, 236, 0.98);
+    --glass-bg-muted: rgba(247, 244, 236, 0.94);
+    --glass-bg-strong: rgba(247, 244, 236, 0.99);
+    --glass-border: rgba(10, 35, 66, 0.14);
+    --glass-edge: rgba(255, 255, 255, 0.72);
+    --glass-reflection: rgba(255, 255, 255, 0.54);
+    background: rgba(247, 244, 236, 0.98) !important;
+  }
+
+  :root:not([data-theme="light"]) .brand-navigation-symbol {
+    background-color: rgb(12, 34, 56);
+  }
+}
+
+:root[data-theme="dark"] .brand-navigation {
+  --color-action: 10 35 66;
+  --color-ink: 12 34 56;
+  --color-line: 208 216 225;
+  --color-muted: 83 101 119;
+  --color-panel: 255 255 255;
+  --glass-bg: rgba(247, 244, 236, 0.98);
+  --glass-bg-muted: rgba(247, 244, 236, 0.94);
+  --glass-bg-strong: rgba(247, 244, 236, 0.99);
+  --glass-border: rgba(10, 35, 66, 0.14);
+  --glass-edge: rgba(255, 255, 255, 0.72);
+  --glass-reflection: rgba(255, 255, 255, 0.54);
+  background: rgba(247, 244, 236, 0.98) !important;
+}
+
+:root[data-theme="dark"] .brand-navigation-symbol {
+  background-color: rgb(12, 34, 56);
 }
 
 .brand-hero {

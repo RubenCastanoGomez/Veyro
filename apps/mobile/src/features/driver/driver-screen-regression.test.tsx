@@ -11,6 +11,8 @@ let mockPending = false;
 const mockPush = jest.fn();
 const mockTransition = jest.fn();
 const mockRefetchHome = jest.fn();
+const mockHasAcknowledgedNotice = jest.fn();
+const mockAcknowledgeNotice = jest.fn();
 const mockTracking = {
   status: "active",
   start: jest.fn(),
@@ -74,7 +76,12 @@ jest.mock("@mobile/features/i18n", () => {
   };
 });
 jest.mock("@mobile/features/event-context", () => ({
-  useActiveEvent: () => ({ membership: { eventName: "Demo event" } })
+  useActiveEvent: () => ({
+    membership: {
+      eventId: "11111111-1111-4111-8111-111111111111",
+      eventName: "Demo event"
+    }
+  })
 }));
 jest.mock("@mobile/features/location", () => ({
   useDriverTracking: () => mockTracking
@@ -91,6 +98,12 @@ jest.mock("./driver.queries", () => ({
     isPending: mockPending,
     mutateAsync: mockTransition
   })
+}));
+jest.mock("./driver-location-notice.service", () => ({
+  acknowledgeDriverLocationNotice: (...args: unknown[]) =>
+    mockAcknowledgeNotice(...args),
+  hasAcknowledgedDriverLocationNotice: (...args: unknown[]) =>
+    mockHasAcknowledgedNotice(...args)
 }));
 
 function text(key: string) {
@@ -112,6 +125,8 @@ describe.each<Locale>(["en", "es"])(
         refetch: mockRefetchHome
       };
       jest.clearAllMocks();
+      mockHasAcknowledgedNotice.mockResolvedValue(true);
+      mockAcknowledgeNotice.mockResolvedValue(undefined);
     });
 
     it("shows an active service and only navigates from Home", async () => {
@@ -203,6 +218,36 @@ describe.each<Locale>(["en", "es"])(
       expect(view.getByText(text("driver.noCurrentService"))).toBeOnTheScreen();
       expect(view.getByText(text("driver.noNextService"))).toBeOnTheScreen();
       expect(view.getByText(text("driver.noVehicle"))).toBeOnTheScreen();
+    });
+
+    it("shows and records the current location notice before first shift tracking", async () => {
+      mockHome = {
+        data: {
+          ...defaultHomeData,
+          currentTransfer: null,
+          shift: null
+        },
+        isError: false,
+        isLoading: false,
+        refetch: mockRefetchHome
+      };
+      mockHasAcknowledgedNotice.mockResolvedValue(false);
+      const view = await renderWithMobileProviders(<DriverHomeScreen />);
+
+      await fireEvent.press(
+        view.getByRole("button", { name: text("driver.startShift") })
+      );
+      expect(
+        await view.findByText(text("legal.locationNotice.title"))
+      ).toBeOnTheScreen();
+      await fireEvent.press(
+        view.getByRole("button", {
+          name: text("legal.locationNotice.acknowledge")
+        })
+      );
+      expect(mockAcknowledgeNotice).toHaveBeenCalledWith(
+        "11111111-1111-4111-8111-111111111111"
+      );
     });
 
     it("renders a retryable error instead of an infinite loading state", async () => {

@@ -22,9 +22,6 @@ export const passwordSchema = z
 
 export const registerSchema = z
   .object({
-    acceptedPrivacy: z.coerce
-      .boolean()
-      .refine(Boolean, "validation.privacyRequired"),
     acceptedTerms: z.coerce
       .boolean()
       .refine(Boolean, "validation.termsRequired"),

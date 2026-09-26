@@ -79,6 +79,15 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             {t("auth.createAccount")}
           </Link>
         </div>
+        <nav
+          aria-label={t("legal.mobileTitle")}
+          className="mt-5 flex flex-wrap gap-x-3 gap-y-2 border-t border-line/60 pt-4 text-xs font-medium text-muted"
+        >
+          <Link href="/privacy">{t("common.privacy")}</Link>
+          <Link href="/terms">{t("common.terms")}</Link>
+          <Link href="/cookies">{t("legal.cookiesTitle")}</Link>
+          <Link href="/legal">{t("legal.legalTitle")}</Link>
+        </nav>
       </section>
     </main>
   );

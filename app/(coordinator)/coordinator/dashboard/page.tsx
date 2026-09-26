@@ -16,6 +16,7 @@ import { PageHeader, SectionHeader } from "@/components/ui/page-header";
 import { StatusPill } from "@/components/ui/status-pill";
 import { TransferStatusPill } from "@/features/operations/components/transfer-status-pill";
 import { ClientAccessLinkCard } from "@/features/invitations/components/client-access-link-card";
+import { getServerEnv } from "@/config/env";
 import { getCoordinatorAlertsContext } from "@/features/operations/queries";
 import { statusLabel } from "@/i18n/labels";
 import { getServerDictionary } from "@/i18n/server";
@@ -29,6 +30,7 @@ function formatDateTime(value: string, locale: string) {
 }
 
 export default async function CoordinatorDashboardPage() {
+  const accessLinkConfig = getServerEnv();
   const { dictionary, locale } = await getServerDictionary();
   const t = (key: string, params?: Record<string, string | number>) =>
     translate(dictionary, key, params);
@@ -245,7 +247,11 @@ export default async function CoordinatorDashboardPage() {
 
           {activeEvent ? (
             <div className="mt-5">
-              <ClientAccessLinkCard eventId={activeEvent.id} />
+              <ClientAccessLinkCard
+                eventId={activeEvent.id}
+                maxUses={accessLinkConfig.CLIENT_ACCESS_LINK_MAX_USES}
+                ttlDays={accessLinkConfig.CLIENT_ACCESS_LINK_TTL_DAYS}
+              />
             </div>
           ) : null}
 

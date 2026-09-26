@@ -11,6 +11,7 @@ import {
 import { useAuth } from "@mobile/features/auth";
 import { useActiveEvent } from "@mobile/features/event-context";
 import { useMobileI18n } from "@mobile/features/i18n";
+import { LegalLinks } from "@mobile/features/legal";
 import { OfflineConflictPanel } from "@mobile/features/offline";
 import {
   disableMobilePushNotifications,
@@ -44,6 +45,7 @@ export function ClientProfileScreen() {
         </AppText>
       ) : null}
       <OfflineConflictPanel />
+      <LegalLinks />
       {event.availableMemberships.length > 1 ? (
         <AppButton
           icon="swap-horizontal-outline"

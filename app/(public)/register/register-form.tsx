@@ -94,20 +94,21 @@ export function RegisterForm({
           </Link>
         </span>
       </label>
-      <label className="flex gap-3 text-sm text-muted">
-        <input
-          className="mt-1 h-4 w-4"
-          name="acceptedPrivacy"
-          required
-          type="checkbox"
-        />
-        <span>
-          {t("auth.acceptPrivacy")}{" "}
-          <Link className="font-semibold text-action" href="/privacy">
-            {t("common.privacy")}
-          </Link>
-        </span>
-      </label>
+      <p className="text-sm leading-6 text-muted">
+        {t("auth.privacyAcknowledgement")}{" "}
+        <Link className="font-semibold text-action" href="/privacy">
+          {t("common.privacy")}
+        </Link>
+        . {t("auth.reviewOtherLegal")}{" "}
+        <Link className="font-semibold text-action" href="/cookies">
+          {t("legal.cookiesTitle")}
+        </Link>{" "}
+        {t("common.and")}{" "}
+        <Link className="font-semibold text-action" href="/legal">
+          {t("legal.legalTitle")}
+        </Link>
+        .
+      </p>
       {state.message ? (
         <p
           className={

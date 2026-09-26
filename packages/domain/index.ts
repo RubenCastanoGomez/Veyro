@@ -1,5 +1,18 @@
 export type AppRole = "client" | "driver" | "coordinator";
 
+export const LEGAL_DOCUMENT_VERSIONS = {
+  cookies: "2026-09-26",
+  driverLocationNotice: "2026-09-26",
+  legalNotice: "2026-09-26",
+  privacy: "2026-09-26",
+  terms: "2026-09-26"
+} as const;
+
+export type LegalDocumentType =
+  "cookies" | "driver_location_notice" | "legal_notice" | "privacy" | "terms";
+
+export type LegalAcceptanceAction = "accepted" | "acknowledged";
+
 export type EventMembershipStatus =
   "invited" | "active" | "disabled" | "revoked";
 

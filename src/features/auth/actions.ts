@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { getAppBaseUrl } from "@/config/env";
+import { legalConfig } from "@/config/legal";
 import {
   activeEventCookieName,
   dashboardPathForEventRole,
@@ -137,7 +138,6 @@ export async function registerAction(
 ): Promise<AuthActionState> {
   const t = await getAuthTranslator();
   const parsed = registerSchema.safeParse({
-    acceptedPrivacy: formData.get("acceptedPrivacy") === "on",
     acceptedTerms: formData.get("acceptedTerms") === "on",
     email: firstFormValue(formData, "email"),
     firstName: firstFormValue(formData, "firstName"),
@@ -188,11 +188,11 @@ export async function registerAction(
       data: {
         full_name: `${parsed.data.firstName} ${parsed.data.lastName}`.trim(),
         preferred_locale: parsed.data.locale,
-        privacy_accepted_at: new Date().toISOString(),
-        privacy_version: "placeholder-2026-07",
+        privacy_acknowledged_at: new Date().toISOString(),
+        privacy_version: legalConfig.versions.privacy,
         role: "client",
         terms_accepted_at: new Date().toISOString(),
-        terms_version: "placeholder-2026-07"
+        terms_version: legalConfig.versions.terms
       },
       emailRedirectTo: `${getAppBaseUrl()}/auth/callback?next=${encodeURIComponent(nextPath)}`
     },

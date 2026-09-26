@@ -213,6 +213,8 @@ export function PublicFooter() {
           <Link href="/contact">{t("common.contact")}</Link>
           <Link href="/privacy">{t("common.privacy")}</Link>
           <Link href="/terms">{t("common.terms")}</Link>
+          <Link href="/cookies">{t("legal.cookiesTitle")}</Link>
+          <Link href="/legal">{t("legal.legalTitle")}</Link>
           <Link href="/login">{t("common.login")}</Link>
         </nav>
       </div>

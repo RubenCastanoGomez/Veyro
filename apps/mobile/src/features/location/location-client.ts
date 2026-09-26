@@ -5,6 +5,23 @@ import type {
 
 import { getSupabaseClient } from "@mobile/services/supabase";
 
+const terminalTrackingErrors = new Set([
+  "authentication_required",
+  "active_driver_membership_required",
+  "active_shift_required"
+]);
+
+export class DriverLocationAuthorizationError extends Error {
+  constructor(readonly reason: string) {
+    super(reason);
+    this.name = "DriverLocationAuthorizationError";
+  }
+}
+
+export function isDriverLocationAuthorizationError(error: unknown) {
+  return error instanceof DriverLocationAuthorizationError;
+}
+
 export async function sendCurrentDriverLocation(
   eventId: string,
   point: DriverLocationUpdateRequest
@@ -24,6 +41,12 @@ export async function sendCurrentDriverLocation(
       target_speed_mps: point.speedMetersPerSecond ?? null
     }
   );
-  if (error) throw new Error(error.message);
+  if (error) {
+    const reason = [...terminalTrackingErrors].find((value) =>
+      error.message.includes(value)
+    );
+    if (reason) throw new DriverLocationAuthorizationError(reason);
+    throw new Error("driver_location_update_failed");
+  }
   return data as DriverLocationUpdateResponse;
 }

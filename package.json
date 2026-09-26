@@ -30,6 +30,7 @@
     "email:verify": "node scripts/email-verify.mjs",
     "email:test": "node scripts/email-test.mjs",
     "routing:verify": "node scripts/routing-verify.mjs",
+    "legal:check": "node scripts/legal-check.mjs",
     "format": "prettier --check .",
     "format:write": "prettier --write .",
     "seed:demo": "node scripts/seed-demo.mjs"

@@ -170,15 +170,17 @@ function getSidebarPreferenceServerSnapshot() {
   return false;
 }
 
-function subscribeToClientStore() {
-  return () => {};
+function subscribeToClientMount(onStoreChange: () => void) {
+  const timeout = window.setTimeout(onStoreChange, 0);
+
+  return () => window.clearTimeout(timeout);
 }
 
-function getClientSnapshot() {
+function getClientMountSnapshot() {
   return true;
 }
 
-function getServerSnapshot() {
+function getClientMountServerSnapshot() {
   return false;
 }
 
@@ -191,9 +193,9 @@ export function RoleShell({ children, profile, role }: RoleShellProps) {
     getSidebarPreferenceServerSnapshot
   );
   const isMounted = useSyncExternalStore(
-    subscribeToClientStore,
-    getClientSnapshot,
-    getServerSnapshot
+    subscribeToClientMount,
+    getClientMountSnapshot,
+    getClientMountServerSnapshot
   );
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
@@ -341,7 +343,7 @@ export function RoleShell({ children, profile, role }: RoleShellProps) {
         <Wordmark
           className={isCollapsed ? "justify-center" : undefined}
           symbolOnly={isCollapsed}
-          tone="inverse"
+          tone="navigation"
         />
         <Button
           aria-label={
@@ -418,7 +420,7 @@ export function RoleShell({ children, profile, role }: RoleShellProps) {
             role="dialog"
           >
             <div className="flex items-center justify-between gap-3">
-              <Wordmark tone="inverse" />
+              <Wordmark tone="navigation" />
               <Button
                 aria-label={t("roles.closeNavigation")}
                 size="icon"

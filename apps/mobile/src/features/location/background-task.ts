@@ -3,7 +3,10 @@ import * as Location from "expo-location";
 import * as TaskManager from "expo-task-manager";
 
 import { LOCATION_PENDING_TTL_MS } from "./tracking-policy";
-import { sendCurrentDriverLocation } from "./location-client";
+import {
+  isDriverLocationAuthorizationError,
+  sendCurrentDriverLocation
+} from "./location-client";
 import { pendingLocationStore, trackingStateStore } from "./tracking-state";
 
 export const DRIVER_LOCATION_TASK = "veyro-driver-current-location";
@@ -36,7 +39,21 @@ if (!TaskManager.isTaskDefined(DRIVER_LOCATION_TASK)) {
         try {
           await sendCurrentDriverLocation(state.eventId, point);
           await pendingLocationStore.clear();
-        } catch {
+        } catch (sendError) {
+          if (isDriverLocationAuthorizationError(sendError)) {
+            if (
+              await Location.hasStartedLocationUpdatesAsync(
+                DRIVER_LOCATION_TASK
+              )
+            ) {
+              await Location.stopLocationUpdatesAsync(DRIVER_LOCATION_TASK);
+            }
+            await Promise.all([
+              trackingStateStore.clear(),
+              pendingLocationStore.clear()
+            ]);
+            return;
+          }
           await pendingLocationStore.set({
             eventId: state.eventId,
             expiresAt: Date.now() + LOCATION_PENDING_TTL_MS,

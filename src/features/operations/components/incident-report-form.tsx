@@ -89,6 +89,9 @@ export function IncidentReportForm({
           placeholder={t("incident.descriptionPlaceholder")}
           {...register("description")}
         />
+        <p className="text-xs leading-5 text-muted">
+          {t("common.sensitiveInfoHint")}
+        </p>
       </div>
 
       <ActionMessage result={result} />

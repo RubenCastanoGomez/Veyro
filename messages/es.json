@@ -40,7 +40,9 @@
     "terms": "Términos",
     "updated": "Actualizado",
     "updating": "Actualizando...",
-    "yes": "Sí"
+    "yes": "Sí",
+    "and": "y",
+    "sensitiveInfoHint": "No incluyas información personal sensible salvo que sea necesaria para el servicio."
   },
   "theme": {
     "label": "Tema",
@@ -144,8 +146,10 @@
     "updatePassword": "Actualizar contraseña",
     "updatingPassword": "Actualizando...",
     "passwordRequirements": "Usa al menos 8 caracteres con letras y números.",
-    "acceptTerms": "Acepto los",
-    "acceptPrivacy": "Acepto la",
+    "acceptTerms": "Confirmo que tengo al menos 18 años y acepto los",
+    "acceptPrivacy": "Reconozco la",
+    "privacyAcknowledgement": "Al crear una cuenta, reconoces que has leído la",
+    "reviewOtherLegal": "También puedes consultar la",
     "alreadyHaveAccount": "¿Ya tienes cuenta? Inicia sesión",
     "verifyEmailTitle": "Revisa tu email",
     "verifyEmailDescription": "Hemos enviado un enlace de verificación. Ábrelo para continuar con Veyro.",
@@ -172,10 +176,33 @@
     "rateLimited": "Demasiados intentos. Inténtalo de nuevo en {seconds} segundos."
   },
   "legal": {
-    "privacyTitle": "Privacidad",
-    "privacyBody": "Página legal placeholder para el MVP de Veyro. Un despliegue de producción debe sustituirla por una política de privacidad completa revisada para las jurisdicciones operativas y contratos de clientes.",
-    "termsTitle": "Términos",
-    "termsBody": "Página legal placeholder para el MVP de Veyro. Un despliegue de producción debe sustituirla por términos completos revisados para uso comercial, tratamiento de datos y operaciones de eventos.",
+    "privacyTitle": "Política de privacidad",
+    "privacyBody": "Cómo trata Veyro los datos personales.",
+    "termsTitle": "Términos de servicio",
+    "termsBody": "Condiciones para el uso autorizado de Veyro.",
+    "cookiesTitle": "Política de cookies",
+    "legalTitle": "Aviso legal",
+    "mobileTitle": "Legal y privacidad",
+    "mobileDescription": "Consulta la información pública legal y de privacidad de Veyro.",
+    "links": {
+      "privacy": "Política de privacidad",
+      "terms": "Términos de servicio",
+      "cookies": "Cookies y almacenamiento local",
+      "legalNotice": "Aviso legal",
+      "driverLocation": "Información de ubicación para Drivers"
+    },
+    "locationNotice": {
+      "title": "Cómo usa Veyro tu ubicación",
+      "version": "Versión del aviso {version}",
+      "body": "Veyro usa ubicación precisa solo mientras tu turno está activo, también en segundo plano, para asignación, operación en vivo, rutas y ETA.",
+      "visibility": "Los coordinadores autorizados del evento pueden ver tu ubicación precisa actual. Los Clients no reciben coordenadas exactas.",
+      "retention": "Veyro conserva una ubicación actual, no un historial GPS continuo. La ubicación en vivo se elimina al terminar correctamente el turno.",
+      "readFull": "Leer información completa de ubicación",
+      "notNow": "Ahora no",
+      "acknowledge": "Entendido, continuar",
+      "checkFailed": "No hemos podido verificar el aviso de ubicación vigente. Inténtalo de nuevo antes de iniciar el turno.",
+      "acknowledgeFailed": "No hemos podido registrar que has visto el aviso. Inténtalo de nuevo."
+    },
     "backHome": "Volver a Veyro"
   },
   "eventContext": {
@@ -672,6 +699,7 @@
     "copyLinkDetail": "Copia este enlace ahora: {url}",
     "clientAccessLink": "Enlace de acceso para clientes",
     "clientAccessLinkBody": "Genera un enlace revocable para que clientes se unan a este evento con rol cliente.",
+    "clientAccessLinkLimits": "Los enlaces caducan a los {ttlDays} días y permiten hasta {maxUses} accesos. Regenerar revoca el enlace anterior.",
     "clientAccessEmailFallback": "El enlace de acceso para clientes está listo, pero no hemos podido enviar el email. Copia el enlace manualmente.",
     "clientAccessEmailSent": "Email de acceso para cliente enviado.",
     "clientEmail": "Email del cliente",

@@ -34,9 +34,14 @@ describe("role sidebar", () => {
     expect(shell).toContain('import { createPortal } from "react-dom";');
     expect(shell).toContain("const desktopSidebar = (");
     expect(shell).toContain('data-testid="desktop-sidebar"');
+    expect(shell).toContain("subscribeToClientMount");
+    expect(shell).toContain("getClientMountSnapshot");
+    expect(shell).toContain("getClientMountServerSnapshot");
     expect(shell).toContain(
       "{isMounted ? createPortal(desktopSidebar, document.body) : null}"
     );
+    expect(shell).not.toContain("subscribeToClientStore");
+    expect(shell).not.toContain("setIsMounted(true)");
     const sidebarIndex = shell.indexOf("!fixed left-4 top-4 z-40");
     const mainOffsetIndex = shell.indexOf(
       'isCollapsed ? "lg:pl-[128px]" : "lg:pl-[288px]"'
@@ -82,5 +87,21 @@ describe("role sidebar", () => {
       'variant === "rail" && "scrollbar-soft grid gap-1 overflow-y-auto pr-1"'
     );
     expect(switcher).toContain("h-11 w-11");
+  });
+
+  it("uses the approved light navigation surface with navy contrast in dark mode", () => {
+    const css = readProjectFile("app/globals.css");
+    const shell = readProjectFile("src/components/layout/role-shell.tsx");
+
+    expect(css).toContain(':root[data-theme="dark"] .brand-navigation');
+    expect(css).toContain("--glass-bg: rgba(247, 244, 236, 0.98)");
+    expect(css).toContain("--color-action: 10 35 66");
+    expect(css).toContain("--color-ink: 12 34 56");
+    expect(css).toContain("--color-muted: 83 101 119");
+    expect(css).toContain(".brand-navigation .text-muted");
+    expect(css).toContain('.brand-navigation [aria-current="page"]');
+    expect(css).toContain(':root:not([data-theme="light"]) .brand-navigation');
+    expect(shell).toContain("<Wordmark\n          className={isCollapsed");
+    expect(shell).toContain('tone="navigation"');
   });
 });

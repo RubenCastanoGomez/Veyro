@@ -10,6 +10,7 @@ import {
 import { useAuth } from "@mobile/features/auth";
 import { useActiveEvent } from "@mobile/features/event-context";
 import { useMobileI18n } from "@mobile/features/i18n";
+import { LegalLinks } from "@mobile/features/legal";
 import {
   disableMobilePushNotifications,
   registerMobilePushNotifications
@@ -47,6 +48,7 @@ export function CoordinatorMoreScreen() {
           {text(`driver.notificationStatuses.${pushStatus}`)}
         </AppText>
       ) : null}
+      <LegalLinks />
       {event.availableMemberships.length > 1 ? (
         <AppButton
           icon="swap-horizontal-outline"

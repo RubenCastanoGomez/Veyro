@@ -1,28 +1,13 @@
-import Link from "next/link";
-
-import { Wordmark } from "@/components/brand/wordmark";
-import { GlassCard } from "@/components/ui/glass-card";
-import { getServerDictionary } from "@/i18n/server";
-import { translate } from "@/i18n/dictionaries";
+import { getLegalDocuments } from "@/features/legal/legal-content";
+import { LegalDocumentPage } from "@/features/legal/legal-document-page";
+import { getServerLocale } from "@/i18n/server";
 
 export default async function TermsPage() {
-  const { dictionary } = await getServerDictionary();
-  const t = (key: string) => translate(dictionary, key);
-
+  const locale = await getServerLocale();
   return (
-    <main className="mx-auto grid min-h-screen w-full max-w-3xl content-center gap-6 px-4 py-10">
-      <Wordmark />
-      <GlassCard intensity="strong">
-        <h1 className="text-3xl font-semibold text-ink">
-          {t("legal.termsTitle")}
-        </h1>
-        <p className="mt-4 text-sm leading-6 text-muted">
-          {t("legal.termsBody")}
-        </p>
-        <Link className="mt-6 inline-flex font-medium text-action" href="/">
-          {t("legal.backHome")}
-        </Link>
-      </GlassCard>
-    </main>
+    <LegalDocumentPage
+      document={getLegalDocuments(locale).terms}
+      locale={locale}
+    />
   );
 }

@@ -98,6 +98,9 @@ export function DriverIncidentNewScreen({
           }}
           style={{ minHeight: 120, textAlignVertical: "top" }}
         />
+        <AppText tone="muted" variant="caption">
+          {text("common.sensitiveInfoHint")}
+        </AppText>
         <AppButton
           loading={mutation.isPending}
           icon="send-outline"

@@ -40,7 +40,9 @@
     "terms": "Terms",
     "updated": "Updated",
     "updating": "Updating...",
-    "yes": "Yes"
+    "yes": "Yes",
+    "and": "and",
+    "sensitiveInfoHint": "Do not include sensitive personal information unless it is necessary for the service."
   },
   "theme": {
     "label": "Theme",
@@ -144,8 +146,10 @@
     "updatePassword": "Update password",
     "updatingPassword": "Updating...",
     "passwordRequirements": "Use at least 8 characters with letters and numbers.",
-    "acceptTerms": "I accept the",
-    "acceptPrivacy": "I accept the",
+    "acceptTerms": "I confirm I am at least 18 years old and agree to the",
+    "acceptPrivacy": "I acknowledge the",
+    "privacyAcknowledgement": "By creating an account, you acknowledge that you have read the",
+    "reviewOtherLegal": "You can also review the",
     "alreadyHaveAccount": "Already have an account? Log in",
     "verifyEmailTitle": "Check your email",
     "verifyEmailDescription": "We sent a verification link. Open it to continue with Veyro.",
@@ -172,10 +176,33 @@
     "rateLimited": "Too many attempts. Try again in {seconds} seconds."
   },
   "legal": {
-    "privacyTitle": "Privacy",
-    "privacyBody": "Placeholder legal page for the Veyro MVP. A production deployment should replace this page with a complete privacy policy reviewed for the operating jurisdictions and customer contracts.",
-    "termsTitle": "Terms",
-    "termsBody": "Placeholder legal page for the Veyro MVP. A production deployment should replace this page with complete terms reviewed for commercial use, data processing and event operations.",
+    "privacyTitle": "Privacy Policy",
+    "privacyBody": "How Veyro processes personal data.",
+    "termsTitle": "Terms of Service",
+    "termsBody": "Terms for authorized use of Veyro.",
+    "cookiesTitle": "Cookie Policy",
+    "legalTitle": "Legal Notice",
+    "mobileTitle": "Legal & Privacy",
+    "mobileDescription": "Review Veyro's public legal and privacy information.",
+    "links": {
+      "privacy": "Privacy Policy",
+      "terms": "Terms of Service",
+      "cookies": "Cookie & Local Storage Policy",
+      "legalNotice": "Legal Notice",
+      "driverLocation": "Driver Location Information"
+    },
+    "locationNotice": {
+      "title": "How Veyro uses your location",
+      "version": "Notice version {version}",
+      "body": "Veyro uses precise location only while your shift is active, including in the background, for assignment, live operations, routes and ETA.",
+      "visibility": "Authorized event coordinators can see your current precise location. Clients do not receive exact coordinates.",
+      "retention": "Veyro keeps one current location, not a continuous GPS history. The live location is removed after your shift ends successfully.",
+      "readFull": "Read full location information",
+      "notNow": "Not now",
+      "acknowledge": "I understand, continue",
+      "checkFailed": "We could not verify the current location notice. Try again before starting your shift.",
+      "acknowledgeFailed": "We could not record that you saw this notice. Try again."
+    },
     "backHome": "Back to Veyro"
   },
   "eventContext": {
@@ -672,6 +699,7 @@
     "copyLinkDetail": "Copy this link now: {url}",
     "clientAccessLink": "Client access link",
     "clientAccessLinkBody": "Generate a revocable link so clients can join this event with the client role.",
+    "clientAccessLinkLimits": "Links expire after {ttlDays} days and support up to {maxUses} joins. Regenerating revokes the previous link.",
     "clientAccessEmailFallback": "Client access link is ready, but the email could not be sent. Copy the link manually.",
     "clientAccessEmailSent": "Client access email sent.",
     "clientEmail": "Client email",

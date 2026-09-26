@@ -13,6 +13,7 @@ import {
   Screen
 } from "@mobile/components";
 import { useMobileI18n } from "@mobile/features/i18n";
+import { LegalLinks } from "@mobile/features/legal";
 
 import { useAuth } from "./auth-provider";
 import type { AuthErrorCode } from "./auth.types";
@@ -148,6 +149,7 @@ export function LoginScreen() {
           onPress={() => router.push("/(auth)/recovery")}
         />
       </AppCard>
+      <LegalLinks />
     </Screen>
   );
 }
