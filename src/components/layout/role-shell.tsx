@@ -340,7 +340,7 @@ export function RoleShell({ children, profile, role }: RoleShellProps) {
       >
         <Wordmark
           className={isCollapsed ? "justify-center" : undefined}
-          textClassName={isCollapsed ? "text-[11px]" : undefined}
+          symbolOnly={isCollapsed}
           tone="inverse"
         />
         <Button

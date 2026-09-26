@@ -9,28 +9,35 @@
 
 The approved reference combines a V, a road and a location pin. That symbol
 must not be redrawn, approximated or extracted from the supplied presentation
-image. The repository does not currently contain the approved clean SVG or a
-transparent master PNG.
+image.
 
-## Asset status
+## Asset source of truth
 
-`app/icon.svg` and the PNG files under `apps/mobile/assets` are legacy technical
-placeholders. They keep the existing web and native build pipelines operational,
-but they are not the approved Veyro symbol and must not be used as a source
-master.
+The immutable approved masters live in `assets/brand/master`:
 
-Before store or production-brand release, replace these placeholders from the
-approved master:
+- `veyro-symbol.svg` and `veyro-symbol-navy.svg`: official navy vector;
+- `veyro-symbol-offwhite.svg`: official warm-white vector;
+- the corresponding `4096x4096` transparent PNG masters.
 
-- web favicon and relevant browser icons;
-- Apple touch icon;
-- iOS app icon;
-- Android adaptive foreground icon;
-- native splash mark;
-- social sharing artwork when supplied.
+Do not edit geometry, redraw the mark or promote a derived asset back to master.
+Web-served vector copies under `public/brand` and every raster below are derived
+from these files.
 
-Until that master arrives, runtime surfaces use only the approved `VEYRO`
-wordmark and tagline. No substitute symbol or reconstructed mark is introduced.
+| Derived target                 | Output                                 |
+| ------------------------------ | -------------------------------------- |
+| Web lockups                    | `public/brand/*.svg`                   |
+| Favicons and Apple touch icon  | `public/icons`                         |
+| PWA regular and maskable icons | `public/icons`                         |
+| OpenGraph/Twitter artwork      | `public/images/veyro-open-graph.png`   |
+| iOS/Android app icon           | `apps/mobile/assets/icon.png`          |
+| Android adaptive foreground    | `apps/mobile/assets/adaptive-icon.png` |
+| Native splash mark             | `apps/mobile/assets/splash-icon.png`   |
+| Mobile runtime lockups         | `apps/mobile/assets/brand`             |
+
+Launcher and PWA icons use Veyro Navy behind the warm-white symbol. Adaptive
+foregrounds retain transparent padding so circle, rounded-square and squircle
+masks do not crop the mark. The splash uses only the warm-white symbol on the
+configured Deep Navy background.
 
 ## Core palette
 
@@ -58,7 +65,8 @@ external font or proprietary file is bundled.
   semantically distinct.
 - Never use the full reference image as a logo or runtime asset.
 - Never place the wordmark or tagline inside the small app icon.
-- Do not publish final icons until the approved clean symbol master is supplied.
+- Regenerate every derivative from `assets/brand/master`; never edit a raster
+  derivative manually.
 
 ## Demo identity
 

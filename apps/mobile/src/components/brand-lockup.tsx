@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, type ViewProps } from "react-native";
+import { Image, StyleSheet, Text, View, type ViewProps } from "react-native";
 
 import { mobileBrand } from "@mobile/config/branding";
 import { useMobileTheme } from "@mobile/theme";
@@ -23,6 +23,16 @@ export function BrandLockup({
       {...props}
       style={[styles.container, style]}
     >
+      <Image
+        accessibilityIgnoresInvertColors
+        accessible={false}
+        source={
+          theme.mode === "dark"
+            ? require("../../assets/brand/veyro-symbol-offwhite.png")
+            : require("../../assets/brand/veyro-symbol-navy.png")
+        }
+        style={compact ? styles.symbolCompact : styles.symbol}
+      />
       <Text
         allowFontScaling
         style={[
@@ -58,6 +68,18 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     letterSpacing: 0,
     lineHeight: 16
+  },
+  symbol: {
+    height: 42,
+    marginBottom: 6,
+    resizeMode: "contain",
+    width: 43
+  },
+  symbolCompact: {
+    height: 30,
+    marginBottom: 4,
+    resizeMode: "contain",
+    width: 31
   },
   wordmark: {
     fontWeight: "700",

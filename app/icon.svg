@@ -1,13 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <defs>
-    <linearGradient id="g" x1="20" y1="18" x2="110" y2="116" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#1CC8BF"/>
-      <stop offset="0.55" stop-color="#6D8CFF"/>
-      <stop offset="1" stop-color="#F7FBFF"/>
-    </linearGradient>
-  </defs>
-  <rect width="128" height="128" rx="34" fill="#071316"/>
-  <rect x="18" y="18" width="92" height="92" rx="28" fill="url(#g)"/>
-  <circle cx="64" cy="64" r="27" fill="none" stroke="white" stroke-opacity="0.8" stroke-width="7"/>
-  <path d="M35 76C49 60 72 51 94 49" fill="none" stroke="white" stroke-width="10" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 214" role="img" aria-label="Veyro symbol">
+  <path fill="#0A2342" fill-rule="evenodd" clip-rule="evenodd" d="M 12 70 L 78 187 L 91 175 L 105 175 L 88 201 L 118 201 L 170 115 L 163 103 L 156 103 L 159 99 L 157 93 L 148 97 L 74 156 L 84 138 L 84 129 L 55 77 L 44 70 Z M 126 149 L 126 150 L 122 154 L 122 155 L 119 158 L 119 159 L 116 162 L 116 163 L 114 165 L 114 166 L 111 169 L 98 169 L 97 168 L 102 163 L 102 162 L 107 157 L 107 156 L 108 155 L 109 155 L 111 153 L 111 152 L 114 149 L 118 149 L 119 148 L 125 148 Z M 145 125 L 144 126 L 144 127 L 141 130 L 141 131 L 139 133 L 139 134 L 135 138 L 135 139 L 131 143 L 121 143 L 120 142 L 121 141 L 121 140 L 129 132 L 129 131 L 136 124 L 144 124 Z M 159 107 L 157 109 L 157 110 L 155 112 L 155 113 L 152 116 L 152 117 L 149 120 L 148 120 L 147 119 L 142 119 L 141 118 L 153 106 L 158 106 Z M 168 12 L 157 17 L 148 26 L 143 39 L 143 49 L 148 64 L 174 105 L 176 105 L 205 58 L 207 52 L 207 38 L 202 26 L 195 18 L 182 12 Z M 174 27 L 176 27 L 177 28 L 181 28 L 182 29 L 183 29 L 186 32 L 187 32 L 188 33 L 188 34 L 190 36 L 190 37 L 191 38 L 191 40 L 192 41 L 192 48 L 191 49 L 191 51 L 190 52 L 190 53 L 184 59 L 183 59 L 182 60 L 180 60 L 179 61 L 171 61 L 170 60 L 168 60 L 166 58 L 165 58 L 162 55 L 162 54 L 161 53 L 161 52 L 159 49 L 159 39 L 160 38 L 161 35 L 166 30 L 167 30 L 170 28 L 173 28 Z"/>
 </svg>

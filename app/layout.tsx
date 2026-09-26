@@ -23,9 +23,44 @@ export const metadata: Metadata = {
   description: productDescription,
   applicationName: productName,
   category: "business",
+  icons: {
+    apple: [
+      {
+        sizes: "180x180",
+        type: "image/png",
+        url: "/icons/apple-touch-icon.png"
+      }
+    ],
+    icon: [
+      {
+        sizes: "16x16",
+        type: "image/png",
+        url: "/icons/favicon-16x16.png"
+      },
+      {
+        sizes: "32x32",
+        type: "image/png",
+        url: "/icons/favicon-32x32.png"
+      },
+      {
+        sizes: "48x48",
+        type: "image/png",
+        url: "/icons/favicon-48x48.png"
+      }
+    ],
+    shortcut: "/icons/favicon-32x32.png"
+  },
   keywords: ["Veyro", productTagline, "event mobility"],
   openGraph: {
     description: productDescription,
+    images: [
+      {
+        alt: `${productName} — ${productTagline}`,
+        height: 630,
+        url: "/images/veyro-open-graph.png",
+        width: 1200
+      }
+    ],
     siteName: productName,
     title: productName,
     type: "website"
@@ -33,6 +68,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     description: productDescription,
+    images: ["/images/veyro-open-graph.png"],
     title: productName
   }
 };

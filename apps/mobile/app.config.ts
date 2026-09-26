@@ -75,7 +75,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       predictiveBackGestureEnabled: false,
       adaptiveIcon: {
         foregroundImage: "./assets/adaptive-icon.png",
-        backgroundColor: nativeBrandColors.deepNavy
+        backgroundColor: nativeBrandColors.deepNavy,
+        monochromeImage: "./assets/adaptive-icon.png"
       }
     },
     plugins: [

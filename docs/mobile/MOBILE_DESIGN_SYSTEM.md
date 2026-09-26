@@ -125,8 +125,10 @@ See [UI/UX QA](MOBILE_UI_UX.md) for actual evidence and release blockers.
 
 ## Native brand assets
 
-The current Expo icon, adaptive icon and splash PNGs predate the approved Veyro
-symbol and remain build placeholders. App configuration already uses the Veyro
-Deep Navy background. Final raster assets must be exported from the approved
-clean symbol master; the supplied presentation image must not be cropped or used
-as a runtime asset.
+The final Expo icon, adaptive foreground and splash mark are derived from the
+approved vectors in `assets/brand/master`. iOS uses an opaque Veyro Navy icon
+with the warm-white symbol. Android uses the same identity with additional
+transparent adaptive-icon padding for launcher masks. The splash renders only
+the warm-white symbol over the configured Deep Navy background. Runtime auth and
+bootstrap lockups use the optimized navy/off-white derivatives in
+`apps/mobile/assets/brand`.

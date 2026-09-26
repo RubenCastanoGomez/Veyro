@@ -8,10 +8,21 @@ import { AppHeader } from "./app-header";
 import { AppInput } from "./app-input";
 import { AppSelect } from "./app-select";
 import { EmptyState, ErrorState, LoadingState } from "./app-state";
+import { BrandLockup } from "./brand-lockup";
 import { IconButton } from "./icon-button";
 import { TripSummary } from "./trip-summary";
 
 describe("mobile UI primitives", () => {
+  it("renders the approved Veyro lockup with an accessible identity", async () => {
+    const view = await renderWithMobileProviders(<BrandLockup />);
+
+    expect(
+      view.getByLabelText("VEYRO. Smart Event Mobility")
+    ).toBeOnTheScreen();
+    expect(view.getByText("VEYRO")).toBeOnTheScreen();
+    expect(view.getByText("Smart Event Mobility")).toBeOnTheScreen();
+  });
+
   it("keeps loading commands labelled and prevents duplicate taps", async () => {
     const onPress = jest.fn();
     const view = await renderWithMobileProviders(
