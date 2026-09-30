@@ -58,7 +58,7 @@ describe("driver shift flow", () => {
 
   it("creates a protected shift model with one active row per event and driver", () => {
     const migration = readProjectFile(
-      "supabase/migrations/20260721170000_driver_work_shifts.sql"
+      "supabase/migrations/20260721175545_driver_work_shifts.sql"
     );
 
     expect(migration).toContain(
@@ -90,7 +90,7 @@ describe("driver shift flow", () => {
 
   it("keeps start and end idempotent and blocks ending during an active transfer", () => {
     const migration = readProjectFile(
-      "supabase/migrations/20260721170000_driver_work_shifts.sql"
+      "supabase/migrations/20260721175545_driver_work_shifts.sql"
     );
 
     expect(migration).toContain(
@@ -117,7 +117,7 @@ describe("driver shift flow", () => {
       "src/components/realtime/realtime-refresh.tsx"
     );
     const migration = readProjectFile(
-      "supabase/migrations/20260721170000_driver_work_shifts.sql"
+      "supabase/migrations/20260721175545_driver_work_shifts.sql"
     );
 
     expect(assignment).toContain('.from("driver_shifts")');

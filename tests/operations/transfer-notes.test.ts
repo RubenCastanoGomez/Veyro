@@ -71,7 +71,7 @@ describe("transfer notes", () => {
       "supabase/migrations/20260629120000_initial_schema.sql"
     );
     const migration = read(
-      "supabase/migrations/20260722140000_transfer_notes_workflow.sql"
+      "supabase/migrations/20260722135051_transfer_notes_workflow.sql"
     );
 
     expect(initialSchema).toContain("notes text");

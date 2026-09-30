@@ -89,6 +89,11 @@ begin
     raise exception 'invalid_acceptance_source';
   end if;
 
+  if target_document_type = 'driver_location_notice'
+    and target_event_id is null then
+    raise exception 'event_required';
+  end if;
+
   if target_document_type = 'privacy'
     and target_document_version <> '2026-09-26' then
     raise exception 'unsupported_document_version';
@@ -121,7 +126,10 @@ begin
     target_document_version,
     'acknowledged',
     target_source,
-    null
+    case
+      when target_document_type = 'driver_location_notice' then target_event_id
+      else null
+    end
   )
   on conflict do nothing
   returning * into acceptance;
@@ -133,7 +141,10 @@ begin
       and evidence.document_type = target_document_type
       and evidence.document_version = target_document_version
       and evidence.action = 'acknowledged'
-      and evidence.event_id is null;
+      and evidence.event_id is not distinct from case
+        when target_document_type = 'driver_location_notice' then target_event_id
+        else null
+      end;
   end if;
 
   return acceptance;
@@ -145,65 +156,8 @@ from public, anon;
 grant execute on function public.acknowledge_legal_document(text, text, text, uuid)
 to authenticated;
 
--- Registration evidence originates from the server-controlled sign-up flow.
-create or replace function public.record_registration_legal_evidence()
-returns trigger
-language plpgsql
-security definer
-set search_path = ''
-as $$
-begin
-  if new.raw_user_meta_data ->> 'terms_version' is not null
-    and new.raw_user_meta_data ->> 'terms_accepted_at' is not null
-    and new.raw_user_meta_data ->> 'terms_version' = '2026-09-26' then
-    insert into public.legal_acceptances (
-      user_id,
-      document_type,
-      document_version,
-      action,
-      source,
-      occurred_at
-    ) values (
-      new.id,
-      'terms',
-      new.raw_user_meta_data ->> 'terms_version',
-      'accepted',
-      'web',
-      (new.raw_user_meta_data ->> 'terms_accepted_at')::timestamptz
-    ) on conflict do nothing;
-  end if;
-
-  if new.raw_user_meta_data ->> 'privacy_version' is not null
-    and new.raw_user_meta_data ->> 'privacy_acknowledged_at' is not null
-    and new.raw_user_meta_data ->> 'privacy_version' = '2026-09-26' then
-    insert into public.legal_acceptances (
-      user_id,
-      document_type,
-      document_version,
-      action,
-      source,
-      occurred_at
-    ) values (
-      new.id,
-      'privacy',
-      new.raw_user_meta_data ->> 'privacy_version',
-      'acknowledged',
-      'web',
-      (new.raw_user_meta_data ->> 'privacy_acknowledged_at')::timestamptz
-    ) on conflict do nothing;
-  end if;
-
-  return new;
-end;
-$$;
-
-revoke all on function public.record_registration_legal_evidence()
-from public, anon, authenticated;
-
-drop trigger if exists auth_user_legal_evidence on auth.users;
-create trigger auth_user_legal_evidence
-after insert on auth.users
-for each row execute function public.record_registration_legal_evidence();
+-- Registration evidence is inserted by the server-side registration action
+-- with the service role. Mutable Auth user metadata is never evidence.
 
 -- Client access links are intended for event groups, so they remain multi-use
 -- while receiving finite secure defaults. Existing active unbounded links are

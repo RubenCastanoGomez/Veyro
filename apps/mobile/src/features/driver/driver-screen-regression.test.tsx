@@ -240,6 +240,14 @@ describe.each<Locale>(["en", "es"])(
       expect(
         await view.findByText(text("legal.locationNotice.title"))
       ).toBeOnTheScreen();
+      expect(
+        view.getByText(
+          locale === "es"
+            ? "Cómo usa Veyro tu ubicación"
+            : "How Veyro uses your location"
+        )
+      ).toBeOnTheScreen();
+      expect(view.queryByText("Title")).toBeNull();
       await fireEvent.press(
         view.getByRole("button", {
           name: text("legal.locationNotice.acknowledge")

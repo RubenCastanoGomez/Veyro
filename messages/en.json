@@ -1698,6 +1698,29 @@
         "no": "No"
       }
     },
+    "legal": {
+      "mobileTitle": "Legal & Privacy",
+      "mobileDescription": "Review Veyro's public legal and privacy information.",
+      "links": {
+        "privacy": "Privacy Policy",
+        "terms": "Terms of Service",
+        "cookies": "Cookie & Local Storage Policy",
+        "legalNotice": "Legal Notice",
+        "driverLocation": "Driver Location Information"
+      },
+      "locationNotice": {
+        "title": "How Veyro uses your location",
+        "version": "Notice version {version}",
+        "body": "Veyro uses precise location only while your shift is active, including in the background, for assignment, live operations, routes and ETA.",
+        "visibility": "Authorized event coordinators can see your current precise location. Clients do not receive exact coordinates.",
+        "retention": "Veyro keeps one current location, not a continuous GPS history. The live location is removed after your shift ends successfully.",
+        "readFull": "Read full location information",
+        "notNow": "Not now",
+        "acknowledge": "I understand, continue",
+        "checkFailed": "We could not verify the current location notice. Try again before starting your shift.",
+        "acknowledgeFailed": "We could not record that you saw this notice. Try again."
+      }
+    },
     "offlineSync": {
       "conflictTitle": "Offline change needs review",
       "conflictDescription": "This transfer changed while you were offline. Refresh to keep the latest server version.",

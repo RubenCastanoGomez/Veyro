@@ -216,7 +216,7 @@ the architecture, RLS classification, testing and Supabase Dashboard checklist.
 ## Role operations
 
 The Driver role is implemented end to end in source. Deploy migration
-`20260817160212_mobile_driver_operations.sql` before exercising secure location,
+`20260817185745_mobile_driver_operations.sql` before exercising secure location,
 state commands and push in a target Supabase project. Detailed references:
 
 - [Driver operations](../../docs/mobile/MOBILE_DRIVER_OPERATIONS.md)

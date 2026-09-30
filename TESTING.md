@@ -182,7 +182,7 @@ Share several driver positions and confirm `recorded_at`, coordinates, and
 
 ### Driver Work Shifts
 
-After applying `20260721170000_driver_work_shifts.sql`, this query must return
+After applying `20260721175545_driver_work_shifts.sql`, this query must return
 zero rows:
 
 ```sql

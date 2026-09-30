@@ -1823,7 +1823,7 @@ Fuentes de verdad principales auditadas:
 - `src/components/realtime-refresh.tsx`.
 - `src/i18n/` y `messages/en.json`, `messages/es.json`.
 - `src/features/email/service.ts`.
-- `supabase/migrations/20260629120000_initial_schema.sql` y migraciones posteriores hasta `20260722140000_transfer_notes_workflow.sql`.
+- `supabase/migrations/20260629120000_initial_schema.sql` y migraciones posteriores hasta `20260722135051_transfer_notes_workflow.sql`.
 - tests de `tests/auth`, `tests/assignment-engine`, `tests/geocoding`, `tests/operations`, `tests/email`, `tests/i18n` y `tests/ui`.
 
 ## 28. Referencias oficiales y supuestos temporales
@@ -1867,7 +1867,7 @@ transfers paginados y detalle, comandos de lifecycle server-side, incidencias,
 Realtime acotado, tracking background sin histórico, installation/sequence,
 último punto offline, mapa/ruta/ETA mediante BFF, navegación externa y base push
 con outbox. La migración fuente es
-`20260817160212_mobile_driver_operations.sql`.
+`20260817185745_mobile_driver_operations.sql`.
 
 Android API 36 compiló mediante CNG/Gradle y cargó datos Driver reales en el
 Development Build. El 17 de agosto de 2026 se completó un smoke nativo con
@@ -1943,7 +1943,7 @@ Estado del backlog al 24 de agosto de 2026:
   confirmó un nuevo current-location upsert del Driver con sequence monotónica y
   cero pares duplicados `event_id + driver_id`.
 
-La migración `20260824120000_mobile_client_coordinator_notifications.sql`
+La migración `20260824122223_mobile_client_coordinator_notifications.sql`
 añade únicamente productores de outbox Client/Coordinator. Sus funciones
 `SECURITY DEFINER` usan `search_path` vacío, referencias de esquema explícitas y
 no tienen permiso de ejecución para `PUBLIC`, `anon` ni `authenticated`.

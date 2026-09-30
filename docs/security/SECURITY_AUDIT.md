@@ -44,7 +44,7 @@ authenticated browser.
 | Low      |     1 |         0 |       0 |                        1 |
 
 `Corrected` means repository code plus an automated test exists. Migration
-`20260729120000_web_security_hardening.sql` was applied to the linked Supabase
+`20260729105513_web_security_hardening.sql` was applied to the linked Supabase
 project on 2026-07-29 and verified through catalog queries and advisors.
 
 ## Critical And High Findings
@@ -61,7 +61,7 @@ project on 2026-07-29 and verified through catalog queries and advisors.
   cross a tenant administration boundary.
 - Fix: new profiles always receive `client`; direct profile role/organization
   updates and global organization writes are removed.
-- Files: `supabase/migrations/20260729120000_web_security_hardening.sql`
+- Files: `supabase/migrations/20260729105513_web_security_hardening.sql`
 - Test: `tests/security/security-hardening.test.ts`
 - Status: Corrected and deployed to the linked Supabase project
 - ASVS: V4 Access Control, V5 Validation

@@ -16,6 +16,7 @@ import { getServerDictionary } from "@/i18n/server";
 import { translate } from "@/i18n/dictionaries";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { normalizeEmail, safeRedirectPath } from "@/lib/security/tokens";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
   registerSchema,
@@ -182,17 +183,13 @@ export async function registerAction(
       ? `/join/${encodeURIComponent(parsed.data.joinToken)}`
       : "/select-event";
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email: normalizedEmail,
     options: {
       data: {
         full_name: `${parsed.data.firstName} ${parsed.data.lastName}`.trim(),
         preferred_locale: parsed.data.locale,
-        privacy_acknowledged_at: new Date().toISOString(),
-        privacy_version: legalConfig.versions.privacy,
-        role: "client",
-        terms_accepted_at: new Date().toISOString(),
-        terms_version: legalConfig.versions.terms
+        role: "client"
       },
       emailRedirectTo: `${getAppBaseUrl()}/auth/callback?next=${encodeURIComponent(nextPath)}`
     },
@@ -204,6 +201,36 @@ export async function registerAction(
       message: t("auth.registerSafeResponse"),
       status: "success"
     };
+  }
+
+  if (data.user?.identities?.length) {
+    const admin = createSupabaseAdminClient();
+    const { error: evidenceError } = await admin
+      .from("legal_acceptances")
+      .insert([
+        {
+          action: "accepted",
+          document_type: "terms",
+          document_version: legalConfig.versions.terms,
+          source: "web",
+          user_id: data.user.id
+        },
+        {
+          action: "acknowledged",
+          document_type: "privacy",
+          document_version: legalConfig.versions.privacy,
+          source: "web",
+          user_id: data.user.id
+        }
+      ]);
+
+    if (evidenceError) {
+      await admin.auth.admin.deleteUser(data.user.id);
+      return {
+        message: t("auth.registerSafeResponse"),
+        status: "success"
+      };
+    }
   }
 
   revalidatePath("/", "layout");

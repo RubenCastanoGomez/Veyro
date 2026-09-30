@@ -55,9 +55,11 @@ describe("legal and privacy production readiness", () => {
     expect(
       registerSchema.safeParse({ ...base, acceptedTerms: true }).success
     ).toBe(true);
-    expect(read("src/features/auth/actions.ts")).toContain(
-      "privacy_acknowledged_at"
-    );
+    const registration = read("src/features/auth/actions.ts");
+    expect(registration).toContain('.from("legal_acceptances")');
+    expect(registration).toContain('document_type: "terms"');
+    expect(registration).toContain('document_type: "privacy"');
+    expect(registration).not.toContain("privacy_acknowledged_at");
   });
 
   it("stores append-only, user-scoped acceptance evidence", () => {
@@ -73,6 +75,8 @@ describe("legal and privacy production readiness", () => {
     expect(migration).toContain("'driver_location_notice'");
     expect(migration).toContain("or membership.role = 'driver'");
     expect(migration).toContain("revoke all on table public.legal_acceptances");
+    expect(migration).not.toContain("raw_user_meta_data");
+    expect(migration).not.toContain("auth_user_legal_evidence");
     expect(migration).not.toContain(
       'create policy "Users can insert their own legal evidence"'
     );
@@ -83,8 +87,11 @@ describe("legal and privacy production readiness", () => {
       "apps/mobile/src/features/driver/driver-location-notice.service.ts"
     );
     const home = read("apps/mobile/src/features/driver/driver-home-screen.tsx");
+    const migration = read(migrationPath);
     expect(service).toContain("LEGAL_DOCUMENT_VERSIONS.driverLocationNotice");
     expect(service).toContain('.eq("action", "acknowledged")');
+    expect(service).toContain('.eq("event_id", eventId)');
+    expect(migration).toContain("then target_event_id");
     expect(home).toContain("hasAcknowledgedDriverLocationNotice");
     expect(home).toContain("setLocationNoticeVisible(true)");
   });

@@ -98,9 +98,10 @@ export function DriverHomeScreen() {
   }
 
   async function requestStart() {
+    if (!event.membership) return;
     try {
       setLocationNoticeBusy(true);
-      if (await hasAcknowledgedDriverLocationNotice()) {
+      if (await hasAcknowledgedDriverLocationNotice(event.membership.eventId)) {
         confirmStart();
       } else {
         setLocationNoticeVisible(true);

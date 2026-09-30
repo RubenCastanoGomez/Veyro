@@ -2,13 +2,14 @@ import { LEGAL_DOCUMENT_VERSIONS } from "@veyro/domain";
 
 import { getSupabaseClient } from "@mobile/services/supabase";
 
-export async function hasAcknowledgedDriverLocationNotice() {
+export async function hasAcknowledgedDriverLocationNotice(eventId: string) {
   const { data, error } = await getSupabaseClient()
     .from("legal_acceptances")
     .select("id")
     .eq("document_type", "driver_location_notice")
     .eq("document_version", LEGAL_DOCUMENT_VERSIONS.driverLocationNotice)
     .eq("action", "acknowledged")
+    .eq("event_id", eventId)
     .limit(1)
     .maybeSingle();
 

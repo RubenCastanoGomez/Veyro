@@ -2,7 +2,7 @@
 
 ## Components
 
-Migration `20260817160212_mobile_driver_operations.sql` adds:
+Migration `20260817185745_mobile_driver_operations.sql` adds:
 
 - `device_installations` for per-user Expo tokens and installation state;
 - `notification_preferences` for opt-in categories;
@@ -23,7 +23,7 @@ permission does not block core operations.
 
 Transfer assignment/update/cancellation, vehicle/time/note changes and incident
 updates enqueue generic Driver events. Migration
-`20260824120000_mobile_client_coordinator_notifications.sql` adds Client transfer
+`20260824122223_mobile_client_coordinator_notifications.sql` adds Client transfer
 events and Coordinator new-request, needs-attention and incident events. The
 dispatcher atomically claims bounded
 batches with `FOR UPDATE SKIP LOCKED`, applies preferences, sends through Expo

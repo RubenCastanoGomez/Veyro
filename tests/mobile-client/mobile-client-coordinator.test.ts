@@ -163,7 +163,7 @@ describe("mobile encrypted cache, outbox and privacy", () => {
 
 describe("mobile Client and Coordinator push notifications", () => {
   const migration = read(
-    "supabase/migrations/20260824120000_mobile_client_coordinator_notifications.sql"
+    "supabase/migrations/20260824122223_mobile_client_coordinator_notifications.sql"
   );
 
   it("enqueues only identifier payloads with deterministic dedupe keys", () => {

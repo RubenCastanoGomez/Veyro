@@ -10,7 +10,7 @@ import {
 const root = process.cwd();
 const read = (path: string) => readFileSync(join(root, path), "utf8");
 const migration = read(
-  "supabase/migrations/20260817160212_mobile_driver_operations.sql"
+  "supabase/migrations/20260817185745_mobile_driver_operations.sql"
 );
 
 describe("mobile Driver database security", () => {

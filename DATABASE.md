@@ -195,7 +195,7 @@ This migration adds nullable address-normalization fields to `event_locations`, 
 ## Driver Work Shifts
 
 Historical work sessions live in `driver_shifts`, added by
-`20260721170000_driver_work_shifts.sql`. Each row stores event, driver, user,
+`20260721175545_driver_work_shifts.sql`. Each row stores event, driver, user,
 actual start/end, calculated duration, status, and optional start/end current
 coordinates. A partial unique index on `(event_id, driver_id)` where
 `status = 'active'` guarantees one active session per driver/event.

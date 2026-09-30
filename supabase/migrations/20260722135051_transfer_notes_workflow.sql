@@ -10,4 +10,4 @@ check (notes is null or char_length(notes) <= 2000)
 not valid;
 
 alter table public.transfers
-validate constraint transfers_notes_length_check;
+validate constraint transfers_notes_length_check;;

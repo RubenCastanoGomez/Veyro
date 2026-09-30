@@ -1698,6 +1698,29 @@
         "no": "No"
       }
     },
+    "legal": {
+      "mobileTitle": "Legal y privacidad",
+      "mobileDescription": "Consulta la información pública legal y de privacidad de Veyro.",
+      "links": {
+        "privacy": "Política de privacidad",
+        "terms": "Términos de servicio",
+        "cookies": "Cookies y almacenamiento local",
+        "legalNotice": "Aviso legal",
+        "driverLocation": "Información de ubicación para Drivers"
+      },
+      "locationNotice": {
+        "title": "Cómo usa Veyro tu ubicación",
+        "version": "Versión del aviso {version}",
+        "body": "Veyro usa ubicación precisa solo mientras tu turno está activo, también en segundo plano, para asignación, operación en vivo, rutas y ETA.",
+        "visibility": "Los coordinadores autorizados del evento pueden ver tu ubicación precisa actual. Los Clients no reciben coordenadas exactas.",
+        "retention": "Veyro conserva una ubicación actual, no un historial GPS continuo. La ubicación en vivo se elimina al terminar correctamente el turno.",
+        "readFull": "Leer información completa de ubicación",
+        "notNow": "Ahora no",
+        "acknowledge": "Entendido, continuar",
+        "checkFailed": "No hemos podido verificar el aviso de ubicación vigente. Inténtalo de nuevo antes de iniciar el turno.",
+        "acknowledgeFailed": "No hemos podido registrar que has visto el aviso. Inténtalo de nuevo."
+      }
+    },
     "offlineSync": {
       "conflictTitle": "Un cambio offline necesita revisión",
       "conflictDescription": "Este transfer cambió mientras estabas sin conexión. Actualiza para conservar la última versión del servidor.",

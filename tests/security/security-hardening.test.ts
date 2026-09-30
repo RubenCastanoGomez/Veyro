@@ -154,7 +154,7 @@ describe("SEC-001 web security hardening", () => {
 
   it("removes direct privilege escalation and transfer mass assignment policies", () => {
     const migration = readProjectFile(
-      "supabase/migrations/20260729120000_web_security_hardening.sql"
+      "supabase/migrations/20260729105513_web_security_hardening.sql"
     );
     const handleNewUser = migration.slice(
       migration.indexOf("create or replace function public.handle_new_user"),
@@ -183,7 +183,7 @@ describe("SEC-001 web security hardening", () => {
 
   it("requires an active shift for driver writes and lifecycle transitions", () => {
     const migration = readProjectFile(
-      "supabase/migrations/20260729120000_web_security_hardening.sql"
+      "supabase/migrations/20260729105513_web_security_hardening.sql"
     );
 
     expect(migration).toContain(
@@ -201,7 +201,7 @@ describe("SEC-001 web security hardening", () => {
 
   it("makes access-link consumption atomic and service-role only", () => {
     const migration = readProjectFile(
-      "supabase/migrations/20260729120000_web_security_hardening.sql"
+      "supabase/migrations/20260729105513_web_security_hardening.sql"
     );
     const invitations = readProjectFile("src/features/invitations/server.ts");
 
@@ -220,7 +220,7 @@ describe("SEC-001 web security hardening", () => {
 
   it("limits incidents and client timeline data to safe event-scoped records", () => {
     const migration = readProjectFile(
-      "supabase/migrations/20260729120000_web_security_hardening.sql"
+      "supabase/migrations/20260729105513_web_security_hardening.sql"
     );
 
     expect(migration).toContain(

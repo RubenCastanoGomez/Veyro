@@ -13,7 +13,7 @@ Use `Passed`, `Failed`, or `Pending`. Do not infer dashboard state from code.
 
 ## Supabase
 
-- [ ] Apply `20260729120000_web_security_hardening.sql` to staging first.
+- [ ] Apply `20260729105513_web_security_hardening.sql` to staging first.
 - [ ] Re-run security and performance advisors.
 - [ ] Confirm RLS enabled on every exposed operational table.
 - [ ] Confirm internal trigger helpers are not executable by `anon` or
